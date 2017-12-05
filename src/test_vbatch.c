@@ -202,11 +202,17 @@ int main(int argc, char *argv[])
  long *left_patch_start_ = NULL;
  long *right_patch_start_ = NULL;
  long *xy_patch_start_ = NULL;
+ int ld_Abatch = 0;
+ int ld_Bbatch = 0;
 #define xy_patch_start(i) xy_patch_start_[(i)-1]
  
  setup_vbatch( noperator, npatches, 
                left_patch_size_, right_patch_size_,
-               &left_patch_start_, &right_patch_start_, &xy_patch_start_, &Abatch_, &Bbatch_ );
+               &left_patch_start_, &right_patch_start_, &xy_patch_start_, 
+               &Abatch_, &ld_Abatch, &Bbatch_, &ld_Bbatch );
+
+#define Abatch(i,j)  Abatch_[indx2f(i,j,ld_Abatch)]
+#define Bbatch(i,j)  Bbatch_[indx2f(i,j,ld_Bbatch)]
 
 
  int xy_size_dim = ialign * ICEIL( xy_size, ialign );
@@ -256,7 +262,7 @@ int main(int argc, char *argv[])
  for(itimes=1; itimes <= ntimes; itimes++) {
    apply_Htarget_vbatch( noperator,npatches, 
                        left_patch_start_, right_patch_start_, xy_patch_start_,
-                       Abatch_, Bbatch_,  X_, Y_ );
+                       Abatch_, ld_Abatch, Bbatch_,  ld_Bbatch, X_, Y_ );
     };
  }
 

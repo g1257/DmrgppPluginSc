@@ -5,10 +5,6 @@
 #include <stdio.h>
 #include <assert.h>
 
-#ifdef USE_PBLAS
-#include "dmrg_pblas.h"
-#endif
-
 #ifndef ICEIL
 #define ICEIL( x, n)  (( (x) + (n)-1 )/(n))
 #endif
@@ -51,7 +47,6 @@ extern void
 dmrg_dsetmatrix( const int m, const int n, 
                  const double *hA_src, const int lda, 
                        double *dB_dst, const int lddb );
-
         
 extern
 void dmrg_dgemm_vbatch( char transa_array[],
@@ -74,38 +69,10 @@ void apply_Htarget_vbatch(
                     long left_patch_start_[],
                     long right_patch_start_[],
                     long xy_patch_start_[],
-                    double Abatch_[],
-                    double Bbatch_[],
+                    double Abatch_[], int ld_Abatch,
+                    double Bbatch_[], int ld_Bbatch,
                     double X_[],
                     double Y_[]);
-
-#ifdef USE_PBLAS
-extern
-void dmrg_pdgemm_vbatch(char transa_array[],
-                        char transb_array[],
-                        int  m_array[],
-                        int  n_array[],
-                        int  k_array[],
-                        double alpha_array[],
-                        double *a_array[], int ia_array[], int ja_array[], desc_t descA_array[],
-                        double *b_array[], int ib_array[], int jb_array[], desc_t descB_array[], 
-                        double beta_array[],
-                        double *c_array[], int ic_array[], int jc_array[], desc_t descC_array[], 
-                        int group_count, 
-                        int group_size[] );
-
-extern
-void apply_Htarget_pvbatch( 
-                    int noperator,
-                    int npatches, 
-                    long left_patch_start_[],
-                    long right_patch_start_[],
-                    long xy_patch_start_[],
-                    double Abatch_[], desc_t descAbatch,
-                    double Bbatch_[], desc_t descBbatch,
-                    double X_[], desc_t descX,
-                    double Y_[], desc_t descY);
-#endif
 #ifdef __cplusplus
 }
 #endif

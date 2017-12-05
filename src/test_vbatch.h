@@ -13,7 +13,7 @@ void setup_vbatch( int noperator,
                    long *left_patch_start_[],
                    long *right_patch_start_[],
                    long *xy_patch_start_[],
-                   double *Abatch_[],
-                   double *Bbatch_[] );
+                   double *Abatch_[], int *ld_Abatch,
+                   double *Bbatch_[], int *ld_Bbatch );
 
 #endif

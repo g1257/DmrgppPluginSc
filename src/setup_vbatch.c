@@ -7,13 +7,16 @@ void setup_vbatch( int noperator,
                    long *pleft_patch_start[],
                    long *pright_patch_start[],
                    long *pxy_patch_start[],
-                   double *pAbatch[],
-                   double *pBbatch[] )
+                   double *pAbatch[], int *pld_Abatch,
+                   double *pBbatch[], int *pld_Bbatch )
 #define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
 #define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
 #define left_patch_start(ipatch) left_patch_start_[ (ipatch)-1]
 #define right_patch_start(ipatch) right_patch_start_[ (ipatch)-1]
 #define xy_patch_start(ipatch) xy_patch_start_[ (ipatch)-1]
+
+#define hAbatch(i,j)  hAbatch_[indx2f(i,j,ld_Abatch)]
+#define hBbatch(i,j)  hBbatch_[indx2f(i,j,ld_Bbatch)]
 {
 
 
@@ -27,13 +30,20 @@ void setup_vbatch( int noperator,
       };
   }
 
+  int nrow_Abatch = left_max_state;
+  int ncol_Abatch = left_max_state * noperator;
+
+  int nrow_Bbatch = right_max_state;
+  int ncol_Bbatch = right_max_state * noperator;
+
   const int ialign = 32;
-  int ld_Abatch = ialign * ICEIL( left_max_state, ialign );
-  int ld_Bbatch = ialign * ICEIL( right_max_state, ialign );
+  int ld_Abatch = ialign * ICEIL( nrow_Abatch, ialign );
+  int ld_Bbatch = ialign * ICEIL( nrow_Bbatch, ialign );
+  
   double *Abatch_ = (double *) dmrg_malloc( sizeof(double)*ld_Abatch * 
-                                                           left_max_state*noperator);
+                                                           ncol_Abatch );
   double *Bbatch_ = (double *) dmrg_malloc( sizeof(double)*ld_Bbatch * 
-                                                           right_max_state*noperator);
+                                                           ncol_Bbatch );
   assert( Abatch_ != 0 );
   assert( Bbatch_ != 0 );
 
@@ -83,6 +93,7 @@ void setup_vbatch( int noperator,
   */
   {
   long i = 0;
+  long j = 0;
   const long size_Abatch = ld_Abatch * left_max_state * noperator;
   const long size_Bbatch = ld_Bbatch * right_max_state * noperator;
 
@@ -93,9 +104,11 @@ void setup_vbatch( int noperator,
 #else
   double *hAbatch_ = Abatch_;
 #endif
-  for(i=0; i < size_Abatch; i++) {
-     double dval = ((double) i)/( (double) size_Abatch );
-     hAbatch_[i] = dval;
+  for(j=1; j <= ncol_Abatch; j++) {
+  for(i=1; i <= nrow_Abatch; i++) {
+     double dval = ((double) i + (j-1)*nrow_Abatch)/( ((double) nrow_Abatch) * ncol_Abatch );
+     hAbatch(i,j) = dval;
+     };
      };
 
 #ifdef USE_GETSET
@@ -119,9 +132,11 @@ void setup_vbatch( int noperator,
 #else
   double *hBbatch_ = Bbatch_;
 #endif
-  for(i=0; i < size_Bbatch; i++) {
-     double dval = ((double) i)/( (double) size_Bbatch);
-     hBbatch_[i] = -dval;
+  for(j=1; j <= ncol_Bbatch; j++) {
+  for(i=1; i <= nrow_Bbatch; i++) {
+     double dval = ((double) i+j)/( ((double) nrow_Bbatch)*ncol_Bbatch );
+     hBbatch(i,j) = -dval;
+     };
      };
 
 #ifdef USE_GETSET
@@ -148,6 +163,9 @@ void setup_vbatch( int noperator,
   *pleft_patch_start = left_patch_start_;
   *pright_patch_start = right_patch_start_;
   *pxy_patch_start = xy_patch_start_;
+
+  *pld_Abatch = ld_Abatch;
+  *pld_Bbatch = ld_Bbatch;
 }
           
                    

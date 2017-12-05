@@ -9,8 +9,8 @@ void apply_Htarget_vbatch(
                     long left_patch_start_[],
                     long right_patch_start_[],
                     long xy_patch_start_[],
-                    double Abatch_[],
-                    double Bbatch_[],
+                    double Abatch_[], int ld_Abatch,
+                    double Bbatch_[], int ld_Bbatch,
                     double X_[],
                     double Y_[])
 
@@ -104,8 +104,6 @@ void apply_Htarget_vbatch(
  int nrowBX = nrowB;
  int ncolBX = (ncolA * noperator );
  int ld_BX = ialign * ICEIL(nrowBX,ialign);
- int ld_Abatch = ialign * ICEIL(nrowA,ialign);
- int ld_Bbatch = ialign * ICEIL(nrowB,ialign);
 
  double *BX_ = (double *) dmrg_malloc( (sizeof(double) * ld_BX) * (ncolA * noperator) );
  assert( BX_ != NULL );
