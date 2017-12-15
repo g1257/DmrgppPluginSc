@@ -1,5 +1,5 @@
-#ifndef TEST_VBATCH_H
-#define TEST_VBATCH_H 1
+#ifndef SETUP_VBATCH_H
+#define SETUP_VBATCH_H 1
 
 #include <stdlib.h>
 #include <math.h>

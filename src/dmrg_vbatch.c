@@ -1,4 +1,5 @@
 #include "dmrg_vbatch.h"
+#include "dmrg_lapack.h"
 
 #define USE_MALLOC
 
@@ -16,31 +17,6 @@
    static int device = 0;
 #endif
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-extern 
-void dgemm_( const char *transa, const char *transb,
-             const int *m, const int *n, const int *k,
-             const double *alpha,
-             const double *A, const int *lda,
-             const double *B, const int *ldb,
-             const double *beta,
-                   double *C, const int *ldc );
-
-extern
-void dcopy_( const int *n, 
-             const double *x, const int *incx,
-                   double *y, const int *incy );
-
-extern
-void dlacpy_( const char *uplo,
-              const int *m, const int *n,
-              const double *A, const int *lda,
-                    double *B, const int *ldb );
-#ifdef __cplusplus
-}
-#endif
 
 void dmrg_init()
 {

@@ -1,6 +1,8 @@
-#include "setup_vbatch.h"
-
 #include <assert.h>
+
+#include "setup_vbatch.h"
+#include "dmrg_vbatch.h"
+
 
 void unsetup_vbatch( double **Abatch_, double **Bbatch_ ) 
 {
@@ -8,12 +10,12 @@ void unsetup_vbatch( double **Abatch_, double **Bbatch_ )
   assert( Bbatch_ != NULL );
 
   if (*Abatch_ != NULL ) {
-     free( *Abatch_ );
+     dmrg_free( *Abatch_ );
      *Abatch_ = NULL;
      };
 
   if (*Bbatch_ != NULL ) {
-     free( *Bbatch_ );
+     dmrg_free( *Bbatch_ );
      *Bbatch_ = NULL;
      };
 }
