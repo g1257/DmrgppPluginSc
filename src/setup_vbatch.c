@@ -150,9 +150,14 @@ void setup_vbatch( int noperator,
 
       {
       char uplo = ' ';
-      dlacpy_(  &uplo, &nrow_Asrc, &ncol_Asrc, 
-                       Asrc, &ld_Asrc, 
-                       Adest, &ld_Adest);
+      int m = nrow_Asrc;
+      int n = ncol_Asrc;
+      int ld1 = ld_Asrc;
+      int ld2 = ld_Adest;
+
+      dlacpy_(  &uplo, &m, &n, 
+                       Asrc, &ld1, 
+                       Adest, &ld2);
       };
      };
      };
@@ -164,9 +169,21 @@ void setup_vbatch( int noperator,
     {
     const int incx = 1;
     const int incy = 1;
-    dmrg_dsetvector( size_Abatch, 
-                     &(hAbatch_[0]), incx, 
-                     Abatch_,        incy );
+
+    long n = size_Abatch;
+    long istart = 1;
+    const long nb = 1024*1024*1024;
+  
+    for(istart=1; istart <= n;  istart += nb) {
+       long iend = MIN( n, istart+nb-1);
+       int isize = (iend - istart + 1);
+       double *src  = &(hAbatch_[istart-1]);
+       double *dest = &(Abatch_[istart-1]);
+
+       dmrg_dsetvector( isize, 
+                        src,         incx, 
+                        dest,        incy );
+       };
 
     }
     free( hAbatch_ );
@@ -203,9 +220,14 @@ void setup_vbatch( int noperator,
 
      {
      char uplo = ' ';
-     dlacpy_( &uplo, &nrow_Bsrc, &ncol_Bsrc, 
-                     Bsrc, &ld_Bsrc, 
-                     Bdest, &ld_Bdest );
+     int m = nrow_Bsrc;
+     int n = ncol_Bsrc;
+     int ld1 = ld_Bsrc;
+     int ld2 = ld_Bdest;
+
+     dlacpy_( &uplo, &m, &n, 
+                     Bsrc, &ld1, 
+                     Bdest, &ld2 );
      };
 
      
@@ -217,9 +239,21 @@ void setup_vbatch( int noperator,
     {
     const int incx = 1;
     const int incy = 1;
-    dmrg_dsetvector(size_Bbatch, 
-                    &(hBbatch_[0]), incx, 
-                    Bbatch_,        incy );
+
+    long n = size_Bbatch;
+    long istart = 0;
+    const long nb = 1024*1024*1024;
+
+    for( istart=1; istart <= n; istart += nb ) {
+      long iend = MIN(n, istart+nb-1);
+      int isize = (iend - istart + 1);
+      double *src = &(hBbatch_[ istart-1 ]);
+      double *dest = &(Bbatch_[ istart-1]);
+
+      dmrg_dsetvector(isize, 
+                    src,         incx, 
+                    dest,        incy );
+      };
     };
 
    free( hBbatch_ );

@@ -11,9 +11,9 @@ void setup_vbatch( int noperator,    /* number of connections (INPUT) */
                    int *left_patch_size_, /* sizes of left patches (INPUT) */
                    int *right_patch_size_, /* sizes of right patches (INPUT) */
 
-                   int **left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
-                   int **right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
-                   int **xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
+                   long **left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
+                   long **right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
+                   long **xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
 
                    double **Abatch_,  /* Abatch matrix (OUTPUT) */
                    int *ld_Abatch, /* leading dimension of Abatch matrix (OUTPUT) */
@@ -27,7 +27,15 @@ void setup_vbatch( int noperator,    /* number of connections (INPUT) */
                    );
 
 
-void unsetup_vbatch( double **Abatch_, double **Bbatch_ );
+void unsetup_vbatch( 
+
+                     long **left_patch_start,
+                     long **right_patch_start,
+                     long **xy_patch_start,
+
+                     double **Abatch_, 
+                     double **Bbatch_,
+                      );
 
 #ifdef __cplusplus
 }
