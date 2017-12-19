@@ -266,12 +266,13 @@ void apply_Htarget_vbatch(
    time_2nd_vbatch += dmrg_get_wtime();
    gflops2 = gflops2/(1000.0*1000.0*1000.0);
 
-   printf("1st vbatch %f gflops (gflops1=%lf,time=%lf)\n", 
+   printf("1st vbatch %f gflops/sec (gflops1=%lf,time=%lf)\n", 
           gflops1/time_1st_vbatch,  gflops1, time_1st_vbatch );
-   printf("2nd vbatch %f gflops (gflops2=%lf,time=%lf)\n", 
+   printf("2nd vbatch %f gflops/sec (gflops2=%lf,time=%lf)\n", 
           gflops2/time_2nd_vbatch, gflops2, time_2nd_vbatch );
 
-   printf("overall %f gflops\n", (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+   printf("overall %f gflops/sec\n", 
+           (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
      
 
 

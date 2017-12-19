@@ -13,7 +13,6 @@
 #include "analysis.h"
 
 
-#include "dmrg_vbatch.h"
 #include "test_vbatch.h"
 
 #ifdef USE_MAGMA

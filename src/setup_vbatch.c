@@ -17,6 +17,7 @@ void setup_vbatch( int noperator,
                    IntegerType **pxy_patch_start,
 
                    FpType **pAbatch, int *pld_Abatch,
+
                    FpType **pBbatch, int *pld_Bbatch,
 
                    FpType **Amatrix_, int *ld_Amatrix_,

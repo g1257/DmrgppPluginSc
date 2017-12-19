@@ -15,12 +15,13 @@ void setup_vbatch( int noperator,    /* number of connections (INPUT) */
                    int *left_patch_size_, /* sizes of left patches (INPUT) */
                    int *right_patch_size_, /* sizes of right patches (INPUT) */
 
-                   IntegerType  **left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
+                   IntegerType **left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
                    IntegerType **right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
                    IntegerType **xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
 
                    FpType **Abatch_,  /* Abatch matrix (OUTPUT) */
                    int *ld_Abatch, /* leading dimension of Abatch matrix (OUTPUT) */
+
                    FpType **Bbatch_,  /* Bbatch matrix (OUTPUT) */
                    int *ld_Bbatch, /*  leading dimension of Bbatch matrix (OUTPUT) */
 

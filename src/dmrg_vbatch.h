@@ -15,23 +15,13 @@
 
 #ifdef _OPENMP
 #include <omp.h>
+#define dmrg_get_wtime() (omp_get_wtime())
 #else
 #include <time.h>
+#define dmrg_get_wtime() (   ((double) clock())/CLOCKS_PER_SEC )
 #endif
 
-static
-double dmrg_get_wtime()
-{
-  double wall_time =  0;
-#ifdef _OPENMP
-  wall_time = omp_get_wtime() ;
-#else
 
-  wall_time = ( ((double) clock())/( (double) CLOCKS_PER_SEC ) );
-#endif
-
-  return( wall_time );
-}
 
 
 

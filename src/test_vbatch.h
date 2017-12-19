@@ -6,6 +6,8 @@
 #include <assert.h>
 
 #include "dmrg_types.h"
+#include "dmrg_vbatch.h"
+
 #include "setup_vbatch.h"
 #include "setup_matrix.h"
 

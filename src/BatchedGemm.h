@@ -36,6 +36,7 @@ void apply_Htarget( FpType *vin,  FpType *vout );
 
   
       
+#include "BatchedGemm.cpp"
 
 
 
