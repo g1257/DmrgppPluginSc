@@ -1,0 +1,25 @@
+include make.inc
+
+OBJS=\
+	apply_Htarget_vbatch.o \
+	cal_kron_flops.o \
+	dmrg_malloc.o \
+	dmrg_vbatch.o \
+	gen_patches_comb.o \
+	setup_matrix.o \
+	setup_vbatch.o \
+	unsetup_vbatch.o 
+
+libdmrgppPluginSc.a: $(OBJS)
+	ar cr libdmrgppPluginSc.a $(OBJS)
+
+test_vbatch: test_vbatch.c libdmrgppPluginSc.a
+	$(CC) $(CFLAGS) -o test_vbatch  test_vbatch.c \
+		libdmrgppPluginSc.a $(LIBS)
+
+
+clean:
+	touch libdmrgppPluginSc.a dmrg_vbatch.o
+	rm libdmrgppPluginSc.a $(OBJS)
+	touch test_vbatch
+	rm test_vbatch
