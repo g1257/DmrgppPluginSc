@@ -1,33 +1,37 @@
+#include <stdlib.h>
+#include <stdio.h>
 #include <assert.h>
+#include <complex.h>
 
-#include "setup_vbatch.h"
 #include "dmrg_vbatch.h"
+#include "setup_vbatch.h"
 
 
 void unsetup_vbatch( 
-                     long **p_left_patch_start,
-                     long **p_right_patch_start,
-                     long **p_xy_patch_start 
+                     IntegerType **p_left_patch_start,
+                     IntegerType **p_right_patch_start,
+                     IntegerType **p_xy_patch_start,
 
-                     double **Abatch_, 
-                     double **Bbatch_, 
+                     FpType **p_Abatch_, 
+                     FpType **p_Bbatch_
                     ) 
 {
-  assert( Abatch_ != NULL );
-  assert( Bbatch_ != NULL );
+  assert( p_Abatch_ != NULL );
+  assert( p_Bbatch_ != NULL );
 
   assert( p_left_patch_start != NULL );
   assert( p_right_patch_start != NULL );
   assert( p_xy_patch_start != NULL );
 
-  if (*Abatch_ != NULL ) {
-     dmrg_free( *Abatch_ );
-     *Abatch_ = NULL;
+
+  if (*p_Abatch_ != NULL ) {
+     dmrg_free( (void *) *p_Abatch_ );
+     *p_Abatch_ = NULL;
      };
 
-  if (*Bbatch_ != NULL ) {
-     dmrg_free( *Bbatch_ );
-     *Bbatch_ = NULL;
+  if (*p_Bbatch_ != NULL ) {
+     dmrg_free( (void *) *p_Bbatch_ );
+     *p_Bbatch_ = NULL;
      };
 
 

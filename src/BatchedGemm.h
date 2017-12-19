@@ -1,22 +1,21 @@
 #ifndef  DMRGPPPLUGINSC_H
 #define  DMRGPPPLUGINSC_H 1
 
-#include <complex>
+
+#include "dmrg_types.h"
 
 
-template<typename FpType>
 class BatchedGemm {
 
 private:
 
-typedef long int IntegerType;
 
-IntegerType *left_patch_start;
-IntegerType *right_patch_start;
-IntegerType *xy_patch_start;
+IntegerType *left_patch_start_;
+IntegerType *right_patch_start_;
+IntegerType *xy_patch_start_;
   
-FpType *Abatch_;
-FpType *Bbatch_;
+FpType *Abatch_; int ld_Abatch_;
+FpType *Bbatch_; int ld_Bbatch_;
 
 int noperator_;
 int npatches_;
@@ -28,17 +27,12 @@ BatchedGemm( int noperator,
              int *left_patch_size, 
              int *right_patch_size,
              FpType **Amatrix, int *ld_Amatrix,
-             FpType **Bmatrix, int *ld_Bmatrix): 
-                noperator_(noperator),
-                npatches_(npatches),
-                left_patch_start(nullptr), 
-                right_patch_start(nullptr), 
-                xy_patch_start(nullptr);
+             FpType **Bmatrix, int *ld_Bmatrix); 
 
 ~BatchedGemm(); 
 
-void apply_Htarget( Fptype *vin,  Fptype *vout );
-}
+void apply_Htarget( FpType *vin,  FpType *vout );
+};
 
   
       

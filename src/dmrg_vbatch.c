@@ -1,3 +1,5 @@
+#include "dmrg_types.h"
+
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
 
@@ -7,12 +9,11 @@
 #include "mkl.h"
 #endif
 
-#ifdef USE_MAGMA
-#include "cuda.h"
-#include "cuda_runtime.h"
-#include "magma_v2.h"
-
    static int isfirst = 1;
+
+#ifdef USE_MAGMA
+#include "dmrg_magma.h"
+
    static magma_queue_t queue = 0;
    static int device = 0;
 #endif
@@ -20,101 +21,118 @@
 
 void dmrg_init()
 {
-#ifdef USE_MAGMA
   if (isfirst) {
      isfirst = 0;
 
+#ifdef USE_MAGMA
      device = 0;
      magma_setdevice( device );
      magma_queue_create( device, &queue );
      assert( queue != 0 );
-     };
 #endif
+     };
 
 }
 
-void dmrg_dgetvector( const int n, 
-                      const double *dx_src, const int incx, 
-                            double *hy_dst, const int incy )
+void dmrg_Xgetvector( const int n, 
+                      const FpType *dx_src, const int incx, 
+                            FpType *hy_dst, const int incy )
 {
 #ifdef USE_MAGMA
- magma_dgetvector(n, 
+ magma_Xgetvector(n, 
                   dx_src, incx, 
                   hy_dst, incy, 
                   queue );
 #else
- dcopy_( &n, 
+ Xcopy_( &n, 
          dx_src, &incx, 
          hy_dst, &incy );
 #endif
 }
 
 
-void dmrg_dsetvector(  const int n,  
-                       const double *hx_src,  const int incx, 
-                             double *dy_dst,  const int incy )
+void dmrg_Xsetvector(  const int n,  
+                       const FpType *hx_src,  const int incx, 
+                             FpType *dy_dst,  const int incy )
 {
 #ifdef USE_MAGMA
- magma_dsetvector(  n,
+ magma_Xsetvector(  n,
                     hx_src, incx,
                     dy_dst, incy,
                     queue );
 #else
- dcopy_( &n, 
+ Xcopy_( &n, 
           hx_src, &incx, 
           dy_dst, &incy );
 #endif
 }
 
 
-void dmrg_dgetmatrix( const int m, const int n, 
-                      const double *dA_src, const int ldda, 
-                      double *hB_dst, const int ldb )
+void dmrg_Xgetmatrix( const int m, const int n, 
+                      const FpType *dA_src, const int ldda, 
+                            FpType *hB_dst, const int ldb )
 {
 #ifdef USE_MAGMA
-  magma_dgetmatrix( m,n,
+  magma_Xgetmatrix( m,n,
                     dA_src, ldda,
                     hB_dst, ldb,
                     queue );
 #else
  const char *uplo = "A";
- dlacpy_( uplo, &m, &n, 
+ Xlacpy_( uplo, &m, &n, 
           dA_src, &ldda, 
           hB_dst, &ldb );
 #endif
 }
 
 
-void dmrg_dsetmatrix( const int m, const int n, 
-                      const double *hA_src, const int lda, 
-                      double *dB_dst, const int lddb )
+void dmrg_Xsetmatrix( const int m, const int n, 
+                      const FpType *hA_src, const int lda, 
+                            FpType *dB_dst, const int lddb )
 {
 #ifdef USE_MAGMA
- magma_dsetmatrix( m,n,
+ magma_Xsetmatrix( m,n,
                    hA_src, lda,
                    dB_dst, lddb,
                    queue );
 #else
  const char *uplo = "A";
- dlacpy_( uplo, &m, &n, hA_src, &lda, dB_dst, &lddb );
+ Xlacpy_( uplo, &m, &n, hA_src, &lda, dB_dst, &lddb );
 #endif
 }
 
-void dmrg_dgemm_vbatch( char ctransa_array[],
+void dmrg_Xgemm_vbatch( char ctransa_array[],
                         char ctransb_array[],
                         int  m_array[],
                         int  n_array[],
                         int  k_array[],
-                        double alpha_array[],
-                        double *a_array[], int    lda_array[],
-                        double *b_array[], int    ldb_array[],
-                        double beta_array[],
-                        double *c_array[], int    ldc_array[],
+                        FpType alpha_array[],
+                        FpType *a_array[], int    lda_array[],
+                        FpType *b_array[], int    ldb_array[],
+                        FpType beta_array[],
+                        FpType *c_array[], int    ldc_array[],
                         int group_count, 
                         int group_size[] )
 {
 
- const int idebug = 1;
+const int idebug = 1;
+double gflops = 0;
+double elapsed_time = 0;
+
+ if (idebug >= 1) {
+  elapsed_time = -dmrg_get_wtime();
+  int igroup = 0;
+
+  for(igroup=0; igroup < group_count; igroup++) {
+
+      gflops += ( (double) m_array[igroup]) * 
+                ( (double) n_array[igroup]) * 
+                ( (double) k_array[igroup]) * 
+                ( (double) group_size[igroup]) *
+                2.0;
+      };
+   gflops = gflops/(1000.0*1000.0*1000.0);
+   };
 
 
 #ifdef USE_INTEL_MKL
@@ -149,6 +167,7 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
       n_array_mkl[igroup] = n_array[igroup];
       k_array_mkl[igroup] = k_array[igroup];
 
+
       lda_array_mkl[igroup] = lda_array[igroup];
       ldb_array_mkl[igroup] = ldb_array[igroup];
       ldc_array_mkl[igroup] = ldc_array[igroup];
@@ -156,13 +175,16 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
       group_size_mkl[igroup] = group_size[igroup];
       };
 
-  cblas_dgemm_batch( CblasColMajor, 
+
+  cblas_Xgemm_batch( CblasColMajor, 
                      transa_array, transb_array,
                      m_array_mkl, n_array_mkl, k_array_mkl,
-                     alpha_array,  (const double **) &(a_array[0]), lda_array_mkl, 
-                                   (const double **) &(b_array[0]), ldb_array_mkl,
+                     alpha_array,  (const FpType **) &(a_array[0]), lda_array_mkl, 
+                                   (const FpType **) &(b_array[0]), ldb_array_mkl,
                      beta_array,   c_array, ldc_array_mkl,
                      group_count_mkl, group_size_mkl );
+
+   
    };
 #else
    /*
@@ -185,9 +207,9 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
   const int ialign = 32;
   int vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
 #ifdef USE_MALLOC
-  double *alpha_vbatch = (double *) dmrg_malloc( sizeof(double) * (vbatch_dim));
+  FpType *alpha_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
 
-  double *beta_vbatch = (double *) dmrg_malloc( sizeof(double) * (vbatch_dim));
+  FpType *beta_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
   int *m_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
   int *n_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
   int *k_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
@@ -197,9 +219,9 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
   int *ldb_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
   int *ldc_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
 
-  double **a_vbatch = (double **) dmrg_malloc( sizeof(double *) * (vbatch_dim));
-  double **b_vbatch = (double **) dmrg_malloc( sizeof(double *) * (vbatch_dim));
-  double **c_vbatch = (double **) dmrg_malloc( sizeof(double *) * (vbatch_dim));
+  FpType **a_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
+  FpType **b_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
+  FpType **c_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
 
   assert( alpha_vbatch != NULL );
   assert( beta_vbatch != NULL );
@@ -220,8 +242,8 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
   assert( c_vbatch != NULL );
 
 #else
-  double alpha_vbatch[vbatch_dim];
-  double beta_vbatch[vbatch_dim];
+  FpType alpha_vbatch[vbatch_dim];
+  FpType beta_vbatch[vbatch_dim];
   int m_vbatch[vbatch_dim];
   int n_vbatch[vbatch_dim];
   int k_vbatch[vbatch_dim];
@@ -231,9 +253,9 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
   int ldb_vbatch[vbatch_dim];
   int ldc_vbatch[vbatch_dim];
 
-  double **a_vbatch = a_array;
-  double **b_vbatch = b_array;
-  double **c_vbatch = c_array;
+  FpType **a_vbatch = a_array;
+  FpType **b_vbatch = b_array;
+  FpType **c_vbatch = c_array;
 
 #endif
 
@@ -325,8 +347,8 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
    magma_trans_t transA = isTransA ? MagmaTrans : MagmaNoTrans;
    magma_trans_t transB = isTransB ? MagmaTrans : MagmaNoTrans;
    
-   double alpha = alpha_vbatch[0];
-   double beta = beta_vbatch[0];
+   FpType alpha = alpha_vbatch[0];
+   FpType beta = beta_vbatch[0];
 
 
      
@@ -352,16 +374,16 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
      const int kk = k_vbatch[i];
      const char transa = transa_vbatch[i];
      const char transb = transb_vbatch[i];
-     const double alpha = alpha_vbatch[i];
-     const double beta = beta_vbatch[i];
+     const FpType alpha = alpha_vbatch[i];
+     const FpType beta = beta_vbatch[i];
      const int lda = lda_vbatch[i];
      const int ldb = ldb_vbatch[i];
      const int ldc = ldc_vbatch[i];
-     const double *pa = a_vbatch[i];
-     const double *pb = b_vbatch[i];
-           double *pc = c_vbatch[i];
+     const FpType *pa = a_vbatch[i];
+     const FpType *pb = b_vbatch[i];
+           FpType *pc = c_vbatch[i];
  
-     dgemm_( &transa, &transb, 
+     Xgemm_( &transa, &transb, 
              &mm, &nn, &kk, 
              &alpha, pa, &lda, pb, &ldb,
              &beta,  pc, &ldc );
@@ -393,4 +415,16 @@ void dmrg_dgemm_vbatch( char ctransa_array[],
 #endif
 
 #endif
+
+  if (idebug >= 1) {
+    elapsed_time += dmrg_get_wtime();
+    double gflops_per_sec = 0;
+    if (elapsed_time > 0) {
+       gflops_per_sec = gflops/elapsed_time;
+       };
+
+    printf("dmrg_vbatch: gflops=%lf, elapsed_time=%lf, gflops/sec=%lf\n",
+                         gflops,     elapsed_time, gflops_per_sec );
+    };
+                         
 }

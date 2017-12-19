@@ -1,5 +1,7 @@
 #include <stdlib.h>
 #include <assert.h>
+#include <inttypes.h>
+
 
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
@@ -9,14 +11,16 @@ void setup_vbatch( int noperator,
                    int npatches,
                    int *left_patch_size_,
                    int *right_patch_size_,
-                   int **pleft_patch_start,
-                   int **pright_patch_start,
-                   int **pxy_patch_start,
-                   double **pAbatch, int *pld_Abatch,
-                   double **pBbatch, int *pld_Bbatch,
 
-                   double **Amatrix_, int *ld_Amatrix_,
-                   double **Bmatrix_, int *ld_Bmatrix_
+                   IntegerType **pleft_patch_start,
+                   IntegerType **pright_patch_start,
+                   IntegerType **pxy_patch_start,
+
+                   FpType **pAbatch, int *pld_Abatch,
+                   FpType **pBbatch, int *pld_Bbatch,
+
+                   FpType **Amatrix_, int *ld_Amatrix_,
+                   FpType **Bmatrix_, int *ld_Bmatrix_
                     )
 #define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
 #define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
@@ -29,7 +33,7 @@ void setup_vbatch( int noperator,
 
 /*
  ---------------------------------------------------------
- returns the double *pointer to the Amat or Bmat matrices
+ returns the FpType *pointer to the Amat or Bmat matrices
  ---------------------------------------------------------
 */
 #define Amatrix(ipatch,jpatch,ioperator) \
@@ -47,8 +51,8 @@ void setup_vbatch( int noperator,
 {
 
 
-  long left_max_state = 0;
-  long right_max_state = 0;
+  int left_max_state = 0;
+  int right_max_state = 0;
   {
    int ipatch = 0;
    for(ipatch=1; ipatch <=  npatches; ipatch++) {
@@ -67,17 +71,17 @@ void setup_vbatch( int noperator,
   int ld_Abatch = ialign * ICEIL( nrow_Abatch, ialign );
   int ld_Bbatch = ialign * ICEIL( nrow_Bbatch, ialign );
   
-  double *Abatch_ = (double *) dmrg_malloc( sizeof(double)*ld_Abatch * 
+  FpType *Abatch_ = (FpType *) dmrg_malloc( sizeof(FpType)*ld_Abatch * 
                                                            ncol_Abatch );
-  double *Bbatch_ = (double *) dmrg_malloc( sizeof(double)*ld_Bbatch * 
+  FpType *Bbatch_ = (FpType *) dmrg_malloc( sizeof(FpType)*ld_Bbatch * 
                                                            ncol_Bbatch );
   assert( Abatch_ != 0 );
   assert( Bbatch_ != 0 );
 
   int ipatch = 0;
-  long *left_patch_start_ = (long *) malloc(sizeof(long)*(npatches+1));
-  long *right_patch_start_ = (long *) malloc(sizeof(long)*(npatches+1));
-  long *xy_patch_start_ = (long *) malloc(sizeof(long)*(npatches+1));
+  IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
+  IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
+  IntegerType *xy_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
 
   assert( left_patch_start_ != NULL );
   assert( right_patch_start_ != NULL );
@@ -125,9 +129,9 @@ void setup_vbatch( int noperator,
 
   {
 #ifdef USE_GETSET
-  double *hAbatch_ = (double *) malloc( sizeof(double) * size_Abatch );
+  FpType *hAbatch_ = (FpType *) malloc( sizeof(FpType) * size_Abatch );
 #else
-  double *hAbatch_ = Abatch_;
+  FpType *hAbatch_ = Abatch_;
 #endif
 
    int ipatch = 0;
@@ -136,8 +140,8 @@ void setup_vbatch( int noperator,
 
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
-   for(ipatch=1; ipatch <= npataches; ipatch++) {
-      double *Asrc = Amatrix(ipatch,jpatch,ioperator);
+   for(ipatch=1; ipatch <= npatches; ipatch++) {
+      FpType *Asrc = Amatrix(ipatch,jpatch,ioperator);
       int ld_Asrc = ld_Amatrix(ipatch,jpatch,ioperator);
       int nrow_Asrc = left_patch_size(ipatch);
       int ncol_Asrc = left_patch_size(jpatch);
@@ -145,7 +149,7 @@ void setup_vbatch( int noperator,
       int ia = left_patch_start(ipatch);
       int ja = left_patch_start(jpatch);
       
-      double *Adest = &(hAbatch(ia, ja + (ioperator-1)*left_max_state));
+      FpType *Adest = &(hAbatch(ia, ja + (ioperator-1)*left_max_state));
       int ld_Adest = ld_Abatch;
 
       {
@@ -155,7 +159,7 @@ void setup_vbatch( int noperator,
       int ld1 = ld_Asrc;
       int ld2 = ld_Adest;
 
-      dlacpy_(  &uplo, &m, &n, 
+      Xlacpy_(  &uplo, &m, &n, 
                        Asrc, &ld1, 
                        Adest, &ld2);
       };
@@ -170,17 +174,17 @@ void setup_vbatch( int noperator,
     const int incx = 1;
     const int incy = 1;
 
-    long n = size_Abatch;
-    long istart = 1;
-    const long nb = 1024*1024*1024;
+    IntegerType n = size_Abatch;
+    IntegerType istart = 1;
+    const IntegerType nb = 1024*1024*1024;
   
     for(istart=1; istart <= n;  istart += nb) {
-       long iend = MIN( n, istart+nb-1);
+       IntegerType iend = MIN( n, istart+nb-1);
        int isize = (iend - istart + 1);
-       double *src  = &(hAbatch_[istart-1]);
-       double *dest = &(Abatch_[istart-1]);
+       FpType *src  = &(hAbatch_[istart-1]);
+       FpType *dest = &(Abatch_[istart-1]);
 
-       dmrg_dsetvector( isize, 
+       dmrg_Xsetvector( isize, 
                         src,         incx, 
                         dest,        incy );
        };
@@ -197,42 +201,45 @@ void setup_vbatch( int noperator,
 
   {
 #ifdef USE_GETSET
-  double *hBbatch_ = (double *) malloc( sizeof(double) * size_Bbatch );
+  FpType *hBbatch_ = (FpType *) malloc( sizeof(double) * size_Bbatch );
   assert( hBbatch_ != NULL );
 #else
-  double *hBbatch_ = Bbatch_;
+  FpType *hBbatch_ = Bbatch_;
 #endif
 
+   int ioperator = 0;
    for(ioperator=1; ioperator <= noperator; ioperator++) {
-   for(jpatch=1; jpatch <= npatches; jpatch++) {
-   for(ipatch=1; ipatch <= npataches; ipatch++) {
+     int jpatch = 0;
+     for(jpatch=1; jpatch <= npatches; jpatch++) {
+       int ipatch = 0;
+       for(ipatch=1; ipatch <= npatches; ipatch++) {
 
-     double *Bsrc = Bmatrix(ipatch,jpatch,ioperator);
-     int ld_Bsrc = ld_Bmatrix(ipatch,jpatch,ioperator);
-     int nrow_Bsrc = right_patch_size(ipatch);
-     int ncol_Bsrc = right_patch_size(jpatch);
-
-     int ib = right_patch_start(ipatch);
-     int jb = right_patch_start(jpatch);
-
-     double *Bdest = &( hBbatch(ib,jb + (ioperator-1)*right_max_state));
-     int ld_Bdest = ld_Bbatch;
-
-     {
-     char uplo = ' ';
-     int m = nrow_Bsrc;
-     int n = ncol_Bsrc;
-     int ld1 = ld_Bsrc;
-     int ld2 = ld_Bdest;
-
-     dlacpy_( &uplo, &m, &n, 
-                     Bsrc, &ld1, 
-                     Bdest, &ld2 );
-     };
-
-     
-    };
-    };
+       FpType *Bsrc = Bmatrix(ipatch,jpatch,ioperator);
+       int ld_Bsrc = ld_Bmatrix(ipatch,jpatch,ioperator);
+       int nrow_Bsrc = right_patch_size(ipatch);
+       int ncol_Bsrc = right_patch_size(jpatch);
+  
+       int ib = right_patch_start(ipatch);
+       int jb = right_patch_start(jpatch);
+  
+       FpType *Bdest = &( hBbatch(ib,jb + (ioperator-1)*right_max_state));
+       int ld_Bdest = ld_Bbatch;
+  
+       {
+       char uplo = ' ';
+       int m = nrow_Bsrc;
+       int n = ncol_Bsrc;
+       int ld1 = ld_Bsrc;
+       int ld2 = ld_Bdest;
+  
+       Xlacpy_( &uplo, &m, &n, 
+                       Bsrc, &ld1, 
+                       Bdest, &ld2 );
+       };
+  
+       
+      };
+      };
     };
 
 #ifdef USE_GETSET
@@ -240,17 +247,17 @@ void setup_vbatch( int noperator,
     const int incx = 1;
     const int incy = 1;
 
-    long n = size_Bbatch;
-    long istart = 0;
-    const long nb = 1024*1024*1024;
+    IntegerType n = size_Bbatch;
+    IntegerType istart = 0;
+    const IntegerType nb = 1024*1024*1024;
 
     for( istart=1; istart <= n; istart += nb ) {
-      long iend = MIN(n, istart+nb-1);
+      IntegerType iend = MIN(n, istart+nb-1);
       int isize = (iend - istart + 1);
-      double *src = &(hBbatch_[ istart-1 ]);
-      double *dest = &(Bbatch_[ istart-1]);
+      FpType *src = &(hBbatch_[ istart-1 ]);
+      FpType *dest = &(Bbatch_[ istart-1]);
 
-      dmrg_dsetvector(isize, 
+      dmrg_Xsetvector(isize, 
                     src,         incx, 
                     dest,        incy );
       };

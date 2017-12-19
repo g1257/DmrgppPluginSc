@@ -5,6 +5,38 @@
 #include <stdio.h>
 #include <assert.h>
 
+#include "dmrg_types.h"
+
+#ifdef USE_INTEL_MKL
+#include "dmrg_mkl.h"
+#endif
+
+
+
+#ifdef _OPENMP
+#include <omp.h>
+#else
+#include <time.h>
+#endif
+
+static
+double dmrg_get_wtime()
+{
+  double wall_time =  0;
+#ifdef _OPENMP
+  wall_time = omp_get_wtime() ;
+#else
+
+  wall_time = ( ((double) clock())/( (double) CLOCKS_PER_SEC ) );
+#endif
+
+  return( wall_time );
+}
+
+
+
+
+
 
 
 #ifndef ICEIL
@@ -32,35 +64,35 @@ void  dmrg_free( void *a_ptr );
 
 extern void
 dmrg_dgetvector( const int n, 
-                 const double *dx_src, const int incx, 
-                       double *hy_dst, const int incy );
+                 const FpType *dx_src, const int incx, 
+                       FpType *hy_dst, const int incy );
 
 extern void
 dmrg_dsetvector( const int n, 
-                 const double *hx_src, const int incx, 
-                       double *dy_dst, const int incy );
+                 const FpType *hx_src, const int incx, 
+                       FpType *dy_dst, const int incy );
 
 extern void
 dmrg_dgetmatrix( const int m, const int n, 
-                 const double *dA_src, const int ldda, 
-                       double *hB_dst, const int ldb );
+                 const FpType *dA_src, const int ldda, 
+                       FpType *hB_dst, const int ldb );
 
 extern void
 dmrg_dsetmatrix( const int m, const int n, 
-                 const double *hA_src, const int lda, 
-                       double *dB_dst, const int lddb );
+                 const FpType *hA_src, const int lda, 
+                       FpType *dB_dst, const int lddb );
         
 extern
-void dmrg_dgemm_vbatch( char transa_array[],
+void dmrg_Xgemm_vbatch( char transa_array[],
                         char transb_array[],
                         int  m_array[],
                         int  n_array[],
                         int  k_array[],
-                        double alpha_array[],
-                        double *a_array[], int    lda_array[],
-                        double *b_array[], int    ldb_array[],
-                        double beta_array[],
-                        double *c_array[], int    ldc_array[],
+                        FpType alpha_array[],
+                        FpType *a_array[], int    lda_array[],
+                        FpType *b_array[], int    ldb_array[],
+                        FpType beta_array[],
+                        FpType *c_array[], int    ldc_array[],
                         int group_count, 
                         int group_size[] );
 
@@ -68,13 +100,13 @@ extern
 void apply_Htarget_vbatch( 
                     int noperator,
                     int npatches, 
-                    long left_patch_start_[],
-                    long right_patch_start_[],
-                    long xy_patch_start_[],
-                    double Abatch_[], int ld_Abatch,
-                    double Bbatch_[], int ld_Bbatch,
-                    double X_[],
-                    double Y_[]);
+                    IntegerType left_patch_start_[],
+                    IntegerType right_patch_start_[],
+                    IntegerType xy_patch_start_[],
+                    FpType Abatch_[], int ld_Abatch,
+                    FpType Bbatch_[], int ld_Bbatch,
+                    FpType vin_[],
+                    FpType vout_[]);
 #ifdef __cplusplus
 }
 #endif

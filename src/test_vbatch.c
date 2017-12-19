@@ -5,6 +5,7 @@
 #include <string.h>
 
 
+
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -197,29 +198,49 @@ int main(int argc, char *argv[])
   
 
 
- double *Abatch_ = NULL;
- double *Bbatch_ = NULL;
- long *left_patch_start_ = NULL;
- long *right_patch_start_ = NULL;
- long *xy_patch_start_ = NULL;
+ FpType *Abatch_ = NULL;
+ FpType *Bbatch_ = NULL;
+ IntegerType *left_patch_start_ = NULL;
+ IntegerType *right_patch_start_ = NULL;
+ IntegerType *xy_patch_start_ = NULL;
  int ld_Abatch = 0;
  int ld_Bbatch = 0;
 #define xy_patch_start(i) xy_patch_start_[(i)-1]
+
+ FpType **Amatrix = NULL;
+ FpType **Bmatrix = NULL;
+ int *ld_Amatrix = NULL;
+ int *ld_Bmatrix = NULL;
+
+ setup_matrix( noperator, npatches,
+               left_patch_size_,
+               &Amatrix, &ld_Amatrix );
+ assert( Amatrix != NULL );
+ assert( ld_Amatrix != NULL );
+
+
+ setup_matrix( noperator, npatches,
+               right_patch_size_,
+               &Bmatrix, &ld_Bmatrix );
+ assert( Bmatrix != NULL );
+ assert( ld_Bmatrix != NULL );
+
  
  setup_vbatch( noperator, npatches, 
                left_patch_size_, right_patch_size_,
                &left_patch_start_, &right_patch_start_, &xy_patch_start_, 
-               &Abatch_, &ld_Abatch, &Bbatch_, &ld_Bbatch );
+               &Abatch_, &ld_Abatch, &Bbatch_, &ld_Bbatch,
+               Amatrix, ld_Amatrix,  Bmatrix, ld_Bmatrix );
 
 #define Abatch(i,j)  Abatch_[indx2f(i,j,ld_Abatch)]
 #define Bbatch(i,j)  Bbatch_[indx2f(i,j,ld_Bbatch)]
 
 
  int xy_size_dim = ialign * ICEIL( xy_size, ialign );
- double *X_  = (double *) dmrg_malloc( sizeof(double) * xy_size_dim );
+ FpType *X_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
  assert( X_ != NULL );
 
- double *Y_  = (double *) dmrg_malloc( sizeof(double) * xy_size_dim );
+ FpType *Y_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
  assert( Y_ != NULL );
 
 #define X(i) X_[ (i)-1]
@@ -230,21 +251,21 @@ int main(int argc, char *argv[])
  
  {
 #ifdef USE_SETVECTOR
-  double hX_[xy_size_dim];
+  FpType hX_[xy_size_dim];
 #else
-  double *hX_ = X_;
+  FpType *hX_ = X_;
 #endif
 
   long i = 0;
   for(i=1; i <= xy_size; i++) {
-     hX(i) = ((double) i )/( (double) xy_size );
+     hX(i) = ((FpType) i )/( (FpType) xy_size );
      };
 
 #ifdef USE_GETSET
    {
     const int incx = 1;
     const int incy = 1;
-    dmrg_dsetvector( xy_size,
+    dmrg_Xsetvector( xy_size,
                    &(hX(1)), incx, 
                    X_, incy );
    };
@@ -267,16 +288,16 @@ int main(int argc, char *argv[])
  }
 
 #ifdef USE_GETSET
- double hY_[ xy_size_dim ];
+ FpType hY_[ xy_size_dim ];
  {
    const int incx = 1;
    const int incy = 1;
-   dmrg_dgetvector( xy_size,
+   dmrg_Xgetvector( xy_size,
                     Y_,  incx,
                     &(hY(1)), incy );
  };
 #else
- double *hY_ = Y_;
+ FpType *hY_ = Y_;
 #endif
 
  /*
@@ -286,8 +307,8 @@ int main(int argc, char *argv[])
   */
  {
   long i = 0;
-  double Y_avg = 0;
-  double Y_sd = 0;
+  FpType Y_avg = 0;
+  FpType Y_sd = 0;
   for(i=1; i <= xy_size; i++) {
     Y_avg += hY(i);
     };
@@ -296,7 +317,7 @@ int main(int argc, char *argv[])
     Y_sd = Y_sd + (hY(i)-Y_avg)*(hY(i)-Y_avg);
     };
   Y_sd = sqrt( Y_sd );
-  printf("Y_avg = %lf, Y_sd = %lf\n", Y_avg, Y_sd );
+  printf("Y_avg = %lf, Y_sd = %lf\n", (double) Y_avg, (double) Y_sd );
   };
 
 

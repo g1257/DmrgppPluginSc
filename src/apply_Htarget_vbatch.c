@@ -9,10 +9,10 @@ void apply_Htarget_vbatch(
                     long left_patch_start_[],
                     long right_patch_start_[],
                     long xy_patch_start_[],
-                    double Abatch_[], int ld_Abatch,
-                    double Bbatch_[], int ld_Bbatch,
-                    double X_[],
-                    double Y_[])
+                    FpType Abatch_[], int ld_Abatch,
+                    FpType Bbatch_[], int ld_Bbatch,
+                    FpType X_[],
+                    FpType Y_[])
 
 #define left_patch_start(i) left_patch_start_[(i)-1]
 #define right_patch_start(i) right_patch_start_[(i)-1]
@@ -24,10 +24,10 @@ void apply_Htarget_vbatch(
 {
  const int ialign = 32;
 
- double gflops1 = (double) 0.0;
- double gflops2 = (double) 0.0;
- double time_1st_vbatch = (double) 0.0;
- double time_2nd_vbatch = (double) 0.0;
+ double gflops1 = (FpType) 0.0;
+ double gflops2 = (FpType) 0.0;
+ double time_1st_vbatch = (FpType) 0.0;
+ double time_2nd_vbatch = (FpType) 0.0;
 
 /*
  ------------------
@@ -62,11 +62,11 @@ void apply_Htarget_vbatch(
  int batch_size = ngroups * noperator;
  int batch_size_dim = ialign * ICEIL( batch_size, ialign );
 
- double alpha_array_[ngroups_dim];
- double beta_array_[ngroups_dim];
- double *a_array_[batch_size_dim];
- double *b_array_[batch_size_dim];
- double *c_array_[batch_size_dim];
+ FpType alpha_array_[ngroups_dim];
+ FpType beta_array_[ngroups_dim];
+ FpType *a_array_[batch_size_dim];
+ FpType *b_array_[batch_size_dim];
+ FpType *c_array_[batch_size_dim];
 
  int m_array_[ngroups_dim]; 
  int n_array_[ngroups_dim]; 
@@ -105,7 +105,7 @@ void apply_Htarget_vbatch(
  int ncolBX = (ncolA * noperator );
  int ld_BX = ialign * ICEIL(nrowBX,ialign);
 
- double *BX_ = (double *) dmrg_malloc( (sizeof(double) * ld_BX) * (ncolA * noperator) );
+ FpType *BX_ = (FpType *) dmrg_malloc( (sizeof(FpType) * ld_BX) * (ncolA * noperator) );
  assert( BX_ != NULL );
 
 #define BX(i,j) BX_[ indx2f(i,j,ld_BX) ]
@@ -127,7 +127,7 @@ void apply_Htarget_vbatch(
      XJ = reshape( X(j1:j2), nrowX, ncolX )
      --------------------------------------
      */
-    double *XJ = &( X(j1) );
+    FpType *XJ = &( X(j1) );
     int ld_XJ = nrowX;
     
     int R1 = right_patch_start(jpatch);
@@ -165,8 +165,8 @@ void apply_Htarget_vbatch(
 
         gflops1 += ((2.0*mm)*nn)*kk;
 
-        alpha_array(igroup) = (double) 1;
-        beta_array(igroup) = (double) 0;
+        alpha_array(igroup) = (FpType) 1;
+        beta_array(igroup) = (FpType) 0;
 
         c_array(idx) = &(BX(1,offsetBX+L1));  
         ldc_array(igroup) = ld_BX;
@@ -185,17 +185,13 @@ void apply_Htarget_vbatch(
     ------------------
     */
    
-#ifdef _OPENMP
-   time_1st_vbatch = -omp_get_wtime();
-#endif
-   dmrg_dgemm_vbatch( transa_array_, transb_array_,
+   time_1st_vbatch = -dmrg_get_wtime();
+   dmrg_Xgemm_vbatch( transa_array_, transb_array_,
                       m_array_, n_array_, k_array_,
                       alpha_array_,  a_array_, lda_array_, b_array_, ldb_array_,
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
-#ifdef _OPENMP
-    time_1st_vbatch += omp_get_wtime();
-#endif
+    time_1st_vbatch += dmrg_get_wtime();
     gflops1 = gflops1/(1000.0*1000.0*1000.0);
    
 
@@ -221,7 +217,7 @@ void apply_Htarget_vbatch(
                 ((L2-L1+1) == left_patch_size(ipatch));
      assert(isok);
 
-     double *YI = &(Y(i1));
+     FpType *YI = &(Y(i1));
      int nrowYI = R2-R1+1;
      int ld_YI = nrowYI;
      int ncolYI = L2-L1+1;
@@ -243,8 +239,8 @@ void apply_Htarget_vbatch(
      n_array(igroup) = nn;
      k_array(igroup) = kk;
      gflops2 += ((2.0*mm)*nn)*kk;
-     alpha_array(igroup) = (double) 1;
-     beta_array(igroup) = (double) 0;
+     alpha_array(igroup) = (FpType) 1;
+     beta_array(igroup) = (FpType) 0;
      a_array(igroup) =  &(BX(R1,1));
      lda_array(igroup) = ld_BX;
      b_array(igroup) = &(Abatch(L1,1));
@@ -261,16 +257,13 @@ void apply_Htarget_vbatch(
     second vbatch DGEMM
     ------------------
     */
-#ifdef _OPENMP
-   time_2nd_vbatch = -omp_get_wtime();   
-#endif
-   dmrg_dgemm_vbatch( transa_array_, transb_array_,
+   time_2nd_vbatch = -dmrg_get_wtime();   
+   dmrg_Xgemm_vbatch( transa_array_, transb_array_,
                       m_array_, n_array_, k_array_,
                       alpha_array_,  a_array_, lda_array_, b_array_, ldb_array_,
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
-#ifdef _OPENMP
-   time_2nd_vbatch += omp_get_wtime();
+   time_2nd_vbatch += dmrg_get_wtime();
    gflops2 = gflops2/(1000.0*1000.0*1000.0);
 
    printf("1st vbatch %f gflops (gflops1=%lf,time=%lf)\n", 
@@ -279,9 +272,8 @@ void apply_Htarget_vbatch(
           gflops2/time_2nd_vbatch, gflops2, time_2nd_vbatch );
 
    printf("overall %f gflops\n", (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
-#endif
      
 
 
- dmrg_free( BX_ );
+ dmrg_free( (void *) BX_ );
 }
