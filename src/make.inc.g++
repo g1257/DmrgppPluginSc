@@ -1,0 +1,4 @@
+CC=g++
+# CFLAGS=-Wall -std=c99 -g  -fopenmp
+CFLAGS=-Wall -std=c++98 -g  -fopenmp
+LIBS=-llapack -lblas -lm
