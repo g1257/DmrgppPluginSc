@@ -16,13 +16,13 @@ BatchedGemm::BatchedGemm(
     noperator_ = noperator;
     npatches_ = npatches;
 
-    Abatch_ = nullptr; ld_Abatch_ = 0;
+    Abatch_ = 0; ld_Abatch_ = 0;
 
-    Bbatch_ = nullptr; ld_Bbatch_ = 0;
+    Bbatch_ = 0; ld_Bbatch_ = 0;
 
-    left_patch_start_ = nullptr;
-    right_patch_start_ = nullptr;
-    xy_patch_start_ = nullptr;
+    left_patch_start_ = 0;
+    right_patch_start_ = 0;
+    xy_patch_start_ = 0;
 
     setup_vbatch(  noperator,
                    npatches,
