@@ -127,6 +127,8 @@ void setup_vbatch( int noperator,
   const size_t size_Abatch = ((size_t) ld_Abatch) * left_max_state * noperator;
   const size_t size_Bbatch = ((size_t) ld_Bbatch) * right_max_state * noperator;
 
+  assert( size_Abatch >= 1 );
+  assert( size_Bbatch >= 1 );
 
   {
 #ifdef USE_GETSET
