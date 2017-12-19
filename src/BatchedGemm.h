@@ -4,8 +4,24 @@
 
 #include "dmrg_types.h"
 
-
+template<typename T>
 class BatchedGemm {
+
+public:
+
+	BatchedGemm( int noperator,
+	             int npatches,
+	             int *left_patch_size,
+	             int *right_patch_size,
+	             T **Amatrix, int *ld_Amatrix,
+	             T **Bmatrix, int *ld_Bmatrix);
+
+	void apply_Htarget(T* vin,  T* vout ) {}
+
+};
+
+template<>
+class BatchedGemm<FpType> {
 
 private:
 

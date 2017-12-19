@@ -3,12 +3,11 @@
 #include "dmrg_vbatch.h"
 #include "setup_vbatch.h"
 
-             
-
-BatchedGemm::BatchedGemm( 
-             int noperator, 
-             int npatches, 
-             int *left_patch_size, 
+inline
+BatchedGemm<FpType>::BatchedGemm(
+             int noperator,
+             int npatches,
+             int *left_patch_size,
              int *right_patch_size,
              FpType **Amatrix, int *ld_Amatrix,
              FpType **Bmatrix, int *ld_Bmatrix) {
@@ -41,27 +40,27 @@ BatchedGemm::BatchedGemm(
                   );
 }
     
+inline
+BatchedGemm<FpType>::~BatchedGemm() {
 
-BatchedGemm::~BatchedGemm() {
-
-  unsetup_vbatch( 
-                  &left_patch_start_, 
-                  &right_patch_start_, 
+  unsetup_vbatch(
+                  &left_patch_start_,
+                  &right_patch_start_,
                   &xy_patch_start_,
-                  &Abatch_, 
-                  &Bbatch_ 
+                  &Abatch_,
+                  &Bbatch_
                 );
 
 
 }
      
+inline
+void BatchedGemm<FpType>::apply_Htarget( FpType *vin, FpType *vout ) {
 
-void BatchedGemm::apply_Htarget( FpType *vin, FpType *vout ) {
 
-
-   apply_Htarget_vbatch( 
+   apply_Htarget_vbatch(
                     noperator_,
-                    npatches_, 
+                    npatches_,
                     left_patch_start_,
                     right_patch_start_,
                     xy_patch_start_,
