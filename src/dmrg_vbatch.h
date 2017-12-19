@@ -6,6 +6,7 @@
 #include <assert.h>
 
 #include "dmrg_types.h"
+#include "ApplyHtarget.h"
 
 #ifdef USE_INTEL_MKL
 #include "dmrg_mkl.h"
@@ -86,17 +87,6 @@ void dmrg_Xgemm_vbatch( char transa_array[],
                         int group_count, 
                         int group_size[] );
 
-extern
-void apply_Htarget_vbatch( 
-                    int noperator,
-                    int npatches, 
-                    IntegerType left_patch_start_[],
-                    IntegerType right_patch_start_[],
-                    IntegerType xy_patch_start_[],
-                    FpType Abatch_[], int ld_Abatch,
-                    FpType Bbatch_[], int ld_Bbatch,
-                    FpType vin_[],
-                    FpType vout_[]);
 #ifdef __cplusplus
 }
 #endif
