@@ -229,11 +229,23 @@ void Xcopy_( int *n,  _Complex *X, int *incX,  _Complex *Y, int *incY) {
    * --------------
    */
    
-  #ifdef USE_COMPLEX
+  #if defined(USE_COMPLEX_Z)
 
     #define Xcopy_  zcopy_
     #define Xlacpy_ zlacpy_
     #define Xgemm_  zgemm_
+
+  #elif defined(USE_COMPLEX_C)
+
+    #define Xcopy_  ccopy_
+    #define Xlacpy_ clacpy_
+    #define Xgemm_  cgemm_
+
+  #elif defined(USE_FLOAT)
+
+    #define Xcopy_ scopy_
+    #define Xlacpy_ slacpy_
+    #define Xgemm_ sgemm_
 
   #else
   

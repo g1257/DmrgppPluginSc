@@ -3,10 +3,18 @@
 
 typedef long int IntegerType;
 
-#ifdef USE_COMPLEX
+#if defined(USE_COMPLEX_Z)
 
    #include <complex.h>
    typedef double _Complex FpType;
+
+#elif defined(USE_COMPLEX_C)
+   #include <complex.h>
+   typedef float _Complex FpType;
+
+#elif defined(USE_FLOAT)
+
+   typedef float FpType;
 
 #else
 

@@ -216,19 +216,32 @@ void magma_Xsetmatrix( magma_int_t m, magma_int_t n,
  ----------------------
  */
 
-  #ifdef USE_COMPLEX
+  #if defined(USE_COMPLEX_Z)
   
-  #define magma_Xsetmatrix magma_zsetmatrix
-  #define magma_Xgetmatrix magma_zgetmatrix
+    #define magma_Xsetmatrix magma_zsetmatrix
+    #define magma_Xgetmatrix magma_zgetmatrix
   
-  #define magmablas_Xgemm_vbatched magmablas_zgemm_vbatched
+    #define magmablas_Xgemm_vbatched magmablas_zgemm_vbatched
   
+  #elif defined(USE_COMPLEX_C)
+
+    #define magma_Xsetmatrix magma_csetmatrix
+    #define magma_Xgetmatrix magma_cgetmatrix
+  
+    #define magmablas_Xgemm_vbatched magmablas_cgemm_vbatched
+
+  #elif defined(USE_FLOAT)
+    #define magma_Xsetmatrix magma_ssetmatrix
+    #define magma_Xgetmatrix magma_sgetmatrix
+  
+    #define magmablas_Xgemm_vbatched magmablas_sgemm_vbatched
+
   #else
   
-  #define magma_Xsetmatrix magma_dsetmatrix
-  #define magma_Xgetmatrix magma_dgetmatrix
+    #define magma_Xsetmatrix magma_dsetmatrix
+    #define magma_Xgetmatrix magma_dgetmatrix
   
-  #define magmablas_Xgemm_vbatched magmablas_dgemm_vbatched
+    #define magmablas_Xgemm_vbatched magmablas_dgemm_vbatched
   
   #endif
 

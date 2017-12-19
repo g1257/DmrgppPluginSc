@@ -109,6 +109,22 @@ void cblas_Xgemm_batch(const CBLAS_LAYOUT Layout,
                        group_count, group_size );
 }
 
+#else
+  /*
+   * --------------
+   * simple C99 way
+   * --------------
+   */
+
+  #if defined(USE_COMPLEX_Z)
+    #define cblas_Xgemm_batch  cblas_zgemm_batch
+  #elif defined(USE_COMPLEX_C)
+    #define cblas_Xgemm_batch  cblas_cgemm_batch
+  #elif defined(USE_FLOAT)
+    #define cblas_Xgemm_batch  cblas_sgemm_batch
+  #else
+    #define cblas_Xgemm_batch  cblas_dgemm_batch
+  #endif
 
 #endif
 
