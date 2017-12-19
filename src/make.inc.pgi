@@ -1,0 +1,3 @@
+CC=pgcc
+CFLAGS=-g -c99 -mp 
+LIBS=-llapack -lblas
