@@ -13,7 +13,10 @@
 #include "analysis.h"
 
 
+
+
 #include "test_vbatch.h"
+
 
 #ifdef USE_MAGMA
 #include "cuda.h"
@@ -77,6 +80,7 @@ int main(int argc, char *argv[])
 
  const int max_patches_dim = ialign * ICEIL( max_patches+1, ialign);
 
+#ifdef USE_STACK
  int left_patch_size_[ max_patches_dim];
  int left_patch_up_[ max_patches_dim];
  int left_patch_down_[ max_patches_dim];
@@ -84,6 +88,24 @@ int main(int argc, char *argv[])
  int right_patch_size_[ max_patches_dim];
  int right_patch_up_[ max_patches_dim];
  int right_patch_down_[ max_patches_dim];
+#else
+ int *left_patch_size_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ int *left_patch_up_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ int *left_patch_down_ = (int *) malloc( sizeof(int)*max_patches_dim );
+
+ int *right_patch_size_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ int *right_patch_up_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ int *right_patch_down_ = (int *) malloc( sizeof(int)*max_patches_dim );
+
+ assert( left_patch_size_ != NULL );
+ assert( left_patch_up_ != NULL );
+ assert( left_patch_down_ != NULL );
+
+ assert( right_patch_size_ != NULL );
+ assert( right_patch_up_ != NULL );
+ assert( right_patch_down_ != NULL );
+ 
+#endif
 
 #define left_patch_size(i) left_patch_size_[(i)-1]
 #define right_patch_size(i) right_patch_size_[(i)-1]
@@ -226,8 +248,13 @@ int main(int argc, char *argv[])
 
  
  setup_vbatch( noperator, npatches, 
-               left_patch_size_, right_patch_size_,
-               &left_patch_start_, &right_patch_start_, &xy_patch_start_, 
+               &(left_patch_size_[0]), 
+               &(right_patch_size_[0]),
+
+               &left_patch_start_, 
+               &right_patch_start_, 
+               &xy_patch_start_, 
+
                &Abatch_, &ld_Abatch, &Bbatch_, &ld_Bbatch,
                Amatrix, ld_Amatrix,  Bmatrix, ld_Bmatrix );
 
