@@ -21,5 +21,5 @@ test_vbatch: test_vbatch.c libdmrgppPluginSc.a
 clean:
 	touch libdmrgppPluginSc.a dmrg_vbatch.o
 	rm libdmrgppPluginSc.a $(OBJS)
-	touch test_vbatch
-	rm test_vbatch
+	touch test_vbatch test_vbatch.o
+	rm test_vbatch test_vbatch.o
