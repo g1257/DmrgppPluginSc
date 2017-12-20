@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <math.h>
 #include <assert.h>
 #include <stdio.h>
@@ -110,11 +111,27 @@ isvalid_left = zeros(1+max_left_up,1+max_left_down);
 isvalid_right = zeros(1+max_right_up,1+max_right_down);
 */
 
-int isvalid_left_[ (1+max_left_up)*(1+max_left_down)];
-int isvalid_right_[ (1+max_right_up)*(1+max_right_down)];
+const int ld_isvalid_left = (1 + max_left_up);
+const int ld_isvalid_right = (1 + max_right_up);
 
-#define isvalid_left(i,j)  isvalid_left_[ indx2f(i,j,(1+max_left_up)) ]
-#define isvalid_right(i,j)  isvalid_right_[ indx2f(i,j,(1+max_right_up)) ]
+#ifdef USE_STACK
+int isvalid_left_[ ld_isvalid_left*(1+max_left_down)];
+int isvalid_right_[ ld_isvalid_right*(1+max_right_down)];
+#else
+int *isvalid_left_ = (int *) malloc(sizeof(int) *
+                        ld_isvalid_left * (1 + max_left_down ) );
+
+int *isvalid_right_ = (int *) malloc(sizeof(int) * 
+                        ld_isvalid_right * (1 + max_right_down) );
+
+assert( isvalid_left_ != NULL );
+assert( isvalid_right_ != NULL );
+
+
+#endif
+
+#define isvalid_left(i,j)  isvalid_left_[ indx2f(i,j,ld_isvalid_left) ]
+#define isvalid_right(i,j)  isvalid_right_[ indx2f(i,j,ld_isvalid_right) ]
   {
   for(nleft_down=0; nleft_down <= max_left_down; nleft_down++) {
   for(nleft_up=0;   nleft_up   <= max_left_up;   nleft_up++) {
@@ -191,11 +208,27 @@ left_ways  = zeros( max_left_up+1, max_left_down+1);
 right_ways = zeros( max_right_up+1, max_right_down+1);
 */
 
-double left_ways_[(max_left_up+1)*(max_left_down+1)];
-double right_ways_[(max_right_up+1)*(max_right_down+1)];
+const int ld_left_ways = max_left_up + 1;
+const int ld_right_ways = max_right_up + 1;
 
-#define left_ways(i,j) left_ways_[ indx2f(i,j,(1+max_left_up)) ]
-#define right_ways(i,j) right_ways_[ indx2f(i,j, (1+max_right_up)) ]
+#ifdef USE_STACK
+double left_ways_[ld_left_ways*(max_left_down+1)];
+double right_ways_[ld_right_ways*(max_right_down+1)];
+#else
+
+double *left_ways_ = (double *) malloc( sizeof(double) *
+                        ld_left_ways * (max_left_down+1) );
+
+double *right_ways_ = (double *) malloc( sizeof(double) * 
+                        ld_right_ways * (max_right_down+1) );
+
+assert( left_ways_ != NULL );
+assert( right_ways_ != NULL );
+
+#endif
+
+#define left_ways(i,j) left_ways_[ indx2f(i,j,ld_left_ways) ]
+#define right_ways(i,j) right_ways_[ indx2f(i,j, ld_right_ways) ]
   {
   for(nleft_down=0; nleft_down <= max_left_down; nleft_down++) {
   for(nleft_up=0; nleft_up <= max_left_up; nleft_up++) {
@@ -228,8 +261,19 @@ C_nleft_up   = bincoeff( left_size, nleft_up);
 C_nleft_down = bincoeff( left_size, nleft_down);
 */
 
+#ifdef USE_STACK
 double C_nleft_up_[max_left_up+1];
 double C_nleft_down_[max_left_down+1];
+#else
+double *C_nleft_up_ = (double *) malloc( sizeof(double) * 
+                                    (max_left_up+1) );
+double *C_nleft_down_ = (double *) malloc( sizeof(double) *
+                                    (max_left_down+1) );
+
+assert( C_nleft_up_ != NULL );
+assert( C_nleft_down_ != NULL );
+
+#endif
 
 #define C_nleft_up(i) C_nleft_up_[(i)-1]
 #define C_nleft_down(i) C_nleft_down_[(i)-1]
@@ -255,8 +299,17 @@ double C_nleft_down_[max_left_down+1];
 %   ------------------------------------------------------
 */
 
-double Cmat_left_[ (1+max_left_up)*(1+max_left_down)];
-#define Cmat_left(i,j) Cmat_left_[ indx2f(i,j,(1+max_left_up)) ]
+const int ld_Cmat_left = (1+max_left_up);
+
+#ifdef USE_STACK
+double Cmat_left_[ ld_Cmat_left*(1+max_left_down)];
+#else
+double *Cmat_left_ = (double *) malloc( sizeof(double) * 
+                       ld_Cmat_left*(1+max_left_down) );
+assert( Cmat_left_ != NULL );
+#endif
+
+#define Cmat_left(i,j) Cmat_left_[ indx2f(i,j,ld_Cmat_left) ]
 
   {
   int nleft_up = 0;
@@ -321,8 +374,20 @@ C_nright_up   = bincoeff( right_size, nright_up);
 C_nright_down = bincoeff( right_size, nright_down);
 */
 
+#ifdef USE_STACK
+
 double C_nright_up_[ max_right_up+1];
 double C_nright_down_[ max_right_down+1];
+#else
+
+double *C_nright_up_ = (double *) malloc( sizeof(double) *
+                                    (max_right_up+1) );
+double *C_nright_down_ = (double *) malloc( sizeof(double) *
+                                    (max_right_down+1) );
+assert( C_nright_up_ != NULL );
+assert( C_nright_down_ != NULL ); 
+
+#endif
 
 #define C_nright_up(i) C_nright_up_[(i)-1]
 #define C_nright_down(i) C_nright_down_[(i)-1]
@@ -349,8 +414,20 @@ double C_nright_down_[ max_right_down+1];
 %   ----------------------------------------------------------
 */
 
-double Cmat_right_[ (1+max_right_up)*(1+max_right_down)];
-#define Cmat_right(i,j) Cmat_right_[ indx2f(i,j, (1+max_right_up)) ]
+const int ld_Cmat_right = (1 + max_right_up);
+
+#ifdef USE_STACK
+double Cmat_right_[ ld_Cmat_right*(1+max_right_down)];
+#else
+
+double *Cmat_right_ = (double *) malloc( sizeof(double) *
+                            ld_Cmat_right * (1 + max_right_down) );
+
+assert( Cmat_right_ != NULL );
+
+#endif
+
+#define Cmat_right(i,j) Cmat_right_[ indx2f(i,j, ld_Cmat_right) ]
 
 
 /*
@@ -529,6 +606,33 @@ right_patch_size = right_patch_size(idx_nonzero);
     assert( isvalid );
     };
   }
+
+#ifdef USE_STACK
+#else
+
+
+ /*
+  --------
+  clean up 
+  --------
+  */
+
+
+ if (isvalid_left_ != NULL) { free(isvalid_left_); isvalid_left_ = NULL; };
+ if (left_ways_ != NULL) { free(left_ways_); left_ways_ = NULL; };
+ if (Cmat_left_ != NULL) { free(Cmat_left_); Cmat_left_ = NULL; };
+ if (C_nleft_up_ != NULL) { free(C_nleft_up_); C_nleft_up_ = NULL; };
+ if (C_nleft_down_ != NULL) { free(C_nleft_down_); C_nleft_down_ = NULL; };
+
+ if (isvalid_right_ != NULL) { free(isvalid_right_); isvalid_right_ = NULL; };
+ if (right_ways_ != NULL) { free(right_ways_); right_ways_ = NULL; };
+ if (Cmat_right_ != NULL) { free(Cmat_right_); Cmat_right_ = NULL; };
+ if (C_nright_up_ != NULL) { free(C_nright_up_); C_nright_up_ = NULL; };
+ if (C_nright_down_ != NULL) { free(C_nright_down_); C_nright_down_ = NULL; };
+
+
+
+#endif
 
   return( npatch );
 }
