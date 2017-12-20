@@ -1,4 +1,4 @@
-include make.inc.openmp
+include make.inc
 
 OBJS=\
 	apply_Htarget_vbatch.o \
