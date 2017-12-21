@@ -144,7 +144,7 @@ int main(int argc, char *argv[])
  estimate length of X vector
  ---------------------------
  */
- long xy_size = 0;
+ IntegerType xy_size = 0;
  {
  int ipatch = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
@@ -282,7 +282,7 @@ int main(int argc, char *argv[])
   FpType *hX_ = X_;
 #endif
 
-  long i = 0;
+  IntegerType i = 0;
   for(i=1; i <= xy_size; i++) {
      hX(i) = ((FpType) i )/( (FpType) xy_size );
      };
@@ -332,7 +332,7 @@ int main(int argc, char *argv[])
   * ---------------------------------
   */
  {
-  long i = 0;
+  IntegerType i = 0;
   FpType Y_avg = 0;
   FpType Y_sd = 0;
   for(i=1; i <= xy_size; i++) {

@@ -1,3 +1,6 @@
+
+#include "dmrg_types.h"
+
 #include "dmrg_vbatch.h"
 #ifdef _OPENMP
 #include <omp.h>
@@ -6,9 +9,9 @@
 void apply_Htarget_vbatch( 
                     int noperator,
                     int npatches, 
-                    long left_patch_start_[],
-                    long right_patch_start_[],
-                    long xy_patch_start_[],
+                    IntegerType left_patch_start_[],
+                    IntegerType right_patch_start_[],
+                    IntegerType xy_patch_start_[],
                     FpType Abatch_[], int ld_Abatch,
                     FpType Bbatch_[], int ld_Bbatch,
                     FpType X_[],
@@ -115,8 +118,8 @@ void apply_Htarget_vbatch(
  int idx = 1;
  for(jpatch=1; jpatch <= npatches; jpatch++) {
     int igroup = jpatch;
-    long j1 = xy_patch_start(jpatch);
-    long j2 = xy_patch_start(jpatch+1)-1;
+    IntegerType j1 = xy_patch_start(jpatch);
+    IntegerType j2 = xy_patch_start(jpatch+1)-1;
     int nrowX = right_patch_size(jpatch);
     int ncolX = left_patch_size(jpatch);
     assert( (j2-j1+1) == (nrowX * ncolX) );
@@ -204,8 +207,8 @@ void apply_Htarget_vbatch(
    for(ipatch=1; ipatch <= npatches; ipatch++) {
      int igroup = ipatch;
    
-     long i1 = xy_patch_start(ipatch);
-     long i2 = xy_patch_start(ipatch+1)-1;
+     IntegerType i1 = xy_patch_start(ipatch);
+     IntegerType i2 = xy_patch_start(ipatch+1)-1;
    
      int R1 = right_patch_start(ipatch);
      int R2 = right_patch_start(ipatch+1)-1;

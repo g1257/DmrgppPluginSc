@@ -1,7 +1,7 @@
 #ifndef DMRG_TYPES_H
 #define DMRG_TYPES_H 1
 
-typedef long int IntegerType;
+typedef int IntegerType;
 
 #if defined(USE_COMPLEX_Z)
 
