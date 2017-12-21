@@ -59,6 +59,9 @@ void setup_vbatch( int noperator,
    for(ipatch=1; ipatch <=  npatches; ipatch++) {
       left_max_state += left_patch_size(ipatch);
       right_max_state += right_patch_size(ipatch);
+
+      assert( left_patch_size(ipatch) >= 1);
+      assert( right_patch_size(ipatch) >= 1);
       };
   }
 
@@ -80,9 +83,9 @@ void setup_vbatch( int noperator,
   assert( Bbatch_ != 0 );
 
   int ipatch = 0;
-  IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
-  IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
-  IntegerType *xy_patch_start_ = (IntegerType *) malloc(sizeof(long)*(npatches+1));
+  IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
+  IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
+  IntegerType *xy_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
 
   assert( left_patch_start_ != NULL );
   assert( right_patch_start_ != NULL );
@@ -161,6 +164,11 @@ void setup_vbatch( int noperator,
       int n = ncol_Asrc;
       int ld1 = ld_Asrc;
       int ld2 = ld_Adest;
+
+      assert( m >= 1);
+      assert( n >= 1);
+      assert( m <= ld1 );
+      assert( m <= ld2 );
 
       Xlacpy_(  &uplo, &m, &n, 
                        Asrc, &ld1, 
