@@ -5,7 +5,7 @@
 #include "dmrg_types.h"
 
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 
@@ -43,7 +43,7 @@ void unsetup_vbatch(
                      FpType **Bbatch_
                       );
 
-#ifdef _cplusplus
+#ifdef __cplusplus
 }
 #endif
 
