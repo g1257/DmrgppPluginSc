@@ -165,6 +165,21 @@ void setup_vbatch( int noperator,
       int ld1 = ld_Asrc;
       int ld2 = ld_Adest;
 
+      int isok = (1 <= m) &&
+                 (1 <= n) &&
+                 (m <= ld1) &&
+                 (m <= ld2);
+      if (!isok) {
+       printf("setup_vbatch:ipatch=%d,jpatch=%d,ioperator=%d\n",
+                            ipatch, jpatch, ioperator );
+       printf("npatches=%d,noperator=%d, left_max_state=%d\n",
+               (int) npatches, (int) noperator,(int) left_max_state );
+       printf("m=%d,n=%d,ld1=%d,ld2=%d\n", 
+               m, n, ld1, ld2 );
+       printf("ia=%d, ja=%d\n", ia, ja );
+       };
+           
+
       assert( m >= 1);
       assert( n >= 1);
       assert( m <= ld1 );
