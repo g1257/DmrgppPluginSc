@@ -38,16 +38,16 @@ void setup_vbatch( int noperator,
  ---------------------------------------------------------
 */
 #define Amatrix(ipatch,jpatch,ioperator) \
-    Amatrix_[ ((jpatch)-1) + ((ipatch)-1)*(npatches) + \
+    Amatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
               ((ioperator)-1)*((npatches)*(npatches)) ]
 #define Bmatrix(ipatch,jpatch,ioperator) \
-    Bmatrix_[ ((jpatch)-1) + ((ipatch)-1)*(npatches) + \
+    Bmatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
               ((ioperator)-1)*((npatches)*(npatches)) ]
 #define ld_Amatrix(ipatch,jpatch,ioperator) \
-    ld_Amatrix_[ ((jpatch)-1) + ((ipatch)-1)*(npatches) + \
+    ld_Amatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
               ((ioperator)-1)*((npatches)*(npatches)) ]
 #define ld_Bmatrix(ipatch,jpatch,ioperator) \
-    ld_Bmatrix_[ ((jpatch)-1) + ((ipatch)-1)*(npatches) + \
+    ld_Bmatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
               ((ioperator)-1)*((npatches)*(npatches)) ]
 {
 
@@ -185,6 +185,10 @@ void setup_vbatch( int noperator,
       assert( m <= ld1 );
       assert( m <= ld2 );
 
+      //  ------------------------------------------
+      //  copy m by n submatrix from Asrc  to Adest
+      //  ------------------------------------------
+
       Xlacpy_(  &uplo, &m, &n, 
                        Asrc, &ld1, 
                        Adest, &ld2);
@@ -257,6 +261,11 @@ void setup_vbatch( int noperator,
        int n = ncol_Bsrc;
        int ld1 = ld_Bsrc;
        int ld2 = ld_Bdest;
+
+       assert( 1 <= m );
+       assert( 1 <= n );
+       assert( m <= ld1 );
+       assert( m <= ld2 );
   
        Xlacpy_( &uplo, &m, &n, 
                        Bsrc, &ld1, 
