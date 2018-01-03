@@ -25,6 +25,7 @@ void apply_Htarget_vbatch(
 #define X(i) X_[(i)-1]
 #define Y(i) Y_[(i)-1]
 {
+ const int idebug = 0;
  const int ialign = 32;
 
  double gflops1 = (FpType) 0.0;
@@ -269,6 +270,7 @@ void apply_Htarget_vbatch(
    time_2nd_vbatch += dmrg_get_wtime();
    gflops2 = gflops2/(1000.0*1000.0*1000.0);
 
+   if (idebug >= 1) {
    printf("1st vbatch %f gflops/sec (gflops1=%lf,time=%lf)\n", 
           gflops1/time_1st_vbatch,  gflops1, time_1st_vbatch );
    printf("2nd vbatch %f gflops/sec (gflops2=%lf,time=%lf)\n", 
@@ -276,6 +278,7 @@ void apply_Htarget_vbatch(
 
    printf("overall %f gflops/sec\n", 
            (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+   };
      
 
 
