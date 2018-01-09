@@ -8,7 +8,8 @@ OBJS=\
 	gen_patches_comb.o \
 	setup_matrix.o \
 	setup_vbatch.o \
-	unsetup_vbatch.o 
+	unsetup_vbatch.o \
+        BatchedGemm.o
 
 libdmrgppPluginSc.a: $(OBJS)
 	ar cr libdmrgppPluginSc.a $(OBJS)
@@ -17,6 +18,8 @@ test_vbatch: test_vbatch.c libdmrgppPluginSc.a
 	$(CC) $(CFLAGS) -o test_vbatch  test_vbatch.c \
 		libdmrgppPluginSc.a $(LIBS)
 
+BatchedGemm.o: BatchedGemm.h BatchedGemm.cpp
+	$(CXX) $(CFLAGS) -c BatchedGemm.cpp
 
 clean:
 	touch libdmrgppPluginSc.a $(OBJS)

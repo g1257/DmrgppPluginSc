@@ -1,6 +1,7 @@
 #include "dmrg_vbatch.h"
 #include "setup_vbatch.h"
 
+#include "BatchedGemm.h"
 
 BatchedGemm<FpType>::BatchedGemm(int noperator,
                                  int npatches,
