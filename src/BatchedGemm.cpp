@@ -1,7 +1,7 @@
 #include "dmrg_vbatch.h"
 #include "setup_vbatch.h"
 
-inline
+
 BatchedGemm<FpType>::BatchedGemm(int noperator,
                                  int npatches,
                                  int *left_patch_size,
@@ -38,7 +38,6 @@ BatchedGemm<FpType>::BatchedGemm(int noperator,
 	              Bmatrix, ld_Bmatrix);
 }
 
-inline
 BatchedGemm<FpType>::~BatchedGemm() {
 
 	unsetup_vbatch(&left_patch_start_,
@@ -50,7 +49,6 @@ BatchedGemm<FpType>::~BatchedGemm() {
 
 }
 
-inline
 void BatchedGemm<FpType>::apply_Htarget(FpType *vin, FpType *vout)
 {
 	apply_Htarget_vbatch(noperator_,
