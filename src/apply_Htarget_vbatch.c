@@ -25,7 +25,7 @@ void apply_Htarget_vbatch(
 #define X(i) X_[(i)-1]
 #define Y(i) Y_[(i)-1]
 {
- const int idebug = 0;
+ const int idebug = 1;
  const int ialign = 32;
 
  double gflops1 = (FpType) 0.0;

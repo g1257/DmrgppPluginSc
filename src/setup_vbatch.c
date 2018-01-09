@@ -7,6 +7,11 @@
 #include "dmrg_lapack.h"
 #include "setup_vbatch.h"
 
+#ifndef MIN
+#define MIN(x,y)  (((x) < (y))?(x):(y))
+#endif
+
+
 void setup_vbatch( int noperator,
                    int npatches,
                    int *left_patch_size_,
@@ -50,6 +55,7 @@ void setup_vbatch( int noperator,
     ld_Bmatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
               ((ioperator)-1)*((npatches)*(npatches)) ]
 {
+  const int idebug = 1;
 
 
   int left_max_state = 0;
@@ -306,7 +312,68 @@ void setup_vbatch( int noperator,
  }
 
 
-  
+  if (idebug >= 1) {
+  /*
+   * ------------- 
+   * estimate work for Y = B * X * transpose(A);
+   * ------------- 
+   */
+     
+     double total_flops_method_1 = 0;
+     double total_flops_method_2 = 0;
+     double total_flops_min = 0;
+
+
+     int ipatch = 0;
+     int jpatch = 0;
+
+     for( jpatch=1; jpatch <= npatches; jpatch++) {
+     for( ipatch=1; ipatch <= npatches; ipatch++) {
+
+          
+          int nrowA = left_patch_size(ipatch);
+          int ncolA = left_patch_size(jpatch);
+          int nrowB = right_patch_size(ipatch);
+          int ncolB = right_patch_size(jpatch);
+
+          int nrowX = ncolB;
+          int ncolX = ncolA;
+          int nrowY = nrowB;
+          int ncolY = nrowA;
+
+          /*
+           ---------------------------------------------------------
+           Method 1:  (i) BX = B * X,    (ii)  Y = BX * transpose(A)
+           ---------------------------------------------------------
+           */
+          double flops_bx =   2.0*(nrowB * ncolX) * ncolB;
+          double flops_bx_a = 2.0*(nrowY * ncolY) * ncolA;
+          double flops_method_1 = flops_bx + flops_bx_a;
+
+          /*
+           ---------------------------------------------------------
+           Method 2:  (i) XAt = X * transpose(A),    (ii)  Y = B * XAt
+           ---------------------------------------------------------
+           */
+          double flops_xat = 2.0*(nrowX * nrowA)* ncolX;
+          double flops_b_xat = 2.0*(nrowY * ncolY) * ncolB;
+          double flops_method_2 = flops_xat + flops_b_xat;
+
+          total_flops_method_1 += flops_method_1;
+          total_flops_method_2 += flops_method_2;
+          total_flops_min += MIN( flops_method_1, flops_method_2 );
+
+
+          };
+          };
+          
+          printf("npatches=%d\n", npatches);
+          printf("total_flops_method_1=%10.2e (%4.2f), total_flops_method_2=%10.2e (%4.2f), total_flops_min=%10.2e\n",
+                  total_flops_method_1,     total_flops_method_1/total_flops_min,
+                  total_flops_method_2,     total_flops_method_2/total_flops_min,
+                  total_flops_min );
+
+  };
 
 
 
