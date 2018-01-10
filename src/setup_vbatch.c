@@ -365,12 +365,17 @@ void setup_vbatch( int noperator,
 
 
           };
-          };
+          total_flops_method_1 *= noperator;
+          total_flops_method_2 *= noperator;
+          total_flops_min *= noperator;
+        };
           
-          printf("npatches=%d\n", npatches);
-          printf("total_flops_method_1=%10.2e (%4.2f), total_flops_method_2=%10.2e (%4.2f), total_flops_min=%10.2e\n",
-                  total_flops_method_1,     total_flops_method_1/total_flops_min,
-                  total_flops_method_2,     total_flops_method_2/total_flops_min,
+          printf("npatches=%d, noperator=%d\n", npatches,noperator);
+          printf("total_flops_method_1=%10.2e (%4.2f), ",
+                  total_flops_method_1,     total_flops_method_1/total_flops_min );
+          printf("total_flops_method_2=%10.2e (%4.2f), ",
+                  total_flops_method_2,     total_flops_method_2/total_flops_min);
+          printf("total_flops_min=%10.2e\n",
                   total_flops_min );
 
   };
