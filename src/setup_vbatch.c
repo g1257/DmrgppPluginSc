@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <inttypes.h>
+#include <math.h>
 
 
 #include "dmrg_vbatch.h"
@@ -57,6 +58,16 @@ void setup_vbatch( int noperator,
 {
   const int idebug = 1;
 
+
+  double nnz_A[noperator];
+  double nnz_B[noperator]; 
+  if (idebug >= 1) {
+    int i = 0;
+    for(i=0; i < noperator; i++) {
+         nnz_A[i] = 0;
+         nnz_B[i] = 0;
+         };
+    };
 
   int left_max_state = 0;
   int right_max_state = 0;
@@ -198,6 +209,24 @@ void setup_vbatch( int noperator,
       Xlacpy_(  &uplo, &m, &n, 
                        Asrc, &ld1, 
                        Adest, &ld2);
+
+
+      if (idebug >= 1) {
+        int i = 0;
+        int j = 0;
+        double lnnz_A = 0;
+        const double tiny = 1.0/pow(2,50);
+        for(j=0; j < n; j++) {
+        for(i=0; i < m; i++) {
+           double aij = Asrc[i + j*ld1];
+           double abs_aij = (aij > 0) ? aij : -aij;
+           lnnz_A += (abs_aij <  tiny ) ? 0 : 1;
+           };
+           };
+        nnz_A[ioperator-1] += lnnz_A;
+        };
+
+
       };
      };
      };
@@ -276,6 +305,24 @@ void setup_vbatch( int noperator,
        Xlacpy_( &uplo, &m, &n, 
                        Bsrc, &ld1, 
                        Bdest, &ld2 );
+
+
+       if (idebug >= 1) {
+          int i = 0;
+          int j = 0;
+          double lnnz_B = 0;
+          const double tiny = 1.0/pow(2.0,50);
+          for(j=0; j < n; j++) {
+          for(i=0; i < m; i++) {
+             double bij = Bsrc[i + j*ld1 ];
+             double abs_bij = (bij > 0) ? bij : -bij;
+             lnnz_B += (abs_bij < tiny) ? 0 : 1 ;
+             };
+             };
+          nnz_B[ioperator-1] += lnnz_B;
+          };
+
+ 
        };
   
        
@@ -341,13 +388,16 @@ void setup_vbatch( int noperator,
           int nrowY = nrowB;
           int ncolY = nrowA;
 
+          int ncolBX = ncolX;
+          
+
           /*
            ---------------------------------------------------------
            Method 1:  (i) BX = B * X,    (ii)  Y = BX * transpose(A)
            ---------------------------------------------------------
            */
           double flops_bx =   2.0*(nrowB * ncolX) * ncolB;
-          double flops_bx_a = 2.0*(nrowY * ncolY) * ncolA;
+          double flops_bx_a = 2.0*(nrowY * ncolY) * ncolBX;
           double flops_method_1 = flops_bx + flops_bx_a;
 
           /*
@@ -370,12 +420,26 @@ void setup_vbatch( int noperator,
           total_flops_min *= noperator;
         };
           
+ 
           printf("npatches=%d, noperator=%d\n", npatches,noperator);
-          printf("total_flops_method_1=%10.2e (%4.2f), ",
+
+          {
+          int ioperator = 0;
+          for(ioperator=0; ioperator < noperator; ioperator++) {
+
+            double sparsity_ratio_A = ((nnz_A[ioperator]/left_max_state)/left_max_state);
+            double sparsity_ratio_B = ((nnz_B[ioperator]/right_max_state)/right_max_state);
+  
+            printf("ioperator=%d, sparsity ratio A=%4.2f, sparsity ratio B=%4.2f\n",
+                    ioperator,    sparsity_ratio_A,       sparsity_ratio_B );
+            };
+          };
+
+          printf("total_flops_method_1=%e (%4.2f), ",
                   total_flops_method_1,     total_flops_method_1/total_flops_min );
-          printf("total_flops_method_2=%10.2e (%4.2f), ",
+          printf("total_flops_method_2=%e (%4.2f), ",
                   total_flops_method_2,     total_flops_method_2/total_flops_min);
-          printf("total_flops_min=%10.2e\n",
+          printf("total_flops_min=%e \n",
                   total_flops_min );
 
   };
