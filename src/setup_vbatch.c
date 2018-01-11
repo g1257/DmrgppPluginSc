@@ -430,7 +430,7 @@ void setup_vbatch( int noperator,
             double sparsity_ratio_A = ((nnz_A[ioperator]/left_max_state)/left_max_state);
             double sparsity_ratio_B = ((nnz_B[ioperator]/right_max_state)/right_max_state);
   
-            printf("ioperator=%d, sparsity ratio A=%4.2f, sparsity ratio B=%4.2f\n",
+            printf("ioperator=%d, sparsity ratio A=%6.4f, sparsity ratio B=%6.4f\n",
                     ioperator,    sparsity_ratio_A,       sparsity_ratio_B );
             };
           };
