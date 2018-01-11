@@ -378,17 +378,18 @@ void setup_vbatch( int noperator,
      for( ipatch=1; ipatch <= npatches; ipatch++) {
 
           
-          int nrowA = left_patch_size(ipatch);
-          int ncolA = left_patch_size(jpatch);
-          int nrowB = right_patch_size(ipatch);
-          int ncolB = right_patch_size(jpatch);
+          double nrowA = left_patch_size(ipatch);
+          double ncolA = left_patch_size(jpatch);
+          double nrowB = right_patch_size(ipatch);
+          double ncolB = right_patch_size(jpatch);
 
-          int nrowX = ncolB;
-          int ncolX = ncolA;
-          int nrowY = nrowB;
-          int ncolY = nrowA;
+          double nrowX = ncolB;
+          double ncolX = ncolA;
+          double nrowY = nrowB;
+          double ncolY = nrowA;
 
-          int ncolBX = ncolX;
+          double nrowBX = nrowB;
+          double ncolBX = ncolX;
           
 
           /*
@@ -396,8 +397,8 @@ void setup_vbatch( int noperator,
            Method 1:  (i) BX = B * X,    (ii)  Y = BX * transpose(A)
            ---------------------------------------------------------
            */
-          double flops_bx =   2.0*(nrowB * ncolX) * ncolB;
-          double flops_bx_a = 2.0*(nrowY * ncolY) * ncolBX;
+          double flops_bx =   (2.0*(nrowBX * ncolBX)) * ncolB;
+          double flops_bx_a = (2.0*(nrowY * ncolY)) * ncolBX;
           double flops_method_1 = flops_bx + flops_bx_a;
 
           /*
@@ -405,8 +406,8 @@ void setup_vbatch( int noperator,
            Method 2:  (i) XAt = X * transpose(A),    (ii)  Y = B * XAt
            ---------------------------------------------------------
            */
-          double flops_xat = 2.0*(nrowX * nrowA)* ncolX;
-          double flops_b_xat = 2.0*(nrowY * ncolY) * ncolB;
+          double flops_xat = (2.0*(nrowX * nrowA))* ncolX;
+          double flops_b_xat = (2.0*(nrowY * ncolY)) * ncolB;
           double flops_method_2 = flops_xat + flops_b_xat;
 
           total_flops_method_1 += flops_method_1;
@@ -415,9 +416,9 @@ void setup_vbatch( int noperator,
 
 
           };
-          total_flops_method_1 *= noperator;
-          total_flops_method_2 *= noperator;
-          total_flops_min *= noperator;
+          total_flops_method_1 *= ( (double) noperator);
+          total_flops_method_2 *= ( (double) noperator);
+          total_flops_min *= ( (double) noperator);
         };
           
  
@@ -430,16 +431,16 @@ void setup_vbatch( int noperator,
             double sparsity_ratio_A = ((nnz_A[ioperator]/left_max_state)/left_max_state);
             double sparsity_ratio_B = ((nnz_B[ioperator]/right_max_state)/right_max_state);
   
-            printf("ioperator=%d, sparsity ratio A=%6.4f, sparsity ratio B=%6.4f\n",
-                    ioperator,    sparsity_ratio_A,       sparsity_ratio_B );
+            printf("ioperator=%d, sparsity ratio A=%6.4f, sparsity ratio B=%6.4f left_max_state=%d right_max_state=%d\n",
+                    ioperator,    sparsity_ratio_A,       sparsity_ratio_B,      left_max_state,   right_max_state );
             };
           };
 
-          printf("total_flops_method_1=%e (%4.2f), ",
+          printf("total_flops_method_1=%le (%6.2lf), ",
                   total_flops_method_1,     total_flops_method_1/total_flops_min );
-          printf("total_flops_method_2=%e (%4.2f), ",
+          printf("total_flops_method_2=%le (%6.2lf), ",
                   total_flops_method_2,     total_flops_method_2/total_flops_min);
-          printf("total_flops_min=%e \n",
+          printf("total_flops_min=%le \n",
                   total_flops_min );
 
   };
