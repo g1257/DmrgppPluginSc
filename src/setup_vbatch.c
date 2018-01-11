@@ -374,22 +374,39 @@ void setup_vbatch( int noperator,
      int ipatch = 0;
      int jpatch = 0;
 
+     long left_sum = 0;
+     long right_sum = 0;
+     for(ipatch=1; ipatch <= npatches; ipatch++) {
+           int left_size = left_patch_size(ipatch);
+           int right_size = right_patch_size(ipatch);
+          
+           left_sum += left_size;
+           right_sum += right_size;
+
+           assert( 1 <= left_size );
+           assert( 1 <= right_size );
+           };
+      assert( left_sum == left_max_state );
+      assert( right_sum = right_max_state );
+       
+
+
      for( jpatch=1; jpatch <= npatches; jpatch++) {
      for( ipatch=1; ipatch <= npatches; ipatch++) {
 
           
-          double nrowA = left_patch_size(ipatch);
-          double ncolA = left_patch_size(jpatch);
-          double nrowB = right_patch_size(ipatch);
-          double ncolB = right_patch_size(jpatch);
+          int nrowA = left_patch_size(ipatch);
+          int ncolA = left_patch_size(jpatch);
+          int nrowB = right_patch_size(ipatch);
+          int ncolB = right_patch_size(jpatch);
 
-          double nrowX = ncolB;
-          double ncolX = ncolA;
-          double nrowY = nrowB;
-          double ncolY = nrowA;
+          int nrowX = ncolB;
+          int ncolX = ncolA;
+          int nrowY = nrowB;
+          int ncolY = nrowA;
 
-          double nrowBX = nrowB;
-          double ncolBX = ncolX;
+          int nrowBX = nrowB;
+          int ncolBX = ncolX;
           
 
           /*
@@ -416,10 +433,10 @@ void setup_vbatch( int noperator,
 
 
           };
+          };
           total_flops_method_1 *= ( (double) noperator);
           total_flops_method_2 *= ( (double) noperator);
           total_flops_min *= ( (double) noperator);
-        };
           
  
           printf("npatches=%d, noperator=%d\n", npatches,noperator);
