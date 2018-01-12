@@ -13,6 +13,63 @@
 #endif
 
 
+#define index3(ipatch,jpatch,ioperator) \
+   (  (  ((ipatch)-1) + (((jpatch)-1)*(npatches))  ) + \
+         ( ((ioperator)-1)*((npatches)*(npatches)) )   )
+
+#define gnnz_A(ipatch,jpatch,ioperator)  gnnz_A_[index3(ipatch,jpatch,ioperator)]
+
+#define gnnz_B(ipatch,jpatch,ioperator) gnnz_B_[ index3(ipatch,jpatch,ioperator)]
+
+static int icall = 0;
+static
+void print_nnz( int noperator, int npatches, int ncall, 
+                int gnnz_A_[], int gnnz_B_[] )
+{
+ int const MAX_STRLEN = 2*1024;
+
+ char filename_A[MAX_STRLEN+1];
+ char filename_B[MAX_STRLEN+1];
+
+ snprintf( &(filename_A[0]), MAX_STRLEN, "Abatch.%05d",ncall );
+ snprintf( &(filename_B[0]), MAX_STRLEN, "Bbatch.%05d",ncall );
+
+ FILE *fid_A = fopen( filename_A, "w");
+ FILE *fid_B = fopen( filename_B, "w");
+
+ assert( fid_A != NULL );
+ assert( fid_B != NULL );
+
+ int ipatch = 0;
+ int jpatch = 0;
+ int ioperator = 0;
+
+ fprintf(fid_A,"gnnz_A = zeros([%d,%d,%d]);\n", npatches,npatches,noperator);
+ fprintf(fid_B,"gnnz_B = zeros([%d,%d,%d]);\n", npatches,npatches,noperator);
+
+ for(ioperator=1; ioperator <= noperator; ioperator++) {
+   for(jpatch=1; jpatch <= npatches; jpatch++) {
+     for(ipatch=1; ipatch <= npatches; ipatch++) {
+       fprintf( fid_A,"gnnz_A(%d,%d,%d) = %d\n", 
+                  ipatch,jpatch,ioperator,gnnz_A(ipatch,jpatch,ioperator));
+       fprintf( fid_B,"gnnz_B(%d,%d,%d) = %d\n", 
+                  ipatch,jpatch,ioperator,gnnz_B(ipatch,jpatch,ioperator));
+       };
+     };
+   };
+
+
+
+ int istat_A = fclose( fid_A );
+ int istat_B = fclose( fid_B );
+
+ assert( istat_A == 0);
+ assert( istat_B == 0);
+ 
+}
+
+
+
 void setup_vbatch( int noperator,
                    int npatches,
                    int *left_patch_size_,
@@ -43,29 +100,31 @@ void setup_vbatch( int noperator,
  returns the FpType *pointer to the Amat or Bmat matrices
  ---------------------------------------------------------
 */
-#define Amatrix(ipatch,jpatch,ioperator) \
-    Amatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
-              ((ioperator)-1)*((npatches)*(npatches)) ]
-#define Bmatrix(ipatch,jpatch,ioperator) \
-    Bmatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
-              ((ioperator)-1)*((npatches)*(npatches)) ]
-#define ld_Amatrix(ipatch,jpatch,ioperator) \
-    ld_Amatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
-              ((ioperator)-1)*((npatches)*(npatches)) ]
-#define ld_Bmatrix(ipatch,jpatch,ioperator) \
-    ld_Bmatrix_[ ((ipatch)-1) + ((jpatch)-1)*(npatches) + \
-              ((ioperator)-1)*((npatches)*(npatches)) ]
+#define Amatrix(ipatch,jpatch,ioperator) Amatrix_[  index3(ipatch,jpatch,ioperator) ]
+#define Bmatrix(ipatch,jpatch,ioperator) Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
+
+#define ld_Amatrix(ipatch,jpatch,ioperator) ld_Amatrix_[  index3(ipatch,jpatch,ioperator) ]
+#define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
+
 {
-  const int idebug = 1;
+  const int idebug = 2;
 
 
   double nnz_A[noperator];
   double nnz_B[noperator]; 
+  double nnz_Adiag[noperator];
+  double nnz_Bdiag[noperator];
+  int gnnz_A_[npatches*npatches*noperator];
+  int gnnz_B_[npatches*npatches*noperator];
+
+
   if (idebug >= 1) {
     int i = 0;
     for(i=0; i < noperator; i++) {
          nnz_A[i] = 0;
          nnz_B[i] = 0;
+         nnz_Adiag[i] = 0;
+         nnz_Bdiag[i] = 0;
          };
     };
 
@@ -224,6 +283,12 @@ void setup_vbatch( int noperator,
            };
            };
         nnz_A[ioperator-1] += lnnz_A;
+
+        if (ipatch == jpatch) {
+           nnz_Adiag[ioperator-1] += lnnz_A;
+           };
+
+        gnnz_A(ipatch,jpatch,ioperator) = lnnz_A;
         };
 
 
@@ -320,6 +385,10 @@ void setup_vbatch( int noperator,
              };
              };
           nnz_B[ioperator-1] += lnnz_B;
+          if (ipatch == jpatch) {
+              nnz_Bdiag[ioperator-1] += lnnz_B;
+              };
+          gnnz_B(ipatch,jpatch,ioperator) = lnnz_B;
           };
 
  
@@ -439,7 +508,8 @@ void setup_vbatch( int noperator,
           total_flops_min *= ( (double) noperator);
           
  
-          printf("npatches=%d, noperator=%d\n", npatches,noperator);
+          printf("npatches=%d, noperator=%d left_max_state=%d right_max_state=%d\n", 
+                  npatches,    noperator,   left_max_state,   right_max_state);
 
           {
           int ioperator = 0;
@@ -448,8 +518,16 @@ void setup_vbatch( int noperator,
             double sparsity_ratio_A = ((nnz_A[ioperator]/left_max_state)/left_max_state);
             double sparsity_ratio_B = ((nnz_B[ioperator]/right_max_state)/right_max_state);
   
-            printf("ioperator=%d, sparsity ratio A=%6.4f, sparsity ratio B=%6.4f left_max_state=%d right_max_state=%d\n",
-                    ioperator,    sparsity_ratio_A,       sparsity_ratio_B,      left_max_state,   right_max_state );
+            double fraction_in_diag_A = nnz_Adiag[ioperator]/nnz_A[ioperator];
+            double fraction_in_diag_B = nnz_Bdiag[ioperator]/nnz_B[ioperator];
+
+            printf("ioperator=%d ", ioperator);
+            printf("sparsity ratio A=%6.4f, fraction in diag blocks=%6.4f ", 
+                    sparsity_ratio_A,       fraction_in_diag_A );
+            printf("sparsity ratio B=%6.4f, fraction in diag blocks=%6.4f ", 
+                    sparsity_ratio_B,       fraction_in_diag_B );
+            printf(" \n");
+  
             };
           };
 
@@ -460,6 +538,18 @@ void setup_vbatch( int noperator,
           printf("total_flops_min=%le \n",
                   total_flops_min );
 
+
+
+         /*
+          * ----------------------------
+          * write out number of nonzeros
+          * ----------------------------
+          */
+         if (idebug >= 2) {
+           print_nnz( noperator, npatches, icall, gnnz_A_, gnnz_B_ );
+           icall++;
+           };
+        
   };
 
 
