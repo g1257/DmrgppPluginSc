@@ -31,8 +31,8 @@ void print_nnz( int noperator, int npatches, int ncall,
  char filename_A[MAX_STRLEN+1];
  char filename_B[MAX_STRLEN+1];
 
- snprintf( &(filename_A[0]), MAX_STRLEN, "Abatch.%05d",ncall );
- snprintf( &(filename_B[0]), MAX_STRLEN, "Bbatch.%05d",ncall );
+ snprintf( &(filename_A[0]), MAX_STRLEN, "Abatch.%05d.m",ncall );
+ snprintf( &(filename_B[0]), MAX_STRLEN, "Bbatch.%05d.m",ncall );
 
  FILE *fid_A = fopen( filename_A, "w");
  FILE *fid_B = fopen( filename_B, "w");
@@ -50,10 +50,15 @@ void print_nnz( int noperator, int npatches, int ncall,
  for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
      for(ipatch=1; ipatch <= npatches; ipatch++) {
-       fprintf( fid_A,"gnnz_A(%d,%d,%d) = %d\n", 
+       if (gnnz_A(ipatch,jpatch,ioperator) > 0) {
+         fprintf( fid_A,"gnnz_A(%d,%d,%d) = %d\n", 
                   ipatch,jpatch,ioperator,gnnz_A(ipatch,jpatch,ioperator));
-       fprintf( fid_B,"gnnz_B(%d,%d,%d) = %d\n", 
+         };
+
+       if (gnnz_B(ipatch,jpatch,ioperator) > 0) {
+         fprintf( fid_B,"gnnz_B(%d,%d,%d) = %d\n", 
                   ipatch,jpatch,ioperator,gnnz_B(ipatch,jpatch,ioperator));
+         };
        };
      };
    };
