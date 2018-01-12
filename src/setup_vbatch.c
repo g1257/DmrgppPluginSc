@@ -51,12 +51,12 @@ void print_nnz( int noperator, int npatches, int ncall,
    for(jpatch=1; jpatch <= npatches; jpatch++) {
      for(ipatch=1; ipatch <= npatches; ipatch++) {
        if (gnnz_A(ipatch,jpatch,ioperator) > 0) {
-         fprintf( fid_A,"gnnz_A(%d,%d,%d) = %d\n", 
+         fprintf( fid_A,"gnnz_A(%d,%d,%d) = %d;\n", 
                   ipatch,jpatch,ioperator,gnnz_A(ipatch,jpatch,ioperator));
          };
 
        if (gnnz_B(ipatch,jpatch,ioperator) > 0) {
-         fprintf( fid_B,"gnnz_B(%d,%d,%d) = %d\n", 
+         fprintf( fid_B,"gnnz_B(%d,%d,%d) = %d;\n", 
                   ipatch,jpatch,ioperator,gnnz_B(ipatch,jpatch,ioperator));
          };
        };
