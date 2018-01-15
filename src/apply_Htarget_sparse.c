@@ -1,0 +1,424 @@
+
+#include "dmrg_types.h"
+
+#include "dmrg_vbatch.h"
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
+#ifndef MAX
+#define MAX(x,y) ( ((x) > (y)) ?(x):(y) )
+#endif
+
+void apply_Htarget_sparse( 
+                    int noperator,
+                    int npatches, 
+                    IntegerType left_patch_start_[],
+                    IntegerType right_patch_start_[],
+                    IntegerType xy_patch_start_[],
+
+                    IntegerType nC_[],
+                    FpType *gAbatch_[], int ld_gAbatch_[],
+                    FpType *gBbatch_[], int ld_gBbatch_[],
+
+                    FpType X_[],
+                    FpType Y_[])
+
+#define left_patch_start(i) left_patch_start_[(i)-1]
+#define right_patch_start(i) right_patch_start_[(i)-1]
+#define xy_patch_start(i) xy_patch_start_[(i)-1]
+
+#define gAbatch(ipatch) gAbatch_[(ipatch)-1]
+#define gBbatch(ipatch) gBbatch_[(ipatch)-1]
+#define nC(ipatch,jpatch) nC_[ indx2f(ipatch,jpatch,npatches) ]
+
+#define ld_gAbatch(ipatch) ld_gAbatch_[(ipatch)-1]
+#define ld_gBbatch(ipatch) ld_gBbatch_[(ipatch)-1]
+
+#define Abatch(i,j) Abatch_[ indx2f(i,j,ld_Abatch) ]
+#define Bbatch(i,j) Bbatch_[ indx2f(i,j,ld_Bbatch) ]
+#define X(i) X_[(i)-1]
+#define Y(i) Y_[(i)-1]
+{
+ const int idebug = 1;
+ const int ialign = 32;
+
+ double gflops1 =  0.0;
+ double gflops2 =  0.0;
+ double time_1st_vbatch =  0.0;
+ double time_2nd_vbatch =  0.0;
+
+/*
+ ------------------
+ compute  Y = H * X
+ ------------------
+*/
+ int ipatch = 0;
+ int jpatch = 0;
+ int left_sum_states  = left_patch_start(npatches+1)-1;
+ int right_sum_states = right_patch_start(npatches+1)-1;
+
+ 
+
+ int left_patch_size_[npatches];
+ int right_patch_size_[npatches];
+#define left_patch_size(i) left_patch_size_[(i)-1]
+#define right_patch_size(i) right_patch_size_[(i)-1]
+
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+     int L1 = left_patch_start(ipatch);
+     int L2 = left_patch_start(ipatch+1)-1;
+    
+     left_patch_size(ipatch) =  L2 - L1 + 1;
+     };
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+    int  R1 = right_patch_start(ipatch);
+    int  R2 = right_patch_start(ipatch+1)-1;
+    right_patch_size(ipatch) = R2 - R1 + 1;
+    };
+
+
+ int nnz_nC = 0;
+ int sum_nC = 0;
+ int max_nC = 0;
+
+ long BX_sizes_[npatches];
+#define BX_sizes(ipatch) BX_sizes_[(ipatch)-1]
+
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+  for(jpatch=1; jpatch <= npatches; jpatch++) {
+    int ncolB = right_patch_size(jpatch);
+    int ncolA = left_patch_size(jpatch);
+    int nrowX = ncolB;
+    int ncolX = ncolA;
+    int ncolBX = ncolX;
+
+    int nconnector = nC(ipatch,jpatch);
+    if (nconnector >= 1) {
+      sum_nC += nconnector;
+      max_nC = (nconnector > max_nC)? nconnector : max_nC;
+      nnz_nC++;
+      BX_sizes(ipatch) += (nconnector * ncolBX) * ld_gBbatch(ipatch);
+      };
+     };
+    };
+ long sum_BX_sizes = 0;
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+     sum_BX_sizes += BX_sizes(ipatch);
+     };
+
+/*
+ ---------------
+ setup gBXbatch
+ ---------------
+ */
+ FpType *gBXbatch_[npatches];
+#define gBXbatch(ipatch) gBXbatch_[(ipatch)-1]
+
+ FpType *pBXmem = (FpType *) dmrg_malloc( sizeof(FpType) * sum_BX_sizes );
+ assert( pBXmem != NULL );
+
+ {
+ FpType *BXbatch = pBXmem;
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+    gBXbatch(ipatch) = BXbatch;
+    BXbatch += BX_sizes(ipatch);
+    };
+ };
+
+
+
+
+ /*
+  --------------------------
+  for simplicity and follow magma vbatch
+  assume each group has size only 1 
+  --------------------------
+  */
+ int ngroups = MAX( npatches, sum_nC);
+ int ngroups_dim = ialign * ICEIL( ngroups, ialign );
+ int batch_size = ngroups;
+ int batch_size_dim = ialign * ICEIL( batch_size, ialign );
+
+ FpType alpha_array_[ngroups_dim];
+ FpType beta_array_[ngroups_dim];
+
+ FpType *a_array_[batch_size_dim];
+ FpType *b_array_[batch_size_dim];
+ FpType *c_array_[batch_size_dim];
+
+ int m_array_[ngroups_dim]; 
+ int n_array_[ngroups_dim]; 
+ int k_array_[ngroups_dim]; 
+ int group_size_[ngroups_dim]; 
+ int lda_array_[batch_size_dim];
+ int ldb_array_[batch_size_dim];
+ int ldc_array_[batch_size_dim];
+
+ char transa_array_[ngroups_dim];
+ char transb_array_[ngroups_dim];
+
+#define transa_array(i) transa_array_[ (i)-1]
+#define transb_array(i) transb_array_[ (i)-1]
+#define m_array(i) m_array_[ (i)-1]
+#define n_array(i) n_array_[ (i)-1]
+#define k_array(i) k_array_[ (i)-1]
+#define alpha_array(i) alpha_array_[ (i)-1]
+#define beta_array(i) beta_array_[ (i)-1]
+#define lda_array(i) lda_array_[ (i)-1]
+#define ldb_array(i) ldb_array_[ (i)-1]
+#define ldc_array(i) ldc_array_[ (i)-1]
+#define a_array(i) a_array_[(i)-1]
+#define b_array(i) b_array_[(i)-1]
+#define c_array(i) c_array_[(i)-1]
+#define group_size(i) group_size_[(i)-1]
+
+
+  int ibatch = 1;
+  gflops1 = 0;
+  for(ipatch=1; ipatch <= npatches; ipatch++) {
+    FpType *BXbatch = gBXbatch(ipatch);
+    FpType *Bbatch = gBbatch(ipatch);
+
+    for(jpatch=1; jpatch <= npatches; jpatch++) {
+        int nconnection = nC(ipatch,jpatch);
+        if (nconnection >= 1) {
+        
+        int nrowA = left_patch_size(ipatch);
+        int ncolA = left_patch_size(jpatch);
+ 
+        int nrowB = right_patch_size(ipatch);
+        int ncolB = right_patch_size(jpatch);
+
+        int nrowX = ncolB;
+        int ncolX = ncolA;
+
+        int nrowY = nrowB;
+        int ncolY = nrowA;
+
+        int nrowBX = nrowB;
+        int ncolBX = ncolX;
+
+        int ld_B = ld_gBbatch(ipatch);
+        int ld_BX = ld_B;
+
+        IntegerType ix1 = xy_patch_start(jpatch);
+        FpType *XJ = &(X( ix1 ));
+        int ld_XJ = nrowX;
+
+        int iconnection = 0;
+        for(iconnection=1; iconnection <= nconnection; iconnection++) {
+           /*
+            ------------------------------------------------------------------
+            BX(1:nrowBX,1:ncolBX) = B(1:nrowB, 1:ncolB) * XJ(1:nrowX, 1:ncolX)
+            ------------------------------------------------------------------
+            */
+            char transA = 'N';
+            char transB = 'N';
+
+            int mm = nrowBX;
+            int nn = ncolBX;
+            int kk = ncolB;
+
+            FpType alpha = 1;
+            FpType beta = 0;
+
+            FpType *pA = Bbatch;
+            FpType *pB = XJ;
+            FpType *pC = BXbatch;
+
+            int ld1 = ld_B;
+            int ld2 = ld_XJ;
+            int ld3 = ld_BX;
+
+
+            transa_array(ibatch) = transA;
+            transb_array(ibatch) = transB;
+
+            m_array(ibatch) = mm;
+            n_array(ibatch) = nn;
+            k_array(ibatch) = kk;
+
+            alpha_array(ibatch) = alpha;
+            beta_array(ibatch) = beta;
+
+            lda_array(ibatch) = ld1;
+            ldb_array(ibatch) = ld2;
+            ldc_array(ibatch) = ld3;
+
+            a_array(ibatch) = pA;
+            b_array(ibatch) = pB;
+            c_array(ibatch) = pC;
+
+            gflops1 += ((2.0* mm) * nn) * kk;
+
+            Bbatch += ld_B * ncolB;
+            BXbatch += ld_BX * ncolBX;
+            ibatch++;
+            }; /* end for iconnection */
+           };
+
+          }; /* end for jpatch */
+        }; /* end for ipatch */
+
+     
+     ngroups = (ibatch-1);
+     assert( ngroups == sum_nC );
+     {
+     int i = 0;
+     for(i=1; i <= ngroups; i++) {
+        group_size(i) = 1;
+        };
+     };
+
+   /*
+    ------------------
+    first vbatch DGEMM
+    ------------------
+    */
+   
+   time_1st_vbatch = -dmrg_get_wtime();
+   dmrg_Xgemm_vbatch( transa_array_, transb_array_,
+                      m_array_, n_array_, k_array_,
+                      alpha_array_,  a_array_, lda_array_, b_array_, ldb_array_,
+                      beta_array_,   c_array_, ldc_array_,
+                      ngroups, group_size_ );
+    time_1st_vbatch += dmrg_get_wtime();
+    gflops1 = gflops1/(1000.0*1000.0*1000.0);
+
+        
+/*
+   --------------------------------
+   perform  Y = (BX) * transpose(A)
+   --------------------------------
+*/
+   gflops2 = 0;
+   ibatch = 1;
+   for(ipatch=1; ipatch <= npatches; ipatch++) {
+     FpType *Abatch = gAbatch(ipatch);
+     FpType *BXbatch = gBXbatch(ipatch);
+
+     IntegerType  iy = xy_patch_start(ipatch);
+     FpType *YI = &(Y(iy));
+
+     int nrowA = left_patch_size(ipatch);
+     int nrowB = right_patch_size(ipatch);
+     int nrowY = nrowB;
+     int ncolY = nrowA;
+
+     int ld_A = ld_gAbatch(ipatch);
+     int ld_BX = ld_gBbatch(ipatch);
+     int ld_YI = nrowY;
+
+
+     /* 
+        -------------------------------
+        compute total number of columns
+        -------------------------------
+     */
+     int total_columns = 0;
+     for(jpatch=1; jpatch <= npatches; jpatch++) {
+       int nconnector = nC(ipatch,jpatch);
+       if (nconnector >= 1) {
+
+         int ncolA = left_patch_size(jpatch);
+
+         int ncolB = right_patch_size(jpatch);
+       
+         int nrowX = ncolB;
+         int ncolX = ncolA;
+
+
+         int nrowBX = nrowB;
+         int ncolBX = ncolX;
+
+         total_columns += (nconnector * ncolBX);
+         };
+        }; /* end for jpatch */
+
+       /*
+        --------------------------------------------------------------------------------
+        YI(nrowY,ncolY) = BX(1:nrowBX, 1:ncolumns) * transpose( A(1:nrowA, 1:ncolumns) )
+        --------------------------------------------------------------------------------
+        */
+        int ncolumns = total_columns;
+        int mm = nrowY;
+        int nn = ncolY; 
+        int kk = ncolumns;
+
+        char transA = 'N';
+        char transB = 'T';
+
+        FpType alpha = 1;
+        FpType beta = 0;
+
+        FpType *pA = BXbatch;
+        FpType *pB = Abatch;
+        FpType *pC = YI;
+       
+        int ld1 = ld_BX;
+        int ld2 = ld_A;
+        int ld3 = ld_YI;
+   
+        transa_array(ibatch) = transA;
+        transb_array(ibatch) = transB;
+        m_array(ibatch) = mm;
+        n_array(ibatch) = nn;
+        k_array(ibatch) = kk;
+
+        alpha_array(ibatch) = alpha;
+        beta_array(ibatch) = beta;
+
+        a_array(ibatch) = pA;
+        b_array(ibatch) = pB;
+        c_array(ibatch) = pC;
+
+        lda_array(ibatch) = ld1;
+        ldb_array(ibatch) = ld2;
+        ldc_array(ibatch) = ld3;
+
+        gflops2 += ( (2.0 * mm) * nn) * kk;
+        ibatch++;
+        };  /* end for ipatch */
+        
+   ngroups = (ibatch-1);
+   assert( ngroups == npatches );
+   {
+   int i = 0;
+   for(i=1; i <= ngroups; i++) {
+      group_size(i) = 1;
+      };
+   }
+ 
+   /*
+    ------------------
+    second vbatch DGEMM
+    ------------------
+    */
+   time_2nd_vbatch = -dmrg_get_wtime();   
+   dmrg_Xgemm_vbatch( transa_array_, transb_array_,
+                      m_array_, n_array_, k_array_,
+                      alpha_array_,  a_array_, lda_array_, b_array_, ldb_array_,
+                      beta_array_,   c_array_, ldc_array_,
+                      ngroups, group_size_ );
+   time_2nd_vbatch += dmrg_get_wtime();
+   gflops2 = gflops2/(1000.0*1000.0*1000.0);
+
+   if (idebug >= 1) {
+   printf("1st vbatch %lf gflops/sec (gflops1=%lf,time=%lf)\n", 
+          gflops1/time_1st_vbatch,  gflops1, time_1st_vbatch );
+   printf("2nd vbatch %lf gflops/sec (gflops2=%lf,time=%lf)\n", 
+          gflops2/time_2nd_vbatch, gflops2, time_2nd_vbatch );
+
+   printf("overall %lf gflops/sec\n", 
+           (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+   };
+     
+
+
+ 
+ dmrg_free( (void *) pBXmem );
+
+}
+
+
