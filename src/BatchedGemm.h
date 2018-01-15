@@ -36,6 +36,7 @@ class BatchedGemm<FpType> {
 
 private:
 
+       static const bool use_sparse =  true;
 
 	IntegerType *left_patch_start_;
 	IntegerType *right_patch_start_;
@@ -46,6 +47,12 @@ private:
 
 	int noperator_;
 	int npatches_;
+
+        int *nC_;
+        FpType **gAbatch_;
+        FpType **gBbatch_;
+        int *ld_gAbatch_;
+        int *ld_gBbatch_;
 
 	BatchedGemm(const BatchedGemm<FpType>&);
 
