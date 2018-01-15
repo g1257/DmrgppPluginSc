@@ -97,6 +97,23 @@ void apply_Htarget_vbatch(
                     FpType Bbatch_[], int ld_Bbatch,
                     FpType vin_[],
                     FpType vout_[]);
+
+
+
+extern
+void apply_Htarget_sparse( 
+                    int noperator,
+                    int npatches, 
+                    IntegerType left_patch_start_[],
+                    IntegerType right_patch_start_[],
+                    IntegerType xy_patch_start_[],
+
+                    IntegerType nC_[],
+                    FpType *gAbatch_[], int ld_gAbatch[],
+                    FpType *gBbatch_[], int ld_gBbatch[],
+
+                    FpType X_[],
+                    FpType Y_[]);
 #ifdef __cplusplus
 }
 #endif
