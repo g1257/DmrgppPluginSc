@@ -84,6 +84,8 @@ void apply_Htarget_sparse(
 #define BX_sizes(ipatch) BX_sizes_[(ipatch)-1]
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
+  BX_sizes(ipatch) = 0;
+
   for(jpatch=1; jpatch <= npatches; jpatch++) {
     int nrowA = left_patch_size(ipatch);
     int ncolA = left_patch_size(jpatch);
@@ -107,7 +109,7 @@ void apply_Htarget_sparse(
       int ld_BX = ld_B;
    
       sum_nC += nconnector;
-      max_nC = (nconnector > max_nC)? nconnector : max_nC;
+      max_nC = MAX(max_nC, nconnector );
       nnz_nC++;
       BX_sizes(ipatch) += ld_BX * (ncolBX * nconnector );
       };
@@ -126,7 +128,20 @@ void apply_Htarget_sparse(
  FpType *gBXbatch_[npatches];
 #define gBXbatch(ipatch) gBXbatch_[(ipatch)-1]
 
+
  FpType *pBXmem = (FpType *) dmrg_malloc( sizeof(FpType) * sum_BX_sizes );
+ if (pBXmem == NULL) {
+    printf("apply_Htarget_sparse: sum_BX_sizes=%le\n", (double) sum_BX_sizes);
+    printf("max_nC=%d, sum_nC=%d, nnz_nC=%d\n",
+            max_nC,    sum_nC,    nnz_nC );
+
+    int ipatch = 0;
+    for(ipatch=1; ipatch <= npatches; ipatch++) {
+       printf("ld_gBbatch(%d)=%d, ld_gAbatch(%d)=%d\n",
+                 ipatch, ld_gBbatch(ipatch),
+                 ipatch, ld_gAbatch(ipatch) );
+       };
+   };  
  assert( pBXmem != NULL );
 
  {
@@ -434,6 +449,7 @@ void apply_Htarget_sparse(
 
 
  
+ assert( pBXmem != NULL );
  dmrg_free( (void *) pBXmem );
 
 }
