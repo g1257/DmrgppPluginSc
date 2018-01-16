@@ -79,7 +79,6 @@ void setup_sparse_batch(
   const int ialign = 32;
 
   int ipatch = 0;
-  int jpatch = 0;
 
   double nnz_A[noperator];
   double nnz_B[noperator]; 
@@ -150,9 +149,10 @@ void setup_sparse_batch(
    assert( nC_ != NULL );
 #define nC(i,j)  nC_[ indx2f(i,j,npatches)]
    {
-   int ipatches = 0;
-   int jpatches = 0;
+   int ipatch = 0;
+   int jpatch = 0;
    int ioperator = 0;
+
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ipatch=1; ipatch <= npatches; ipatch++) {
      nC(ipatch,jpatch) = 0;
@@ -164,8 +164,6 @@ void setup_sparse_batch(
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ipatch=1; ipatch <= npatches; ipatch++) {
-      int is_Amat_zero = 0;
-      int is_Bmat_zero = 0;
       FpType *Amat_ = Amatrix(ipatch,jpatch,ioperator);
       FpType *Bmat_ = Bmatrix(ipatch,jpatch,ioperator);
       int ld_Amat = ld_Amatrix(ipatch,jpatch,ioperator);
@@ -252,7 +250,6 @@ void setup_sparse_batch(
 
   {
   int ipatch = 0;
-  int jpatch = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
     int nrowA = left_patch_size(ipatch);
     int nrowB = right_patch_size(ipatch);
@@ -319,7 +316,6 @@ void setup_sparse_batch(
   long sum_Bbatch_sizes = 0;
   {
   int ipatch = 0;
-  int jpatch = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
      sum_Abatch_sizes += Abatch_sizes(ipatch);
      sum_Bbatch_sizes += Bbatch_sizes(ipatch);

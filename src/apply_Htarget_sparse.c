@@ -55,8 +55,6 @@ void apply_Htarget_sparse(
 */
  int ipatch = 0;
  int jpatch = 0;
- int left_sum_states  = left_patch_start(npatches+1)-1;
- int right_sum_states = right_patch_start(npatches+1)-1;
 
  
 
@@ -87,18 +85,31 @@ void apply_Htarget_sparse(
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
   for(jpatch=1; jpatch <= npatches; jpatch++) {
-    int ncolB = right_patch_size(jpatch);
+    int nrowA = left_patch_size(ipatch);
     int ncolA = left_patch_size(jpatch);
+
+    int nrowB = right_patch_size(ipatch);
+    int ncolB = right_patch_size(jpatch);
+
     int nrowX = ncolB;
     int ncolX = ncolA;
+
     int ncolBX = ncolX;
+    int ld_B = ld_gBbatch(ipatch);
+
+    assert( (1 <= nrowB) && (1 <= ncolB) );
+    assert( (1 <= nrowA) && (1 <= ncolA) );
+    assert( (1 <= nrowB) && (nrowB <= ld_B) );
+    assert( (1 <= nrowX) && (1 <= ncolX) );
 
     int nconnector = nC(ipatch,jpatch);
     if (nconnector >= 1) {
+      int ld_BX = ld_B;
+   
       sum_nC += nconnector;
       max_nC = (nconnector > max_nC)? nconnector : max_nC;
       nnz_nC++;
-      BX_sizes(ipatch) += (nconnector * ncolBX) * ld_gBbatch(ipatch);
+      BX_sizes(ipatch) += ld_BX * (ncolBX * nconnector );
       };
      };
     };
@@ -205,6 +216,9 @@ void apply_Htarget_sparse(
         IntegerType ix1 = xy_patch_start(jpatch);
         FpType *XJ = &(X( ix1 ));
         int ld_XJ = nrowX;
+
+        assert( (1 <= nrowY) && (1 <= ncolY) );
+        assert( (1 <= nrowX) && (1 <= ncolX) );
 
         int iconnection = 0;
         for(iconnection=1; iconnection <= nconnection; iconnection++) {
@@ -328,9 +342,12 @@ void apply_Htarget_sparse(
          int nrowX = ncolB;
          int ncolX = ncolA;
 
+         assert( (1 <= nrowX) && (1 <= ncolX) );
 
          int nrowBX = nrowB;
          int ncolBX = ncolX;
+
+         assert( (1 <= nrowBX) && (1 <= ncolBX ));
 
          total_columns += (nconnector * ncolBX);
          };
