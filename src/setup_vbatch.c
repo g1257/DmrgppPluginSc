@@ -21,9 +21,13 @@
 
 #define gnnz_B(ipatch,jpatch,ioperator) gnnz_B_[ index3(ipatch,jpatch,ioperator)]
 
+#define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
+#define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
+
 static int icall = 0;
 static
 void print_nnz( int noperator, int npatches, int ncall, 
+                int left_patch_size_[], int right_patch_size_[],
                 int gnnz_A_[], int gnnz_B_[] )
 {
  int const MAX_STRLEN = 2*1024;
@@ -43,6 +47,16 @@ void print_nnz( int noperator, int npatches, int ncall,
  int ipatch = 0;
  int jpatch = 0;
  int ioperator = 0;
+
+ fprintf(fid_A,"left_patch_size = zeros(%d,1);\n", npatches);
+ fprintf(fid_B,"right_patch_size = zeros(%d,1);\n", npatches);
+
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+    fprintf(fid_A,"left_patch_size(%d) = %d;\n", ipatch,left_patch_size(ipatch));
+    fprintf(fid_B,"right_patch_size(%d) = %d;\n", ipatch,right_patch_size(ipatch));
+    };
+    
+ 
 
  fprintf(fid_A,"gnnz_A = zeros([%d,%d,%d]);\n", npatches,npatches,noperator);
  fprintf(fid_B,"gnnz_B = zeros([%d,%d,%d]);\n", npatches,npatches,noperator);
@@ -91,8 +105,6 @@ void setup_vbatch( int noperator,
                    FpType **Amatrix_, int *ld_Amatrix_,
                    FpType **Bmatrix_, int *ld_Bmatrix_
                     )
-#define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
-#define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
 #define left_patch_start(ipatch) left_patch_start_[ (ipatch)-1]
 #define right_patch_start(ipatch) right_patch_start_[ (ipatch)-1]
 #define xy_patch_start(ipatch) xy_patch_start_[ (ipatch)-1]
@@ -551,7 +563,9 @@ void setup_vbatch( int noperator,
           * ----------------------------
           */
          if (idebug >= 2) {
-           print_nnz( noperator, npatches, icall, gnnz_A_, gnnz_B_ );
+           print_nnz( noperator, npatches, icall, 
+                      left_patch_size_, right_patch_size_,
+                      gnnz_A_, gnnz_B_ );
            icall++;
            };
         
