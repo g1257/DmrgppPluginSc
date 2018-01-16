@@ -75,28 +75,14 @@ void setup_sparse_batch(
 #define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
 
 {
-  const int idebug = 2;
+  const int idebug = 1;
   const int ialign = 32;
 
   int ipatch = 0;
 
-  double nnz_A[noperator];
-  double nnz_B[noperator]; 
-  double nnz_Adiag[noperator];
-  double nnz_Bdiag[noperator];
   int gnnz_A_[npatches*npatches*noperator];
   int gnnz_B_[npatches*npatches*noperator];
 
-
-  if (idebug >= 1) {
-    int i = 0;
-    for(i=0; i < noperator; i++) {
-         nnz_A[i] = 0;
-         nnz_B[i] = 0;
-         nnz_Adiag[i] = 0;
-         nnz_Bdiag[i] = 0;
-         };
-    };
 
   int left_sum_state = 0;
   int right_sum_state = 0;
@@ -109,7 +95,17 @@ void setup_sparse_batch(
       assert( left_patch_size(ipatch) >= 1);
       assert( right_patch_size(ipatch) >= 1);
       };
+
+   assert( left_sum_state >= 1);
+   assert( right_sum_state >= 1);
   }
+  if (idebug >= 1) {
+     printf("setup_sparse_batch:npatches=%d,noperator=%d,",
+                                npatches,   noperator );
+     printf("left_sum_state=%d,right_sum_state=%d\n",
+             left_sum_state,   right_sum_state );
+     };
+
 
   IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
   IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
