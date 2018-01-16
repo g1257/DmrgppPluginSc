@@ -9,6 +9,9 @@ OBJS=\
 	setup_matrix.o \
 	setup_vbatch.o \
 	unsetup_vbatch.o \
+	setup_sparse_batch.o \
+        unsetup_sparse_batch.o \
+        apply_Htarget_sparse.o \
         BatchedGemm.o
 
 libdmrgppPluginSc.a: $(OBJS)
