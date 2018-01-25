@@ -26,9 +26,6 @@ void unsetup_sparse_batch(
  FpType **gAbatch = *pgAbatch;
  FpType **gBbatch = *pgBbatch;
 
- *pgAbatch = NULL;
- *pgBbatch = NULL;
-
  /*
   ------------------------------------
   Note all memory for each gAbatch{ipatch} was
@@ -42,6 +39,9 @@ void unsetup_sparse_batch(
 
  free( pAmem );
  free( pBmem );
+
+ free(gAbatch);
+ free(gBbatch);
 
  IntegerType *ld_gAbatch = *pld_gAbatch;
  IntegerType *ld_gBbatch = *pld_gBbatch;
