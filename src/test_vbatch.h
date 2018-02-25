@@ -9,6 +9,7 @@
 #include "dmrg_vbatch.h"
 
 #include "setup_vbatch.h"
+#include "setup_sparse_batch.h"
 #include "setup_matrix.h"
 
 
