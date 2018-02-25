@@ -37,8 +37,8 @@ void unsetup_sparse_batch(
  assert( pAmem != NULL );
  assert( pBmem != NULL );
 
- free( pAmem );
- free( pBmem );
+ dmrg_free( pAmem );
+ dmrg_free( pBmem );
 
  free(gAbatch);
  free(gBbatch);
