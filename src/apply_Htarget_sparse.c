@@ -21,8 +21,8 @@ void apply_Htarget_sparse(
                     FpType *gAbatch_[], int ld_gAbatch_[],
                     FpType *gBbatch_[], int ld_gBbatch_[],
 
-                    FpType X_[],
-                    FpType Y_[])
+                    FpType Xin_[],
+                    FpType Yout_[])
 
 #define left_patch_start(i) left_patch_start_[(i)-1]
 #define right_patch_start(i) right_patch_start_[(i)-1]
@@ -40,13 +40,16 @@ void apply_Htarget_sparse(
 #define X(i) X_[(i)-1]
 #define Y(i) Y_[(i)-1]
 {
- const int idebug = 1;
+ const int idebug = 0;
  const int ialign = 32;
 
  double gflops1 =  0.0;
  double gflops2 =  0.0;
  double time_1st_vbatch =  0.0;
  double time_2nd_vbatch =  0.0;
+
+ FpType *X_ = &(Xin_[0]);
+ FpType *Y_ = &(Yout_[0]);
 
 /*
  ------------------
@@ -75,6 +78,25 @@ void apply_Htarget_sparse(
     right_patch_size(ipatch) = R2 - R1 + 1;
     };
 
+ long Xsize = 0;
+ for(ipatch=1; ipatch <= npatches; ipatch++) {
+    Xsize += left_patch_size(ipatch) * right_patch_size(ipatch);
+    };
+
+#ifdef MAGMA
+ /*
+  * -----------------------
+  * allocate unified memory
+  * -----------------------
+  */
+  X_ = (FpType *) dmrg_malloc( sizeof(FpType) * Xsize );
+  Y_ = (FpType *) dmrg_malloc( sizeof(FpType) * Xsize );
+  assert( X_ != NULL );
+  assert( Y_ != NULL );
+
+  memcpy( &(X_[0]), &(Xin_[0]), nbytes );
+  
+#endif
 
  int nnz_nC = 0;
  int sum_nC = 0;
@@ -451,6 +473,17 @@ void apply_Htarget_sparse(
  
  assert( pBXmem != NULL );
  dmrg_free( (void *) pBXmem );
+
+#ifdef USE_MAGMA
+/*
+ * -------------------
+ * free unified memory
+ * -------------------
+ */
+ memcpy( &(Yout_[0]), &(Y_[0]), sizeof(FpType) * Xsize );
+ dmrg_free( X_ ); X_ = NULL;
+ dmrg_free( Y_ ); Y_ = NULL;
+#endif
 
 }
 
