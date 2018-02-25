@@ -21,12 +21,12 @@ void setup_matrix( const int noperator,
     Abatch_[ (((ipatch)-1) + ( (jpatch)-1)*nrow_Abatch) + \
             ( (long) ((ioperator)-1)*(nrow_Abatch) * (ncol_Abatch) )]
 
-#define Amatrix(inPatch,outPatch,ioperator)    \
-   Amatrix_[ (((outPatch)-1) + ((inPatch)-1)*npatches) +  \
+#define Amatrix(ipatch,jpatch,ioperator)    \
+   Amatrix_[ (((ipatch)-1) + ((jpatch)-1)*npatches) +  \
              ((ioperator)-1)*( npatches ) *(npatches) ]
 
-#define ld_Amatrix(inPatch,outPatch,ioperator)    \
-   ld_Amatrix_[ (((outPatch)-1) + ((inPatch)-1)*npatches) +  \
+#define ld_Amatrix(ipatch,jpatch,ioperator)    \
+   ld_Amatrix_[ (((ipatch)-1) + ((jpatch)-1)*npatches) +  \
              ((ioperator)-1)*( npatches ) *(npatches) ]
 
 
