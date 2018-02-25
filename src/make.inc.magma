@@ -1,0 +1,11 @@
+CUDA_DIR=/usr/local/cuda
+MAGMA_DIR=$(HOME)/MAGMA/magma-2.2.0
+
+CC=gcc  -std=c99
+CXX=g++ -std=c++98
+CFLAGS=-Wall  -g3 -O3  -fopenmp  -DUSE_MAGMA -I$(MAGMA_DIR)/include -I$(CUDA_DIR)/include
+CXXFLAGS=$(CFLAGS)
+LIBS=  \
+    -L$(MAGMA_DIR)/lib -lmagma  \
+    -L$(CUDA_DIR)/lib64   -lcudart -lcublas -lcusparse \
+    -llapack -lblas -lm
