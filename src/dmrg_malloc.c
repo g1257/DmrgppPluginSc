@@ -6,6 +6,22 @@
 #include "cuda_runtime.h"
 #endif
 
+int dmrg_is_managed( const void *ptr )
+{
+  const int false = (0 == 1);
+  int is_managed = false;
+ 
+#ifdef USE_MAGMA
+  struct cudaPointerAttributes attribute;
+  cudaError_t ierr = cudaPointerGetAttributes( &attribute, ptr );
+  assert( ierr == cudaSuccess );
+
+  is_managed = attribute.isManaged;
+#endif
+  return( is_managed );
+}
+  
+
 void *dmrg_malloc(const size_t alloc_size )
 {
 void *ptr = NULL;

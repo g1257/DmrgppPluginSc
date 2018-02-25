@@ -46,6 +46,8 @@ extern
 void dmrg_init();
 
 
+extern
+int dmrg_is_managed( const void *ptr );
 
 extern
 void *dmrg_malloc( const size_t alloc_size );

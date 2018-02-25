@@ -50,6 +50,10 @@ void apply_Htarget_sparse(
 
  FpType *X_ = &(Xin_[0]);
  FpType *Y_ = &(Yout_[0]);
+#ifdef USE_MAGMA
+  int need_allocate_X = !dmrg_is_managed( Xin_ );
+  int need_allocate_Y = !dmrg_is_managed( Yout_ );
+#endif
 
 /*
  ------------------
@@ -78,23 +82,29 @@ void apply_Htarget_sparse(
     right_patch_size(ipatch) = R2 - R1 + 1;
     };
 
- long Xsize = 0;
+#ifdef USE_MAGMA
+ long xy_size = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    Xsize += left_patch_size(ipatch) * right_patch_size(ipatch);
+    xy_size += left_patch_size(ipatch) * right_patch_size(ipatch);
     };
+ long xy_size_dim = ialign * ICEIL( xy_size, ialign );
 
-#ifdef MAGMA
  /*
   * -----------------------
   * allocate unified memory
   * -----------------------
   */
-  X_ = (FpType *) dmrg_malloc( sizeof(FpType) * Xsize );
-  Y_ = (FpType *) dmrg_malloc( sizeof(FpType) * Xsize );
-  assert( X_ != NULL );
-  assert( Y_ != NULL );
+  if (need_allocate_X) {
+    X_ = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+    assert( X_ != NULL );
+    memcpy( &(X_[0]), &(Xin_[0]), sizeof(FpType) * xy_size );
+    };
 
-  memcpy( &(X_[0]), &(Xin_[0]), nbytes );
+  if (need_allocate_Y) {
+    Y_ = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+    assert( Y_ != NULL );
+    };
+
   
 #endif
 
@@ -480,9 +490,14 @@ void apply_Htarget_sparse(
  * free unified memory
  * -------------------
  */
- memcpy( &(Yout_[0]), &(Y_[0]), sizeof(FpType) * Xsize );
- dmrg_free( X_ ); X_ = NULL;
- dmrg_free( Y_ ); Y_ = NULL;
+  
+ if (need_allocate_X) {
+    dmrg_free( X_ ); X_ = NULL;
+    };
+ if (need_allocate_Y) {
+   memcpy( &(Yout_[0]), &(Y_[0]), sizeof(FpType) * xy_size );
+   dmrg_free( Y_ ); Y_ = NULL;
+   };
 #endif
 
 }
