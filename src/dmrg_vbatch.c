@@ -12,6 +12,9 @@
    static int isfirst = 1;
 
 #ifdef USE_MAGMA
+#undef USE_MALLOC
+#define USE_MALLOC 
+
 #include "dmrg_magma.h"
 
    static magma_queue_t queue = 0;
@@ -107,8 +110,8 @@ void dmrg_Xgemm_vbatch( char ctransa_array[],
                         int  n_array[],
                         int  k_array[],
                         FpType alpha_array[],
-                        FpType *a_array[], int    lda_array[],
-                        FpType *b_array[], int    ldb_array[],
+                        FpType * a_array[], int    lda_array[],
+                        FpType * b_array[], int    ldb_array[],
                         FpType beta_array[],
                         FpType *c_array[], int    ldc_array[],
                         int group_count, 
@@ -356,7 +359,8 @@ double elapsed_time = 0;
    magmablas_dgemm_vbatched( transA, transB,
            m_vbatch, n_vbatch, k_vbatch,
            alpha,
-           a_vbatch, lda_vbatch, b_vbatch, ldb_vbatch,
+           (FpType const * const *) a_vbatch, lda_vbatch, 
+           (FpType const * const *) b_vbatch, ldb_vbatch,
            beta,
            c_vbatch, ldc_vbatch,
            batch_size, queue );
