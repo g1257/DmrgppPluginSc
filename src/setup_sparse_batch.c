@@ -75,7 +75,7 @@ void setup_sparse_batch(
 #define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
 
 {
-  const int idebug = 1;
+  const int idebug = 0;
   const int ialign = 32;
 
   int ipatch = 0;
