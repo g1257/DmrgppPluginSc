@@ -29,6 +29,7 @@ void dmrg_init()
 
 #ifdef USE_MAGMA
      device = 0;
+     magma_init();
      magma_setdevice( device );
      magma_queue_create( device, &queue );
      assert( queue != 0 );
