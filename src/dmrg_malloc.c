@@ -14,9 +14,8 @@ int dmrg_is_managed( const void *ptr )
 #ifdef USE_MAGMA
   struct cudaPointerAttributes attribute;
   cudaError_t ierr = cudaPointerGetAttributes( &attribute, ptr );
-  assert( ierr == cudaSuccess );
 
-  is_managed = attribute.isManaged;
+  is_managed = (ierr == cudaSuccess) && attribute.isManaged;
 #endif
   return( is_managed );
 }
