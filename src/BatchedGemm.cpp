@@ -13,6 +13,14 @@ BatchedGemm<FpType>::BatchedGemm(int noperator,
                                  FpType **Bmatrix,
                                  int *ld_Bmatrix)
 {
+  
+        if (!is_initialized) {
+            dmrg_init();
+
+            const int ltrue = (1 == 1 );
+            is_initialized = ltrue;
+            };
+
 	noperator_ = noperator;
 	npatches_ = npatches;
 
