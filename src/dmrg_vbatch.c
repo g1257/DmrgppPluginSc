@@ -9,7 +9,7 @@
 #include "mkl.h"
 #endif
 
-   static int isfirst = 1;
+   static int is_initialized = 0;
 
 #ifdef USE_MAGMA
 #undef USE_MALLOC
@@ -24,8 +24,8 @@
 
 void dmrg_init()
 {
-  if (isfirst) {
-     isfirst = 0;
+  if (!is_initialized) {
+     is_initialized = 1;
 
 #ifdef USE_MAGMA
      device = 0;

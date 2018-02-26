@@ -36,7 +36,6 @@ class BatchedGemm<FpType> {
 
 private:
 
-       static int is_initialized;
        static const bool use_sparse =  true;
 
 	IntegerType *left_patch_start_;
