@@ -37,9 +37,6 @@ int main(int argc, char *argv[])
  int left_size = 8;
  int max_keep_states = 4000;
 
-#ifdef USE_MAGMA
-  magma_init();
-#endif
  dmrg_init();
 
  /*
