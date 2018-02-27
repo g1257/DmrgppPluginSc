@@ -5,6 +5,7 @@
 #include <math.h>
 #include <assert.h>
 
+#include "analysis.h"
 #include "dmrg_types.h"
 #include "dmrg_vbatch.h"
 
@@ -12,5 +13,6 @@
 #include "setup_sparse_batch.h"
 #include "setup_matrix.h"
 
+#include "estimate_work.h"
 
 #endif

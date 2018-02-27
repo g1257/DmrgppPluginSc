@@ -10,7 +10,6 @@
 #include <omp.h>
 #endif
 
-#include "analysis.h"
 
 
 
@@ -150,41 +149,6 @@ int main(int argc, char *argv[])
      xy_size += (nrowX * ncolX );
      };
  }
-/*
- -------------------
- estimate total work
- -------------------
- */
- double total_flops_method1 = 0.0;
- double total_flops_method2 = 0.0;
- double total_flops = 0.0;
- {
- int ipatch = 0;
- int jpatch = 0;
-
- for(jpatch=1; jpatch <= npatches; jpatch++) {
- for(ipatch=1; ipatch <= npatches; ipatch++) {
-    double flops_total = 0.0;
-    double flops_method1 = 0.0;
-    double flops_method2 = 0.0;
-    int nrowA = left_patch_size(ipatch);
-    int ncolA = left_patch_size(jpatch);
-    int nrowB = right_patch_size(ipatch);
-    int ncolB = right_patch_size(jpatch);
-
-    cal_kron_flops( nrowA, nrowB, ncolA, ncolB, 
-            &flops_total, &flops_method1,   &flops_method2);
-
-    total_flops += flops_total;
-    total_flops_method1 += flops_method1;
-    total_flops_method2 += flops_method2;
-    };
-    };
-  };
-  
- total_flops *= noperator;
- total_flops_method1 *= noperator;
- total_flops_method2 *= noperator;
     
     
 
@@ -194,15 +158,7 @@ int main(int argc, char *argv[])
          keep_left_states,    keep_right_states, noperator, (long int) xy_size );
 
  printf("npatches=%d\n", npatches );
- {
- double total_gflops = total_flops/(1000.0*1000.0*1000.0);
- double total_gflops_method1 = total_flops_method1 / (1000.0*1000.0*1000.0);
- double total_gflops_method2 = total_flops_method2 / (1000.0*1000.0*1000.0);
 
- printf("total_gflops=%lf, total_gflops_method1=%lf, total_gflops_method2=%lf\n",
-         total_gflops,     total_gflops_method1,     total_gflops_method2 );
-
- };
 
 
  if (idebug >= 1) {
@@ -271,6 +227,14 @@ int main(int argc, char *argv[])
 
    }
  else {
+    nC_ = (int *) malloc( sizeof(int) * npatches * npatches );
+    assert( nC_ != NULL );
+
+    int i = 0;
+    for(i=0; i < npatches*npatches; i++) {
+      nC_[i] = noperator;
+      };
+    
  
     setup_vbatch( noperator, npatches, 
                   &(left_patch_size_[0]), 
@@ -283,6 +247,36 @@ int main(int argc, char *argv[])
                   &Abatch_, &ld_Abatch, &Bbatch_, &ld_Bbatch,
                   Amatrix, ld_Amatrix,  Bmatrix, ld_Bmatrix );
     };
+
+
+ {
+ double total_gflops = 0;
+ double gmemA = 0;
+ double gmemB = 0;
+ double gmemBX = 0;
+ 
+ estimate_work( npatches, 
+                left_patch_size_, 
+                right_patch_size_,
+                nC_, 
+                &total_gflops, 
+                &gmemA, 
+                &gmemB, 
+                &gmemBX 
+              );
+
+ double giga = 1000.0*1000.0*1000.0;
+ double gmemA_gbytes = gmemA * sizeof(double)/giga;
+ double gmemB_gbytes = gmemB * sizeof(double)/giga;
+ double gmemBX_gbytes = gmemBX * sizeof(double)/giga;
+
+ printf("total_gflops=%lf \n", total_gflops );
+ printf("memory for Amat=%lf GBytes\n", gmemA_gbytes );
+ printf("memory for Bmat=%lf GBytes\n", gmemB_gbytes );
+ printf("memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+
+ }
+
 
 #define Abatch(i,j)  Abatch_[indx2f(i,j,ld_Abatch)]
 #define Bbatch(i,j)  Bbatch_[indx2f(i,j,ld_Bbatch)]
