@@ -12,6 +12,7 @@ OBJS=\
 	setup_sparse_batch.o \
         unsetup_sparse_batch.o \
         apply_Htarget_sparse.o \
+        estimate_work.o \
         BatchedGemm.o
 
 libdmrgppPluginSc.a: $(OBJS)
