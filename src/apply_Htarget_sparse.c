@@ -103,7 +103,10 @@ void apply_Htarget_sparse(
   if (need_allocate_X) {
     X_ = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
     assert( X_ != NULL );
-    memcpy( &(X_[0]), &(Xin_[0]), sizeof(FpType) * xy_size );
+    void *dest = (void *) &(X_[0]);
+    void *src = (void *) &(Xin_[0]);
+    size_t count = sizeof(FpType) * xy_size;
+    dmrg_memcpy( dest, src, count );
     };
 
   if (need_allocate_Y) {
@@ -501,7 +504,10 @@ void apply_Htarget_sparse(
     dmrg_free( X_ ); X_ = NULL;
     };
  if (need_allocate_Y) {
-   memcpy( &(Yout_[0]), &(Y_[0]), sizeof(FpType) * xy_size );
+   void *dest = &(Yout_[0]);
+   void *src = &(Y_[0]);
+   size_t count = sizeof(FpType) * xy_size;
+   dmrg_memcpy( dest, src, count );
    dmrg_free( Y_ ); Y_ = NULL;
    };
 #endif

@@ -20,6 +20,18 @@ int dmrg_is_managed( const void *ptr )
   return( is_managed );
 }
   
+void dmrg_memcpy(void *dest, const void *src, size_t count)
+{
+#ifdef USE_MAGMA
+  cudaError_t istat = cudaMemcpy( dest, src, count, cudaMemcpyDefault );
+  if (istat != cudaSuccess) {
+    fprintf(stderr,"dmrg_memcpy: %s\n", cudaGetErrorString(istat));
+    };
+  assert( istat == cudaSuccess );
+#else
+  memcpy( dest, src, count );
+#endif
+}
 
 void *dmrg_malloc(const size_t alloc_size )
 {
