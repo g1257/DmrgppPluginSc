@@ -45,6 +45,8 @@ extern "C" {
 extern
 void dmrg_init();
 
+extern
+void dmrg_memcpy(void *dest, const void *src, size_t n);
 
 extern
 int dmrg_is_managed( const void *ptr );

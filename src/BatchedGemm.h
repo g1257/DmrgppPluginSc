@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "dmrg_types.h"
+#include "estimate_work.h"
 
 template<typename T>
 class BatchedGemm {
