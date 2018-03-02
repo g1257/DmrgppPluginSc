@@ -3,7 +3,7 @@ MAGMA_DIR=$(HOME)/MAGMA/magma-2.2.0
 
 CC=gcc  -std=c99
 CXX=g++ -std=c++98
-CFLAGS=-Wall  -O3 -g3   -fopenmp  -DUSE_MAGMA -I$(MAGMA_DIR)/include -I$(CUDA_DIR)/include
+CFLAGS=-Wall  -O3    -fopenmp  -DUSE_MAGMA -I$(MAGMA_DIR)/include -I$(CUDA_DIR)/include
 #CFLAGS=-Wall  -g3   -fopenmp  -UUSE_MAGMA -I$(MAGMA_DIR)/include -I$(CUDA_DIR)/include
 CXXFLAGS=$(CFLAGS)
 LIBS=  \
