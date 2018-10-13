@@ -55,6 +55,9 @@ extern
 void *dmrg_malloc( const size_t alloc_size );
 
 extern
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes );
+
+extern
 void  dmrg_free( void *a_ptr );
 
 extern void

@@ -59,12 +59,54 @@ void *ptr = NULL;
 
    assert( ierr == cudaSuccess );
    }
+
+   {
+     CUdeviceptr devPtr = (CUdeviceptr) ptr;
+     size_t count = alloc_size;
+     CUmem_advise advice = CU_MEM_ADVISE_SET_PREFERRED_LOCATION;
+     CUdevice device =  0;
+     CUresult istat = cuMemAdvise( devPtr, count, advice, device );
+     assert( istat == CUDA_SUCCESS);
+   }
+
 #else
    ptr = (void *) malloc( alloc_size );
 #endif
   assert( ptr != 0 );
   return (ptr);
 }
+
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes )
+{
+        assert( unified_memory_ptr != 0);
+        if (nbytes <= 0) { return; };
+
+#ifdef USE_MAGMA
+        int deviceId = 0;
+        cudaError_t istat = cudaGetDevice( &deviceId );
+        assert( istat == cudaSuccess );
+
+        struct cudaDeviceProp p;
+
+        istat = cudaGetDeviceProperties(&p, deviceId );
+        assert( istat == cudaSuccess );
+
+        if (p.concurrentManagedAccess) {
+                cudaStream_t stream = 0;
+                const void * devPtr = unified_memory_ptr;
+                istat = cudaMemPrefetchAsync( devPtr, nbytes, deviceId, stream );
+                assert( istat == cudaSuccess );
+
+                istat = cudaDeviceSynchronize();
+                assert( istat == cudaSuccess );
+        }
+#endif
+
+}
+
+
+
+
 
 void dmrg_free( void *ptr )
 {

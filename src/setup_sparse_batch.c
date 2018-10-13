@@ -438,6 +438,9 @@ void setup_sparse_batch(
 
    }; /* end for ipatch */
 
+   dmrg_prefetch_to_device( pAmem, sum_Abatch_sizes);
+   dmrg_prefetch_to_device( pBmem, sum_Bbatch_sizes);
+
   };
 
 
