@@ -379,7 +379,6 @@ void setup_sparse_batch(
     
     */
 
-   #pragma omp parallel for
    for(ipatch=1; ipatch <= npatches; ipatch++) {
     FpType *Adest = gAbatch(ipatch);
     FpType *Bdest = gBbatch(ipatch);
