@@ -112,8 +112,7 @@ void dmrg_lacpy(  const char uplo,
                           FpType *pdest = dest + jcol * ld_dest + istart; 
 
                     const size_t nbytes = count * sizeof(FpType);
-                    // dmrg_memcpy( pdest, psrc, nbytes  );
-                    memcpy( pdest, psrc, nbytes );
+                    dmrg_memcpy( pdest, psrc, nbytes  );
                     };
                };
           };
