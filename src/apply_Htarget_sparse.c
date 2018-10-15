@@ -40,8 +40,11 @@ void apply_Htarget_sparse(
 #define X(i) X_[(i)-1]
 #define Y(i) Y_[(i)-1]
 {
+
  const int idebug = 1;
  const int ialign = 32;
+
+ double total_time = -dmrg_get_wtime();
 
  double gflops1 =  0.0;
  double gflops2 =  0.0;
@@ -511,6 +514,12 @@ void apply_Htarget_sparse(
    dmrg_free( Y_ ); Y_ = NULL;
    };
 #endif
+
+  total_time += dmrg_get_wtime();
+  if (idebug >= 1) {
+          printf("apply_Htarget_sparse: total_time=%lf \n", 
+                                        total_time);
+  };
 
 }
 

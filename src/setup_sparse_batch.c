@@ -75,9 +75,13 @@ void setup_sparse_batch(
 #define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
 
 {
-  const int idebug = 0;
+  const int idebug = 1;
   const int ialign = 32;
-  const int use_Xlacpy = 0;
+  const int false = 0;
+  const int true = !false;
+  const int use_Xlacpy = true ;
+
+  double total_time = -dmrg_get_wtime();
 
   int ipatch = 0;
 
@@ -464,6 +468,11 @@ void setup_sparse_batch(
   *pld_gAbatch = ld_gAbatch_;
   *pld_gBbatch = ld_gBbatch_;
 
+  total_time += dmrg_get_wtime();
+  if (idebug >= 1) {
+          printf("setup_sparse_batch: total_time = %lf \n", 
+                                      total_time );
+  };
 }
           
                    
