@@ -20,6 +20,229 @@
 
 #ifdef __cplusplus
 
+static 
+void magmablas_Xgemm_vbatched_max_nocheck(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    double alpha,
+    double const * const * dA_array, magma_int_t* ldda,
+    double const * const * dB_array, magma_int_t* lddb,
+    double beta,
+    double **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_dgemm_vbatched_max_nocheck(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max_nocheck(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    float alpha,
+    float const * const * dA_array, magma_int_t* ldda,
+    float const * const * dB_array, magma_int_t* lddb,
+    float beta,
+    float **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_sgemm_vbatched_max_nocheck(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max_nocheck(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    magmaDoubleComplex alpha,
+    magmaDoubleComplex const * const * dA_array, magma_int_t* ldda,
+    magmaDoubleComplex const * const * dB_array, magma_int_t* lddb,
+    magmaDoubleComplex beta,
+    magmaDoubleComplex **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_zgemm_vbatched_max_nocheck(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max_nocheck(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    magmaFloatComplex alpha,
+    magmaFloatComplex const * const * dA_array, magma_int_t* ldda,
+    magmaFloatComplex const * const * dB_array, magma_int_t* lddb,
+    magmaFloatComplex beta,
+    magmaFloatComplex **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_cgemm_vbatched_max_nocheck(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    double alpha,
+    double const * const * dA_array, magma_int_t* ldda,
+    double const * const * dB_array, magma_int_t* lddb,
+    double beta,
+    double **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_dgemm_vbatched_max(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    float alpha,
+    float const * const * dA_array, magma_int_t* ldda,
+    float const * const * dB_array, magma_int_t* lddb,
+    float beta,
+    float **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_sgemm_vbatched_max(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    magmaDoubleComplex alpha,
+    magmaDoubleComplex const * const * dA_array, magma_int_t* ldda,
+    magmaDoubleComplex const * const * dB_array, magma_int_t* lddb,
+    magmaDoubleComplex beta,
+    magmaDoubleComplex **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_zgemm_vbatched_max(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
+
+static 
+void magmablas_Xgemm_vbatched_max(
+    magma_trans_t transA, magma_trans_t transB, 
+    magma_int_t* m, magma_int_t* n, magma_int_t* k,
+    magmaFloatComplex alpha,
+    magmaFloatComplex const * const * dA_array, magma_int_t* ldda,
+    magmaFloatComplex const * const * dB_array, magma_int_t* lddb,
+    magmaFloatComplex beta,
+    magmaFloatComplex **dC_array, magma_int_t* lddc, 
+    magma_int_t batchCount, 
+    magma_int_t max_m, magma_int_t max_n, magma_int_t max_k, 
+    magma_queue_t queue ) {
+
+
+ magmablas_cgemm_vbatched_max(
+    transA, transB, 
+    m,  n,  k,
+    alpha,
+    dA_array, ldda,
+    dB_array, lddb,
+    beta,
+    dC_array, lddc, 
+    batchCount, 
+    max_m, max_n, max_k, 
+    queue );
+}
+
 static
 void magmablas_Xgemm_vbatched(
     magma_trans_t transA, magma_trans_t transB, 
@@ -29,7 +252,8 @@ void magmablas_Xgemm_vbatched(
     magmaFloatComplex const * const * dB_array, magma_int_t* lddb,
     magmaFloatComplex beta,
     magmaFloatComplex **dC_array, magma_int_t* lddc, 
-    magma_int_t batchCount, magma_queue_t queue ) {
+    magma_int_t batchCount, 
+    magma_queue_t queue ) {
 
         magmablas_cgemm_vbatched(
             transA, transB,
@@ -42,6 +266,11 @@ void magmablas_Xgemm_vbatched(
             batchCount, queue 
             );
     }
+
+
+
+
+
 
 static
 void magmablas_Xgemm_vbatched(
@@ -65,6 +294,10 @@ void magmablas_Xgemm_vbatched(
             batchCount, queue 
             );
     }
+
+
+
+
 
 static
 void magmablas_Xgemm_vbatched(
@@ -326,6 +559,8 @@ void magma_Xsetvector( magma_int_t n,
     #define magma_Xgetvector magma_zgetvector
   
     #define magmablas_Xgemm_vbatched magmablas_zgemm_vbatched
+    #define magmablas_Xgemm_vbatched_max_nocheck magmablas_zgemm_vbatched_max_nocheck
+    #define magmablas_Xgemm_vbatched_max magmablas_zgemm_vbatched_max
   
   #elif defined(USE_COMPLEX_C)
 
@@ -336,6 +571,8 @@ void magma_Xsetvector( magma_int_t n,
     #define magma_Xgetvector magma_cgetvector
   
     #define magmablas_Xgemm_vbatched magmablas_cgemm_vbatched
+    #define magmablas_Xgemm_vbatched_max_nocheck magmablas_cgemm_vbatched_max_nocheck
+    #define magmablas_Xgemm_vbatched_max magmablas_cgemm_vbatched_max
 
   #elif defined(USE_FLOAT)
     #define magma_Xsetmatrix magma_ssetmatrix
@@ -345,6 +582,8 @@ void magma_Xsetvector( magma_int_t n,
     #define magma_Xgetvector magma_sgetvector
   
     #define magmablas_Xgemm_vbatched magmablas_sgemm_vbatched
+    #define magmablas_Xgemm_vbatched_max_nocheck magmablas_sgemm_vbatched_max_nocheck
+    #define magmablas_Xgemm_vbatched_max magmablas_sgemm_vbatched_max
 
   #else
   
@@ -355,6 +594,8 @@ void magma_Xsetvector( magma_int_t n,
     #define magma_Xgetvector magma_dgetvector
   
     #define magmablas_Xgemm_vbatched magmablas_dgemm_vbatched
+    #define magmablas_Xgemm_vbatched_max_nocheck magmablas_dgemm_vbatched_max_nocheck
+    #define magmablas_Xgemm_vbatched_max magmablas_dgemm_vbatched_max
   
   #endif
 

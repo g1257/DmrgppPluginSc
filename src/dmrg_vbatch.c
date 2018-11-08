@@ -3,6 +3,10 @@
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
 
+#ifndef MAX
+#define MAX(x,y)  (((x) > (y)) ? (x) : (y))
+#endif
+
 #define USE_MALLOC
 
 #ifdef USE_INTEL_MKL
@@ -356,6 +360,43 @@ double elapsed_time = 0;
 
 
      
+#ifdef USE_MAX_NOCHECK
+   {
+    int max_m = 0;
+    int max_n = 0;
+    int max_k = 0;
+
+    int i = 0;
+    for(i=0; i < group_count; i++) {
+            const int m = m_array[i];
+            const int n = n_array[i];
+            const int k = k_array[i];
+
+            max_m = MAX(m,max_m);
+            max_n = MAX(n,max_n);
+            max_k = MAX(k,max_k);
+
+    };
+    if (idebug >= 1) {
+      printf("max_m=%d, max_n=%d, max_k=%d\n",
+              max_m,    max_n,    max_k );
+    };
+
+
+    magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
+           m_vbatch, n_vbatch, k_vbatch,
+           alpha,
+           (FpType const * const *) a_vbatch, lda_vbatch, 
+           (FpType const * const *) b_vbatch, ldb_vbatch,
+           beta,
+           c_vbatch, ldc_vbatch,
+           batch_size, 
+           max_m, max_n, max_k,
+           queue );
+
+
+   }
+#else
 
    magmablas_Xgemm_vbatched( transA, transB,
            m_vbatch, n_vbatch, k_vbatch,
@@ -366,6 +407,7 @@ double elapsed_time = 0;
            c_vbatch, ldc_vbatch,
            batch_size, queue );
 
+#endif
 
 
   };
