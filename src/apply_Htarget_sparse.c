@@ -41,10 +41,15 @@ void apply_Htarget_sparse(
 #define Y(i) Y_[(i)-1]
 {
 
+ const double giga = 1000.0*1000.0*1000.0;
  const int idebug = 1;
  const int ialign = 32;
 
  double total_time = -dmrg_get_wtime();
+
+ size_t nbytes_X = 0;
+ size_t nbytes_Y = 0;
+ size_t nbytes_BX = 0;
 
  double gflops1 =  0.0;
  double gflops2 =  0.0;
@@ -104,7 +109,8 @@ void apply_Htarget_sparse(
   * -----------------------
   */
   if (need_allocate_X) {
-    X_ = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+    nbytes_X = sizeof(FpType) * xy_size_dim;
+    X_ = (FpType *) dmrg_malloc( nbytes_X );
     assert( X_ != NULL );
     void *dest = (void *) &(X_[0]);
     void *src = (void *) &(Xin_[0]);
@@ -113,7 +119,8 @@ void apply_Htarget_sparse(
     };
 
   if (need_allocate_Y) {
-    Y_ = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+    nbytes_Y = sizeof(FpType) * xy_size_dim;
+    Y_ = (FpType *) dmrg_malloc( nbytes_Y );
     assert( Y_ != NULL );
     };
 
@@ -173,7 +180,8 @@ void apply_Htarget_sparse(
 #define gBXbatch(ipatch) gBXbatch_[(ipatch)-1]
 
 
- FpType *pBXmem = (FpType *) dmrg_malloc( sizeof(FpType) * sum_BX_sizes );
+ nbytes_BX = sizeof(FpType) * sum_BX_sizes;
+ FpType *pBXmem = (FpType *) dmrg_malloc( nbytes_BX );
  if (pBXmem == NULL) {
     printf("apply_Htarget_sparse: sum_BX_sizes=%le\n", (double) sum_BX_sizes);
     printf("max_nC=%d, sum_nC=%d, nnz_nC=%d\n",
@@ -357,7 +365,7 @@ void apply_Htarget_sparse(
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
     time_1st_vbatch += dmrg_get_wtime();
-    gflops1 = gflops1/(1000.0*1000.0*1000.0);
+    gflops1 = gflops1/giga;
 
         
 /*
@@ -478,7 +486,7 @@ void apply_Htarget_sparse(
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
    time_2nd_vbatch += dmrg_get_wtime();
-   gflops2 = gflops2/(1000.0*1000.0*1000.0);
+   gflops2 = gflops2/giga;
 
    if (idebug >= 1) {
    printf("1st vbatch %lf gflops/sec (gflops1=%lf,time=%lf)\n", 
@@ -488,6 +496,7 @@ void apply_Htarget_sparse(
 
    printf("overall %lf gflops/sec\n", 
            (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+
    };
      
 
@@ -519,6 +528,10 @@ void apply_Htarget_sparse(
   if (idebug >= 1) {
           printf("apply_Htarget_sparse: total_time=%lf \n", 
                                         total_time);
+          printf("apply_Htarget_sparse:memory BX (%f GBytes) X (%f GBytes) Y (%f GBytes) \n",
+                  (double) nbytes_BX/(giga),
+                  (double) nbytes_X/(giga),
+                  (double) nbytes_Y/(giga));
   };
 
 }

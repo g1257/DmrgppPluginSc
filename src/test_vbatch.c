@@ -32,9 +32,14 @@ int main(int argc, char *argv[])
 {
  const int ialign = 32;
  const int idebug = 1;
- int noperator = 4;
+ int noperator = 2;
  int left_size = 8;
- int max_keep_states = 4000;
+ int max_keep_states = 2000;
+
+ const double giga = 1000.0*1000.0*1000.0;
+
+ size_t nbytes_X = 0;
+ size_t nbytes_Y = 0;
 
  dmrg_init();
 
@@ -265,15 +270,14 @@ int main(int argc, char *argv[])
                 &gmemBX 
               );
 
- double giga = 1000.0*1000.0*1000.0;
- double gmemA_gbytes = gmemA * sizeof(double)/giga;
- double gmemB_gbytes = gmemB * sizeof(double)/giga;
- double gmemBX_gbytes = gmemBX * sizeof(double)/giga;
+ double gmemA_gbytes = gmemA * sizeof(FpType)/giga;
+ double gmemB_gbytes = gmemB * sizeof(FpType)/giga;
+ double gmemBX_gbytes = gmemBX * sizeof(FpType)/giga;
 
  printf("total_gflops=%lf \n", total_gflops );
- printf("memory for Amat=%lf GBytes\n", gmemA_gbytes );
- printf("memory for Bmat=%lf GBytes\n", gmemB_gbytes );
- printf("memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+ printf("test_vbatch:memory for Amat=%lf GBytes\n", gmemA_gbytes );
+ printf("test_vbatch:memory for Bmat=%lf GBytes\n", gmemB_gbytes );
+ printf("test_vbatch:memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
 
  }
 
@@ -282,11 +286,15 @@ int main(int argc, char *argv[])
 #define Bbatch(i,j)  Bbatch_[indx2f(i,j,ld_Bbatch)]
 
 
- int xy_size_dim = ialign * ICEIL( xy_size, ialign );
- FpType *X_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+ size_t xy_size_dim = ialign * ICEIL( xy_size, ialign );
+
+
+ nbytes_X = ( sizeof(FpType) * xy_size_dim );
+ FpType *X_  = (FpType *) dmrg_malloc( nbytes_X );
  assert( X_ != NULL );
 
- FpType *Y_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+ nbytes_Y = ( sizeof(FpType) * xy_size_dim );
+ FpType *Y_  = (FpType *) dmrg_malloc( nbytes_Y );
  assert( Y_ != NULL );
 
 #define X(i) X_[ (i)-1]
@@ -350,6 +358,9 @@ int main(int argc, char *argv[])
  total_time += dmrg_get_wtime();
  printf("total_time = %lf sec, ntimes = %d, averaged gflops = %lf\n", 
          total_time,   ntimes,  ntimes * total_gflops / total_time );
+ printf("test_vbatch: memory X (%f GBytes) Y (%f GBytes)\n",
+               (double) nbytes_X / (giga),
+               (double) nbytes_Y / (giga) );
  }
 
 #ifdef USE_GETSET

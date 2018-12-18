@@ -80,8 +80,12 @@ void setup_sparse_batch(
   const int false = 0;
   const int true = !false;
   const int use_Xlacpy = true ;
+  const double giga = 1000.0*1000.0*1000.0;
 
   double total_time = -dmrg_get_wtime();
+
+  size_t nbytes_Abatch = 0;
+  size_t nbytes_Bbatch = 0;
 
   int ipatch = 0;
 
@@ -341,8 +345,10 @@ void setup_sparse_batch(
   assert( gAbatch_ != NULL );
   assert( gBbatch_ != NULL );
 
-  FpType *pAmem = (FpType *) dmrg_malloc( sizeof(FpType) * sum_Abatch_sizes);
-  FpType *pBmem = (FpType *) dmrg_malloc( sizeof(FpType) * sum_Bbatch_sizes);
+  nbytes_Abatch = sizeof(FpType) * sum_Abatch_sizes;
+  nbytes_Bbatch = sizeof(FpType) * sum_Bbatch_sizes;
+  FpType *pAmem = (FpType *) dmrg_malloc( nbytes_Abatch );
+  FpType *pBmem = (FpType *) dmrg_malloc( nbytes_Bbatch );
   assert( pAmem != NULL );
   assert( pBmem != NULL );
   {
@@ -472,6 +478,10 @@ void setup_sparse_batch(
   if (idebug >= 1) {
           printf("setup_sparse_batch: total_time = %lf \n", 
                                       total_time );
+          printf("setup_sparse_batch:memory Abatch (%lf GBytes) Bbatch (%lf GBytes)\n",
+                 (double) nbytes_Abatch/(giga),
+                 (double) nbytes_Bbatch/(giga) );
+
   };
 }
           

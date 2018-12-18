@@ -124,8 +124,12 @@ void dmrg_Xgemm_vbatch( char ctransa_array[],
 {
 
 const int idebug = 0;
+const double giga = 1000.0*1000.0*1000.0;
 double gflops = 0;
 double elapsed_time = 0;
+
+size_t nbytes = 0;
+size_t nbytes_total = 0;
 
  if (idebug >= 1) {
   elapsed_time = -dmrg_get_wtime();
@@ -139,7 +143,7 @@ double elapsed_time = 0;
                 ( (double) group_size[igroup]) *
                 2.0;
       };
-   gflops = gflops/(1000.0*1000.0*1000.0);
+   gflops = gflops/(giga);
    };
 
 
@@ -215,21 +219,44 @@ double elapsed_time = 0;
   const int ialign = 32;
   int vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
 #ifdef USE_MALLOC
-  FpType *alpha_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
+  nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
+  FpType *alpha_vbatch = (FpType *) dmrg_malloc( nbytes );
 
-  FpType *beta_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
-  int *m_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  int *n_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  int *k_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  char *transa_vbatch = (char *) dmrg_malloc(sizeof(char) *(vbatch_dim));
-  char *transb_vbatch = (char *) dmrg_malloc(sizeof(char) *(vbatch_dim));
-  int *lda_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
-  int *ldb_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
-  int *ldc_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
+  nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
+  FpType *beta_vbatch = (FpType *) dmrg_malloc( nbytes );
 
-  FpType **a_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
-  FpType **b_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
-  FpType **c_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *m_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *n_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *k_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
+  char *transa_vbatch = (char *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
+  char *transb_vbatch = (char *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *lda_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *ldb_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *ldc_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **a_vbatch = (FpType **) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **b_vbatch = (FpType **) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **c_vbatch = (FpType **) dmrg_malloc( nbytes );
 
   assert( alpha_vbatch != NULL );
   assert( beta_vbatch != NULL );
@@ -472,6 +499,8 @@ double elapsed_time = 0;
 
     printf("dmrg_vbatch: gflops=%lf, elapsed_time=%lf, gflops/sec=%lf\n",
                          gflops,     elapsed_time, gflops_per_sec );
+    printf("dmrg_vbatch need %lf GBytes\n",
+             (double) nbytes_total/(giga) );
     };
                          
 }

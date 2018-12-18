@@ -126,6 +126,9 @@ void setup_vbatch( int noperator,
 {
   const int idebug = 2;
 
+  const double giga = 1000.0*1000.0*1000.0;
+  size_t nbytes_Abatch = 0;
+  size_t nbytes_Bbatch = 0;
 
   double nnz_A[noperator];
   double nnz_B[noperator]; 
@@ -168,10 +171,12 @@ void setup_vbatch( int noperator,
   int ld_Abatch = ialign * ICEIL( nrow_Abatch, ialign );
   int ld_Bbatch = ialign * ICEIL( nrow_Bbatch, ialign );
   
-  FpType *Abatch_ = (FpType *) dmrg_malloc( sizeof(FpType)*ld_Abatch * 
-                                                           ncol_Abatch );
-  FpType *Bbatch_ = (FpType *) dmrg_malloc( sizeof(FpType)*ld_Bbatch * 
-                                                           ncol_Bbatch );
+  nbytes_Abatch = ( sizeof(FpType)*ld_Abatch * ncol_Abatch );
+  nbytes_Bbatch = ( sizeof(FpType)*ld_Bbatch * ncol_Bbatch );
+
+  FpType *Abatch_ = (FpType *) dmrg_malloc( nbytes_Abatch );
+  FpType *Bbatch_ = (FpType *) dmrg_malloc( nbytes_Bbatch );
+
   assert( Abatch_ != 0 );
   assert( Bbatch_ != 0 );
 
@@ -571,6 +576,11 @@ void setup_vbatch( int noperator,
         
   };
 
+  if (idebug >= 1) {
+          printf("setup_vbatch:memory Abatch (%f GBytes) Bbatch (%f GBytes)\n",
+                 (double) nbytes_Abatch / (giga),
+                 (double) nbytes_Bbatch / (giga) );
+  };
 
 
   *pAbatch = Abatch_;

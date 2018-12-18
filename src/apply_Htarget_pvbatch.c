@@ -25,11 +25,14 @@ void apply_Htarget_pvbatch(
 #define Y(i) Y_[(i)-1]
 {
  const int ialign = 32;
+ const double giga = 1000.0 * 1000.0 * 1000.0;
 
  double gflops1 = (double) 0.0;
  double gflops2 = (double) 0.0;
  double time_1st_vbatch = (double) 0.0;
  double time_2nd_vbatch = (double) 0.0;
+
+ size_t nbytes_BX = 0;
 
 /*
  ------------------
@@ -140,7 +143,8 @@ void apply_Htarget_pvbatch(
  int ld_Abatch = descAbatch_[LLD_];
  int ld_Bbatch = descBbatch_[LLD_];
 
- double *BX_ = (double *) dmrg_malloc( (sizeof(double) * ld_BX) * Locq_BX );
+ nbytes_BX = ( (sizeof(double) * ld_BX) * Locq_BX );
+ double *BX_ = (double *) dmrg_malloc( nbytes_BX );
  assert( BX_ != NULL );
 
 #define BX(i,j) BX_[ indx2f(i,j,ld_BX) ]
@@ -287,7 +291,7 @@ void apply_Htarget_pvbatch(
 #ifdef _OPENMP
     time_1st_vbatch += omp_get_wtime();
 #endif
-    gflops1 = gflops1/(1000.0*1000.0*1000.0);
+    gflops1 = gflops1/(giga);
    
 
 
@@ -362,14 +366,19 @@ void apply_Htarget_pvbatch(
                       ngroups, group_size_ );
 #ifdef _OPENMP
    time_2nd_vbatch += omp_get_wtime();
-   gflops2 = gflops2/(1000.0*1000.0*1000.0);
+   gflops2 = gflops2/(giga);
 
    printf("1st vbatch %f gflops (gflops1=%lf,time=%lf)\n", 
           gflops1/time_1st_vbatch,  gflops1, time_1st_vbatch );
    printf("2nd vbatch %f gflops (gflops2=%lf,time=%lf)\n", 
           gflops2/time_2nd_vbatch, gflops2, time_2nd_vbatch );
 
-   printf("overall %f gflops\n", (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+   printf("overall %f gflops\n", 
+          (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+
+   printf("apply_Htarget_pvbatch:memory BX (%f GBytes)\n",
+          (double) nbytes_BX/(giga) );
+
 #endif
      
 

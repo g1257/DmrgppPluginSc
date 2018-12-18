@@ -27,11 +27,14 @@ void apply_Htarget_vbatch(
 {
  const int idebug = 1;
  const int ialign = 32;
+ const double giga = 1000.0*1000.0*1000.0;
 
  double gflops1 = (FpType) 0.0;
  double gflops2 = (FpType) 0.0;
  double time_1st_vbatch = (FpType) 0.0;
  double time_2nd_vbatch = (FpType) 0.0;
+
+ size_t nbytes_BX = 0;
 
 /*
  ------------------
@@ -109,7 +112,8 @@ void apply_Htarget_vbatch(
  int ncolBX = (ncolA * noperator );
  int ld_BX = ialign * ICEIL(nrowBX,ialign);
 
- FpType *BX_ = (FpType *) dmrg_malloc( (sizeof(FpType) * ld_BX) * (ncolA * noperator) );
+ nbytes_BX = ( (sizeof(FpType) * ld_BX) * (ncolA * noperator) );
+ FpType *BX_ = (FpType *) dmrg_malloc( nbytes_BX );
  assert( BX_ != NULL );
 
 #define BX(i,j) BX_[ indx2f(i,j,ld_BX) ]
@@ -196,7 +200,7 @@ void apply_Htarget_vbatch(
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
     time_1st_vbatch += dmrg_get_wtime();
-    gflops1 = gflops1/(1000.0*1000.0*1000.0);
+    gflops1 = gflops1/(giga);
    
 
 
@@ -268,7 +272,7 @@ void apply_Htarget_vbatch(
                       beta_array_,   c_array_, ldc_array_,
                       ngroups, group_size_ );
    time_2nd_vbatch += dmrg_get_wtime();
-   gflops2 = gflops2/(1000.0*1000.0*1000.0);
+   gflops2 = gflops2/(giga);
 
    if (idebug >= 1) {
    printf("1st vbatch %lf gflops/sec (gflops1=%lf,time=%lf)\n", 
@@ -278,6 +282,8 @@ void apply_Htarget_vbatch(
 
    printf("overall %lf gflops/sec\n", 
            (gflops1+gflops2)/(time_1st_vbatch + time_2nd_vbatch) );
+   printf("memory BX(%lf GBytes)\n",
+          (double) nbytes_BX/(giga) );
    };
      
 
