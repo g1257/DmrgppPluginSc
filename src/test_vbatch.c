@@ -353,7 +353,7 @@ int main(int argc, char *argv[])
    
     };
    ttime += dmrg_get_wtime();
-   printf("itimes=%d, time=%lf, gflops=%lf\n", 
+   printf("itimes=%d, time=%lf sec, gflops/sec=%lf\n", 
            itimes,    ttime,       total_gflops/ttime );
   };
  total_time += dmrg_get_wtime();
