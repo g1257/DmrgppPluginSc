@@ -276,9 +276,9 @@ int main(int argc, char *argv[])
 
 
  printf("total_gflops=%lf \n", total_gflops );
- printf("test_vbatch:memory for Amat=%lf GBytes\n", gmemA_gbytes );
- printf("test_vbatch:memory for Bmat=%lf GBytes\n", gmemB_gbytes );
- printf("test_vbatch:memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+ printf("test_vbatch:estimated memory for Amat=%lf GBytes\n", gmemA_gbytes );
+ printf("test_vbatch:estimated memory for Bmat=%lf GBytes\n", gmemB_gbytes );
+ printf("test_vbatch:estimated memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
 
  }
 
