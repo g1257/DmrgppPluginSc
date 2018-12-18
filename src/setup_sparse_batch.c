@@ -198,7 +198,7 @@ void setup_sparse_batch(
           int ja = 0;
           for(ja=1; ja <= ncolA; ja++) {
           for(ia=1; ia <= nrowA; ia++) {
-               nnz_Amat = (Amat(ia,ja) == 0)? nnz_Amat : (nnz_Amat + 1);
+               nnz_Amat += ((Amat(ia,ja) == 0)? 0 : 1);
                };
                };
           };
@@ -211,7 +211,7 @@ void setup_sparse_batch(
          int jb = 0;
          for(jb=1; jb <= ncolB; jb++) {
          for(ib=1; ib <= nrowB; ib++) {
-             nnz_Bmat = (Bmat(ib,jb) == 0) ? nnz_Bmat : (nnz_Bmat + 1);
+             nnz_Bmat += ((Bmat(ib,jb) == 0) ? 0 : 1);
              };
              };
           };
