@@ -274,6 +274,7 @@ int main(int argc, char *argv[])
  double gmemB_gbytes = gmemB * sizeof(FpType)/giga;
  double gmemBX_gbytes = gmemBX * sizeof(FpType)/giga;
 
+
  printf("total_gflops=%lf \n", total_gflops );
  printf("test_vbatch:memory for Amat=%lf GBytes\n", gmemA_gbytes );
  printf("test_vbatch:memory for Bmat=%lf GBytes\n", gmemB_gbytes );

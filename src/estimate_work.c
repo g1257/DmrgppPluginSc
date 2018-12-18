@@ -17,6 +17,8 @@ void estimate_work( int npatches,
  estimate total work
  -------------------
  */
+ const double giga = 1000.0 * 1000.0 * 1000.0;
+
  assert( ptotal_gflops != NULL );
  assert( pgmemA != NULL );
  assert( pgmemB != NULL );
@@ -66,7 +68,7 @@ void estimate_work( int npatches,
     };
   };
   
- double total_gflops = total_flops/(1000.0*1000.0*1000.0);
+ double total_gflops = total_flops/(giga);
  *ptotal_gflops = total_gflops;
 
  *pgmemA = gmemA;
