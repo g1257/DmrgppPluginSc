@@ -259,6 +259,7 @@ int main(int argc, char *argv[])
  double gmemA = 0;
  double gmemB = 0;
  double gmemBX = 0;
+ double gmemXY = 0;
  
  estimate_work( npatches, 
                 left_patch_size_, 
@@ -267,18 +268,31 @@ int main(int argc, char *argv[])
                 &total_gflops, 
                 &gmemA, 
                 &gmemB, 
-                &gmemBX 
+                &gmemBX,
+                &gmemXY
               );
 
  double gmemA_gbytes = gmemA * sizeof(FpType)/giga;
  double gmemB_gbytes = gmemB * sizeof(FpType)/giga;
  double gmemBX_gbytes = gmemBX * sizeof(FpType)/giga;
+ double gmemXY_gbytes = gmemXY * sizeof(FpType)/giga;
 
 
  printf("total_gflops=%lf \n", total_gflops );
  printf("test_vbatch:estimated memory for Amat=%lf GBytes\n", gmemA_gbytes );
  printf("test_vbatch:estimated memory for Bmat=%lf GBytes\n", gmemB_gbytes );
  printf("test_vbatch:estimated memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+ printf("test_vbatch:estimated memory for X and Y =%lf GBytes\n", gmemXY_gbytes );
+
+ size_t total_memory_in_nbytes = 0;
+ get_total_memory( npatches, 
+                   left_patch_size_,
+                   right_patch_size_,
+                   nC_,
+                   &total_memory_in_nbytes );
+ printf("total_memory_in_nbytes = %lf GBytes\n",
+           (double) total_memory_in_nbytes/giga );
+
 
  }
 

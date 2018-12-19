@@ -13,8 +13,17 @@ void estimate_work( int npatches,
                     double *ptotal_gflops,
                     double *pgmemA,
                     double *pgmemB,
-                    double *pgmemBX
+                    double *pgmemBX,
+                    double *pgmemXY
                     );
+extern
+void get_total_memory( int npatches, 
+                       int left_patch_size_[],
+                       int right_patch_size_[],
+                       int nC_[],
+                       size_t *ptotal_memory_in_nbytes 
+                       );
+
 #ifdef __cplusplus
 }
 #endif
