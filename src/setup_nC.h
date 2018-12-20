@@ -9,8 +9,8 @@ extern "C" {
 #endif
 
 extern
-void setup_nC( int npatches,
-               int noperator,
+void setup_nC( int noperator,
+               int npatches,
                /*
                 * ---------
                 * intent(in)

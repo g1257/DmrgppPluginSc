@@ -285,10 +285,12 @@ int main(int argc, char *argv[])
  printf("test_vbatch:estimated memory for X and Y =%lf GBytes\n", gmemXY_gbytes );
 
  size_t total_memory_in_nbytes = 0;
- get_total_memory( npatches, 
-                   left_patch_size_,
-                   right_patch_size_,
-                   nC_,
+ get_total_memory( noperator, 
+                   npatches,
+                   Amatrix, ld_Amatrix,
+                   Bmatrix, ld_Bmatrix,
+                   &(left_patch_size_[0]),
+                   &(right_patch_size_[0]),
                    &total_memory_in_nbytes );
  printf("total_memory_in_nbytes = %lf GBytes\n",
            (double) total_memory_in_nbytes/giga );

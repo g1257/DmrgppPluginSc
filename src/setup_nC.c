@@ -34,8 +34,8 @@
 #define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
 
 
-void setup_nC( int npatches,
-               int noperator,
+void setup_nC( int noperator,
+               int npatches,
 
                /*
                 * ---------

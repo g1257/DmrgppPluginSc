@@ -17,10 +17,12 @@ void estimate_work( int npatches,
                     double *pgmemXY
                     );
 extern
-void get_total_memory( int npatches, 
+void get_total_memory( int noperator, 
+                       int npatches,
+                       FpType **Amatrix_, int *ld_Amatrix_,
+                       FpType **Bmatrix_, int *ld_Bmatrix_,
                        int left_patch_size_[],
                        int right_patch_size_[],
-                       int nC_[],
                        size_t *ptotal_memory_in_nbytes 
                        );
 

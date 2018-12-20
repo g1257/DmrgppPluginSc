@@ -1,9 +1,11 @@
 #include "test_vbatch.h"
 
-void get_total_memory( int npatches, 
+void get_total_memory( int noperator, 
+                       int npatches,
+                       FpType **Amatrix_, int *ld_Amatrix_,
+                       FpType **Bmatrix_, int *ld_Bmatrix_,
                        int left_patch_size_[],
                        int right_patch_size_[],
-                       int nC_[],
                        size_t *ptotal_memory_in_nbytes )
 {
         double total_gflops = 0;
@@ -11,6 +13,35 @@ void get_total_memory( int npatches,
         double gmemB = 0;
         double gmemBX = 0;
         double gmemXY = 0;
+
+        size_t nbytes = 0;
+
+        nbytes = sizeof(IntegerType)*npatches*npatches;
+        IntegerType *nC_ = (IntegerType *) malloc(nbytes);
+        assert( nC_ != 0 );
+
+        nbytes = sizeof(IntegerType)*npatches*npatches*noperator;
+        IntegerType *gnnz_A_ = (IntegerType *) malloc( nbytes );
+        assert( gnnz_A_ != 0 );
+
+        nbytes = sizeof(IntegerType)*npatches*npatches*noperator;
+        IntegerType *gnnz_B_ = (IntegerType *) malloc( nbytes );
+        assert( gnnz_B_ != 0 );
+
+
+
+        setup_nC( noperator,
+                  npatches,
+                  Amatrix_, ld_Amatrix_,
+                  Bmatrix_, ld_Bmatrix_,
+                  left_patch_size_,
+                  right_patch_size_,
+
+                  nC_,
+                  gnnz_A_,
+                  gnnz_B_
+                );
+
 
         estimate_work( npatches,
                        left_patch_size_,
@@ -24,6 +55,11 @@ void get_total_memory( int npatches,
 
         size_t total_memory_in_bytes = sizeof(FpType) * 
                                         (gmemA + gmemB + gmemBX + gmemXY);
+
+        free( nC_ );
+        free( gnnz_A_ );
+        free( gnnz_B_ );
+
 
         *ptotal_memory_in_nbytes = total_memory_in_bytes;
 }
