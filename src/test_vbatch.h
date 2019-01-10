@@ -13,6 +13,7 @@
 #include "setup_sparse_batch.h"
 #include "setup_matrix.h"
 
+#include "setup_nC.h"
 #include "estimate_work.h"
 
 #endif
