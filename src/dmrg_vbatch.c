@@ -43,7 +43,7 @@ void dmrg_init()
 }
 
 void dmrg_Xgetvector( const int n, 
-                      const FpType *dx_src, const int incx, 
+                            FpType *dx_src, const int incx, 
                             FpType *hy_dst, const int incy )
 {
 #ifdef USE_MAGMA
@@ -77,7 +77,7 @@ void dmrg_Xsetvector(  const int n,
 
 
 void dmrg_Xgetmatrix( const int m, const int n, 
-                      const FpType *dA_src, const int ldda, 
+                            FpType *dA_src, const int ldda, 
                             FpType *hB_dst, const int ldb )
 {
 #ifdef USE_MAGMA

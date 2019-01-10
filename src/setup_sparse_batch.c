@@ -80,9 +80,9 @@ void setup_sparse_batch(
 {
   const int idebug = 1;
   const int ialign = 32;
-  const int false = 0;
-  const int true = !false;
-  const int use_Xlacpy = true ;
+  const int lfalse = 0;
+  const int ltrue = !lfalse;
+  const int use_Xlacpy = ltrue ;
   const double giga = 1000.0*1000.0*1000.0;
 
   double total_time = -dmrg_get_wtime();
