@@ -8,8 +8,8 @@
 
 int dmrg_is_managed( const void *ptr )
 {
-  const int false = (0 == 1);
-  int is_managed = false;
+  const int lfalse = (0 == 1);
+  int is_managed = lfalse;
  
 #ifdef USE_MAGMA
   struct cudaPointerAttributes attribute;
