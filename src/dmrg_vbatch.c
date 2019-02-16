@@ -48,8 +48,8 @@ void dmrg_Xgetvector( const int n,
 {
 #ifdef USE_MAGMA
  magma_Xgetvector(n, 
-                  dx_src, incx, 
-                  hy_dst, incy, 
+                  (MAGMA_FpType *) dx_src, incx, 
+                  (MAGMA_FpType *) hy_dst, incy, 
                   queue );
 #else
  Xcopy_( &n, 
@@ -65,8 +65,8 @@ void dmrg_Xsetvector(  const int n,
 {
 #ifdef USE_MAGMA
  magma_Xsetvector(  n,
-                    hx_src, incx,
-                    dy_dst, incy,
+                    (MAGMA_FpType *) hx_src, incx,
+                    (MAGMA_FpType *) dy_dst, incy,
                     queue );
 #else
  Xcopy_( &n, 
@@ -82,8 +82,8 @@ void dmrg_Xgetmatrix( const int m, const int n,
 {
 #ifdef USE_MAGMA
   magma_Xgetmatrix( m,n,
-                    dA_src, ldda,
-                    hB_dst, ldb,
+                    (MAGMA_FpType *) dA_src, ldda,
+                    (MAGMA_FpType *) hB_dst, ldb,
                     queue );
 #else
  const char *uplo = "A";
@@ -100,8 +100,8 @@ void dmrg_Xsetmatrix( const int m, const int n,
 {
 #ifdef USE_MAGMA
  magma_Xsetmatrix( m,n,
-                   hA_src, lda,
-                   dB_dst, lddb,
+                   (MAGMA_FpType *) hA_src, lda,
+                   (MAGMA_FpType *) dB_dst, lddb,
                    queue );
 #else
  const char *uplo = "A";
@@ -382,8 +382,8 @@ size_t nbytes_total = 0;
    magma_trans_t transA = isTransA ? MagmaTrans : MagmaNoTrans;
    magma_trans_t transB = isTransB ? MagmaTrans : MagmaNoTrans;
    
-   FpType alpha = alpha_vbatch[0];
-   FpType beta = beta_vbatch[0];
+   MAGMA_FpType alpha = *( (MAGMA_FpType *) &(alpha_vbatch[0]) );
+   MAGMA_FpType beta =  *( (MAGMA_FpType *) &(beta_vbatch[0]) );
 
 
      
@@ -412,11 +412,11 @@ size_t nbytes_total = 0;
 
     magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
            m_vbatch, n_vbatch, k_vbatch,
-           alpha,
-           (FpType const * const *) a_vbatch, lda_vbatch, 
-           (FpType const * const *) b_vbatch, ldb_vbatch,
-           beta,
-           c_vbatch, ldc_vbatch,
+           (MAGMA_FpType) alpha,
+           (MAGMA_FpType const * const *) a_vbatch, lda_vbatch, 
+           (MAGMA_FpType const * const *) b_vbatch, ldb_vbatch,
+           (MAGMA_FpType) beta,
+           (MAGMA_FpType **) c_vbatch, ldc_vbatch,
            batch_size, 
            max_m, max_n, max_k,
            queue );
@@ -427,11 +427,11 @@ size_t nbytes_total = 0;
 
    magmablas_Xgemm_vbatched( transA, transB,
            m_vbatch, n_vbatch, k_vbatch,
-           alpha,
-           (FpType const * const *) a_vbatch, lda_vbatch, 
-           (FpType const * const *) b_vbatch, ldb_vbatch,
-           beta,
-           c_vbatch, ldc_vbatch,
+           (MAGMA_FpType) alpha,
+           (MAGMA_FpType const * const *) a_vbatch, lda_vbatch, 
+           (MAGMA_FpType const * const *) b_vbatch, ldb_vbatch,
+           (MAGMA_FpType) beta,
+           (MAGMA_FpType **) c_vbatch, ldc_vbatch,
            batch_size, queue );
 
 #endif

@@ -10,6 +10,26 @@
 
 #include "magma_types.h"
 #include "magma_v2.h"
+#include "magma_operators.h"
+
+
+#if defined(USE_COMPLEX_Z)
+
+#define MAGMA_FpType  magmaDoubleComplex
+
+#elif defined(USE_COMPLEX_C)
+
+#define MAGMA_FpType  magmaFloatComplex
+
+#elif defined(USE_FLOAT)
+
+#define MAGMA_FpType  float
+
+#else
+
+#define MAGMA_FpType double
+
+#endif
 
 
 /*
@@ -561,6 +581,7 @@ void magma_Xsetvector( magma_int_t n,
     #define magmablas_Xgemm_vbatched magmablas_zgemm_vbatched
     #define magmablas_Xgemm_vbatched_max_nocheck magmablas_zgemm_vbatched_max_nocheck
     #define magmablas_Xgemm_vbatched_max magmablas_zgemm_vbatched_max
+
   
   #elif defined(USE_COMPLEX_C)
 

@@ -29,10 +29,10 @@ void apply_Htarget_vbatch(
  const int ialign = 32;
  const double giga = 1000.0*1000.0*1000.0;
 
- double gflops1 = (FpType) 0.0;
- double gflops2 = (FpType) 0.0;
- double time_1st_vbatch = (FpType) 0.0;
- double time_2nd_vbatch = (FpType) 0.0;
+ double gflops1 = (double) 0.0;
+ double gflops2 = (double) 0.0;
+ double time_1st_vbatch = (double) 0.0;
+ double time_2nd_vbatch = (double) 0.0;
 
  size_t nbytes_BX = 0;
 

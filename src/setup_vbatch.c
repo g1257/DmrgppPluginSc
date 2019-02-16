@@ -300,7 +300,7 @@ void setup_vbatch( int noperator,
         for(j=0; j < n; j++) {
         for(i=0; i < m; i++) {
            double aij = Asrc[i + j*ld1];
-           double abs_aij = (aij > 0) ? aij : -aij;
+           double abs_aij = ABS(aij);
            lnnz_A += (abs_aij <  tiny ) ? 0 : 1;
            };
            };
@@ -402,7 +402,7 @@ void setup_vbatch( int noperator,
           for(j=0; j < n; j++) {
           for(i=0; i < m; i++) {
              double bij = Bsrc[i + j*ld1 ];
-             double abs_bij = (bij > 0) ? bij : -bij;
+             double abs_bij = ABS( bij );
              lnnz_B += (abs_bij < tiny) ? 0 : 1 ;
              };
              };
