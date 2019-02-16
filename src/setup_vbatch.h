@@ -4,6 +4,17 @@
 
 #include "dmrg_types.h"
 
+#if  defined(USE_COMPLEX_Z) 
+#define ABS(x) cabs(x)
+#elif defined(USE_COMPLEX_C)
+#define ABS(x) cabsf(x)
+#elif defined(USE_FLOAT)
+#define ABS(x) fabsf(x)
+#else
+#define ABS(x) fabs(x)
+#endif
+
+
 
 #ifdef __cplusplus
 extern "C" {
