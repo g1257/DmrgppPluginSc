@@ -87,11 +87,11 @@ void setup_matrix( const int noperator,
       for(i=1; i <= nrow; i++) {
          int ia = (ia_start-1) + i;
          int ja = (ja_start-1) + j;
-         FpType dval = (ia  + (ja-1)*total_left_size); 
-         dval += ( (FpType) (ioperator-1)) *
-                 ( (FpType) total_left_size) *
-                 ( (FpType) total_left_size);
-         Amat(i,j) = dval;
+         double dval = (ia  + (ja-1)*total_left_size); 
+         dval += ( (double) (ioperator-1)) *
+                 ( (double) total_left_size) *
+                 ( (double) total_left_size);
+         Amat(i,j) = makeFloat(dval,-dval);
          };
          };
      

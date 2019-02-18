@@ -401,16 +401,17 @@ int main(int argc, char *argv[])
  {
   IntegerType i = 0;
   FpType Y_avg = 0;
-  FpType Y_sd = 0;
+  double Y_max = ABS(hY(1));
+  double Y_min = ABS(hY(1));
+
   for(i=1; i <= xy_size; i++) {
     Y_avg += hY(i);
+    Y_max = (ABS(hY(i)) > Y_max) ? ABS(hY(i)) : Y_max;
+    Y_min = (ABS(hY(i)) < Y_min) ? ABS(hY(i)) : Y_min;
     };
   Y_avg = Y_avg/( (double) xy_size );
-  for(i=1; i <= xy_size; i++) {
-    Y_sd = Y_sd + (hY(i)-Y_avg)*(hY(i)-Y_avg);
-    };
-  Y_sd = sqrt( Y_sd );
-  printf("Y_avg = %lf, Y_sd = %lf\n", (double) Y_avg, (double) Y_sd );
+  printf("ABS(Y_avg) = %le, Y_max = %le Y_min = %le \n", 
+          (double) ABS(Y_avg), Y_max, Y_min );
   };
 
 

@@ -6,6 +6,8 @@
 #include "cuda_runtime.h"
 #endif
 
+#include "dmrg_lapack.h"
+
 int dmrg_is_managed( const void *ptr )
 {
   const int lfalse = (0 == 1);
