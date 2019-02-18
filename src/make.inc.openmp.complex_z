@@ -1,0 +1,5 @@
+# CC=gcc -std=c99
+CXX=g++ -std=c++11
+CC=$(CXX)
+CFLAGS=-Wall  -O3  -fopenmp -UUSE_MAGMA -DUSE_COMPLEX_Z
+LIBS=-llapack -lblas -lm
