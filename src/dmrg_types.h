@@ -8,7 +8,11 @@ typedef int IntegerType;
    #include <complex.h>
    typedef double _Complex FpType;
 
-   #define makeFloat(zr,zi)  ((FpType) { (zr), (zi) })
+  #if defined(__cplusplus)
+     #define makeFloat(zr,zi)  ((FpType) { (zr), (zi) })
+  #else
+     #define makeFloat(zr,zi)  ((FpType) ((zr) + I * (zi)))
+  #endif
 
   
 
@@ -16,7 +20,11 @@ typedef int IntegerType;
    #include <complex.h>
    typedef float _Complex FpType;
 
-   #define makeFloat(zr,zi)  ((FpType) { (zr), (zi) })
+  #if defined(__cplusplus)
+     #define makeFloat(zr,zi)  ((FpType) { (zr), (zi) })
+  #else
+     #define makeFloat(zr,zi)  ((FpType) ((zr) + I * (zi)))
+  #endif
 
 
 #elif defined(USE_FLOAT)
