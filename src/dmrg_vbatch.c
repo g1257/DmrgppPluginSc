@@ -552,9 +552,9 @@ size_t nbytes_total = 0;
 
 
 
-       FpType **pa_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
-       FpType **pb_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
-       FpType **pc_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
+       FpType **pa_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
+       FpType **pb_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
+       FpType **pc_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
 
        assert( pa_vbatch != NULL );
        assert( pb_vbatch != NULL );
@@ -566,9 +566,9 @@ size_t nbytes_total = 0;
        int *pldb_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
        int *pldc_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
 
-       assert( pdla_vbatch != 0);
-       assert( pdlb_vbatch != 0);
-       assert( pdlc_vbatch != 0);
+       assert( plda_vbatch != 0);
+       assert( pldb_vbatch != 0);
+       assert( pldc_vbatch != 0);
 
 
 
@@ -587,21 +587,52 @@ size_t nbytes_total = 0;
 		pldb_vbatch[i] = ldb_vbatch[istart+i]; 
 		pldc_vbatch[i] = ldc_vbatch[istart+i]; 
 	    };
+
 	};
+
+       double gmem = 0;
+       double gflops = 0;
+       int max_m = 0;
+       int max_n = 0;
+       int max_k = 0;
+       {
+	 int i = 0;
+	 for(i=0; i < isize; i++) {
+		 int m = pm_vbatch[i];
+		 int n = pn_vbatch[i];
+		 int k = pk_vbatch[i];
+
+		 max_m = MAX( max_m, m );
+		 max_n = MAX( max_n, n );
+		 max_k = MAX( max_k, k );
+
+		 gmem += m*n + m*k + k*n;
+		 gflops += 2.0*m*n*k;
+	 };
+
+	 double gmem_in_bytes = gmem * sizeof(FpType);
+
+	 if (idebug >= 1) {
+	   printf("device=%d need %le bytes %le flops \n",
+			   idev, gmem_in_bytes, gflops );
+	 };
+       }
 
 
 
        int pbatch_size = isize;
 
        if (pbatch_size >= 1) {
-         magmablas_Xgemm_vbatched( transA, transB,
+         magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
            pm_vbatch, pn_vbatch, pk_vbatch,
-           alpha,
-           (FpType const * const *) pa_vbatch, plda_vbatch, 
-           (FpType const * const *) pb_vbatch, pldb_vbatch,
-           beta,
-           pc_vbatch, pldc_vbatch,
-           pbatch_size, queue );
+           (MAGMA_FpType) alpha,
+           (MAGMA_FpType const * const *) pa_vbatch, plda_vbatch, 
+           (MAGMA_FpType const * const *) pb_vbatch, pldb_vbatch,
+           (MAGMA_FpType) beta,
+           (MAGMA_FpType **) pc_vbatch, pldc_vbatch,
+           pbatch_size, 
+	   max_m, max_n, max_k,
+	   queue );
           };
 
 
