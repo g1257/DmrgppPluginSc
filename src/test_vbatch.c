@@ -32,9 +32,14 @@ int main(int argc, char *argv[])
 {
  const int ialign = 32;
  const int idebug = 1;
- int noperator = 4;
+ int noperator = 2;
  int left_size = 8;
- int max_keep_states = 4000;
+ int max_keep_states = 2000;
+
+ const double giga = 1000.0*1000.0*1000.0;
+
+ size_t nbytes_X = 0;
+ size_t nbytes_Y = 0;
 
  dmrg_init();
 
@@ -254,6 +259,7 @@ int main(int argc, char *argv[])
  double gmemA = 0;
  double gmemB = 0;
  double gmemBX = 0;
+ double gmemXY = 0;
  
  estimate_work( npatches, 
                 left_patch_size_, 
@@ -262,18 +268,33 @@ int main(int argc, char *argv[])
                 &total_gflops, 
                 &gmemA, 
                 &gmemB, 
-                &gmemBX 
+                &gmemBX,
+                &gmemXY
               );
 
- double giga = 1000.0*1000.0*1000.0;
- double gmemA_gbytes = gmemA * sizeof(double)/giga;
- double gmemB_gbytes = gmemB * sizeof(double)/giga;
- double gmemBX_gbytes = gmemBX * sizeof(double)/giga;
+ double gmemA_gbytes = gmemA * sizeof(FpType)/giga;
+ double gmemB_gbytes = gmemB * sizeof(FpType)/giga;
+ double gmemBX_gbytes = gmemBX * sizeof(FpType)/giga;
+ double gmemXY_gbytes = gmemXY * sizeof(FpType)/giga;
+
 
  printf("total_gflops=%lf \n", total_gflops );
- printf("memory for Amat=%lf GBytes\n", gmemA_gbytes );
- printf("memory for Bmat=%lf GBytes\n", gmemB_gbytes );
- printf("memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+ printf("test_vbatch:estimated memory for Amat=%lf GBytes\n", gmemA_gbytes );
+ printf("test_vbatch:estimated memory for Bmat=%lf GBytes\n", gmemB_gbytes );
+ printf("test_vbatch:estimated memory for BXmat=%lf GBytes\n", gmemBX_gbytes );
+ printf("test_vbatch:estimated memory for X and Y =%lf GBytes\n", gmemXY_gbytes );
+
+ size_t total_memory_in_nbytes = 0;
+ get_total_memory( noperator, 
+                   npatches,
+                   Amatrix, ld_Amatrix,
+                   Bmatrix, ld_Bmatrix,
+                   &(left_patch_size_[0]),
+                   &(right_patch_size_[0]),
+                   &total_memory_in_nbytes );
+ printf("total_memory_in_nbytes = %lf GBytes\n",
+           (double) total_memory_in_nbytes/giga );
+
 
  }
 
@@ -282,11 +303,15 @@ int main(int argc, char *argv[])
 #define Bbatch(i,j)  Bbatch_[indx2f(i,j,ld_Bbatch)]
 
 
- int xy_size_dim = ialign * ICEIL( xy_size, ialign );
- FpType *X_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+ size_t xy_size_dim = ialign * ICEIL( xy_size, ialign );
+
+
+ nbytes_X = ( sizeof(FpType) * xy_size_dim );
+ FpType *X_  = (FpType *) dmrg_malloc( nbytes_X );
  assert( X_ != NULL );
 
- FpType *Y_  = (FpType *) dmrg_malloc( sizeof(FpType) * xy_size_dim );
+ nbytes_Y = ( sizeof(FpType) * xy_size_dim );
+ FpType *Y_  = (FpType *) dmrg_malloc( nbytes_Y );
  assert( Y_ != NULL );
 
 #define X(i) X_[ (i)-1]
@@ -344,12 +369,15 @@ int main(int argc, char *argv[])
    
     };
    ttime += dmrg_get_wtime();
-   printf("itimes=%d, time=%lf, gflops=%lf\n", 
+   printf("itimes=%d, time=%lf sec, gflops/sec=%lf\n", 
            itimes,    ttime,       total_gflops/ttime );
   };
  total_time += dmrg_get_wtime();
  printf("total_time = %lf sec, ntimes = %d, averaged gflops = %lf\n", 
          total_time,   ntimes,  ntimes * total_gflops / total_time );
+ printf("test_vbatch: memory X (%f GBytes) Y (%f GBytes)\n",
+               (double) nbytes_X / (giga),
+               (double) nbytes_Y / (giga) );
  }
 
 #ifdef USE_GETSET
@@ -373,16 +401,17 @@ int main(int argc, char *argv[])
  {
   IntegerType i = 0;
   FpType Y_avg = 0;
-  FpType Y_sd = 0;
+  double Y_max = ABS(hY(1));
+  double Y_min = ABS(hY(1));
+
   for(i=1; i <= xy_size; i++) {
     Y_avg += hY(i);
+    Y_max = (ABS(hY(i)) > Y_max) ? ABS(hY(i)) : Y_max;
+    Y_min = (ABS(hY(i)) < Y_min) ? ABS(hY(i)) : Y_min;
     };
   Y_avg = Y_avg/( (double) xy_size );
-  for(i=1; i <= xy_size; i++) {
-    Y_sd = Y_sd + (hY(i)-Y_avg)*(hY(i)-Y_avg);
-    };
-  Y_sd = sqrt( Y_sd );
-  printf("Y_avg = %lf, Y_sd = %lf\n", (double) Y_avg, (double) Y_sd );
+  printf("ABS(Y_avg) = %le, Y_max = %le Y_min = %le \n", 
+          (double) ABS(Y_avg), Y_max, Y_min );
   };
 
 

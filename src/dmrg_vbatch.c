@@ -3,6 +3,10 @@
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
 
+#ifndef MAX
+#define MAX(x,y)  (((x) > (y)) ? (x) : (y))
+#endif
+
 #define USE_MALLOC
 
 #ifdef USE_INTEL_MKL
@@ -69,13 +73,13 @@ void dmrg_init()
 }
 
 void dmrg_Xgetvector( const int n, 
-                      const FpType *dx_src, const int incx, 
+                            FpType *dx_src, const int incx, 
                             FpType *hy_dst, const int incy )
 {
 #ifdef USE_MAGMA
  magma_Xgetvector(n, 
-                  dx_src, incx, 
-                  hy_dst, incy, 
+                  (MAGMA_FpType *) dx_src, incx, 
+                  (MAGMA_FpType *) hy_dst, incy, 
                   queue );
 #else
  Xcopy_( &n, 
@@ -91,8 +95,8 @@ void dmrg_Xsetvector(  const int n,
 {
 #ifdef USE_MAGMA
  magma_Xsetvector(  n,
-                    hx_src, incx,
-                    dy_dst, incy,
+                    (MAGMA_FpType *) hx_src, incx,
+                    (MAGMA_FpType *) dy_dst, incy,
                     queue );
 #else
  Xcopy_( &n, 
@@ -103,13 +107,13 @@ void dmrg_Xsetvector(  const int n,
 
 
 void dmrg_Xgetmatrix( const int m, const int n, 
-                      const FpType *dA_src, const int ldda, 
+                            FpType *dA_src, const int ldda, 
                             FpType *hB_dst, const int ldb )
 {
 #ifdef USE_MAGMA
   magma_Xgetmatrix( m,n,
-                    dA_src, ldda,
-                    hB_dst, ldb,
+                    (MAGMA_FpType *) dA_src, ldda,
+                    (MAGMA_FpType *) hB_dst, ldb,
                     queue );
 #else
  const char *uplo = "A";
@@ -126,8 +130,8 @@ void dmrg_Xsetmatrix( const int m, const int n,
 {
 #ifdef USE_MAGMA
  magma_Xsetmatrix( m,n,
-                   hA_src, lda,
-                   dB_dst, lddb,
+                   (MAGMA_FpType *) hA_src, lda,
+                   (MAGMA_FpType *) dB_dst, lddb,
                    queue );
 #else
  const char *uplo = "A";
@@ -149,9 +153,13 @@ void dmrg_Xgemm_vbatch( char ctransa_array[],
                         int group_size[] )
 {
 
-const int idebug = 1;
+const int idebug = 0;
+const double giga = 1000.0*1000.0*1000.0;
 double gflops = 0;
 double elapsed_time = 0;
+
+size_t nbytes = 0;
+size_t nbytes_total = 0;
 
  if (idebug >= 1) {
   elapsed_time = -dmrg_get_wtime();
@@ -165,7 +173,7 @@ double elapsed_time = 0;
                 ( (double) group_size[igroup]) *
                 2.0;
       };
-   gflops = gflops/(1000.0*1000.0*1000.0);
+   gflops = gflops/(giga);
    };
 
 
@@ -241,21 +249,44 @@ double elapsed_time = 0;
   const int ialign = 32;
   int vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
 #ifdef USE_MALLOC
-  FpType *alpha_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
+  nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
+  FpType *alpha_vbatch = (FpType *) dmrg_malloc( nbytes );
 
-  FpType *beta_vbatch = (FpType *) dmrg_malloc( sizeof(FpType) * (vbatch_dim));
-  int *m_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  int *n_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  int *k_vbatch = (int *) dmrg_malloc(sizeof(int) * (vbatch_dim));
-  char *transa_vbatch = (char *) dmrg_malloc(sizeof(char) *(vbatch_dim));
-  char *transb_vbatch = (char *) dmrg_malloc(sizeof(char) *(vbatch_dim));
-  int *lda_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
-  int *ldb_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
-  int *ldc_vbatch = (int *) dmrg_malloc(sizeof(int)*(vbatch_dim));
+  nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
+  FpType *beta_vbatch = (FpType *) dmrg_malloc( nbytes );
 
-  FpType **a_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
-  FpType **b_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
-  FpType **c_vbatch = (FpType **) dmrg_malloc( sizeof(FpType *) * (vbatch_dim));
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *m_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *n_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
+  int *k_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
+  char *transa_vbatch = (char *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
+  char *transb_vbatch = (char *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *lda_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *ldb_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
+  int *ldc_vbatch = (int *) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **a_vbatch = (FpType **) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **b_vbatch = (FpType **) dmrg_malloc( nbytes );
+
+  nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
+  FpType **c_vbatch = (FpType **) dmrg_malloc( nbytes );
 
   assert( alpha_vbatch != NULL );
   assert( beta_vbatch != NULL );
@@ -381,8 +412,8 @@ double elapsed_time = 0;
    magma_trans_t transA = isTransA ? MagmaTrans : MagmaNoTrans;
    magma_trans_t transB = isTransB ? MagmaTrans : MagmaNoTrans;
    
-   FpType alpha = alpha_vbatch[0];
-   FpType beta = beta_vbatch[0];
+   MAGMA_FpType alpha = *( (MAGMA_FpType *) &(alpha_vbatch[0]) );
+   MAGMA_FpType beta =  *( (MAGMA_FpType *) &(beta_vbatch[0]) );
 
     /*
      * ------------
@@ -449,15 +480,42 @@ double elapsed_time = 0;
 
 
   if (ngpu == 1) { 
+     
+   {
+    int max_m = 0;
+    int max_n = 0;
+    int max_k = 0;
 
-   magmablas_Xgemm_vbatched( transA, transB,
+    int i = 0;
+    for(i=0; i < group_count; i++) {
+            const int m = m_array[i];
+            const int n = n_array[i];
+            const int k = k_array[i];
+
+            max_m = MAX(m,max_m);
+            max_n = MAX(n,max_n);
+            max_k = MAX(k,max_k);
+
+    };
+    if (idebug >= 1) {
+      printf("max_m=%d, max_n=%d, max_k=%d\n",
+              max_m,    max_n,    max_k );
+    };
+
+
+    magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
            m_vbatch, n_vbatch, k_vbatch,
-           alpha,
-           (FpType const * const *) a_vbatch, lda_vbatch, 
-           (FpType const * const *) b_vbatch, ldb_vbatch,
-           beta,
-           c_vbatch, ldc_vbatch,
-           batch_size, queue );
+           (MAGMA_FpType) alpha,
+           (MAGMA_FpType const * const *) a_vbatch, lda_vbatch, 
+           (MAGMA_FpType const * const *) b_vbatch, ldb_vbatch,
+           (MAGMA_FpType) beta,
+           (MAGMA_FpType **) c_vbatch, ldc_vbatch,
+           batch_size, 
+           max_m, max_n, max_k,
+           queue );
+
+
+   }
   }
   else {
     /*
@@ -479,19 +537,58 @@ double elapsed_time = 0;
        queue = queue_array[idev];
        magma_setdevice( device );
 
+       /*
+	* --------------
+	* copy arguments
+	* --------------
+	*/
+       int *pm_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
+       int *pn_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
+       int *pk_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
 
-       int *pm_vbatch = &(m_vbatch[istart]);
-       int *pn_vbatch = &(n_vbatch[istart]);
-       int *pk_vbatch = &(k_vbatch[istart]);
-
-       FpType **pa_vbatch = &(a_vbatch[istart]);
-       FpType **pb_vbatch = &(b_vbatch[istart]);
-       FpType **pc_vbatch = &(c_vbatch[istart]);
+       assert( pm_vbatch != NULL );
+       assert( pn_vbatch != NULL );
+       assert( pk_vbatch != NULL );
 
 
-       int *plda_vbatch = &(lda_vbatch[istart]);
-       int *pldb_vbatch = &(ldb_vbatch[istart]);
-       int *pldc_vbatch = &(ldc_vbatch[istart]);
+
+       FpType **pa_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
+       FpType **pb_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
+       FpType **pc_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizoef( FpType *));
+
+       assert( pa_vbatch != NULL );
+       assert( pb_vbatch != NULL );
+       assert( pc_vbatch != NULL );
+
+
+
+       int *plda_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
+       int *pldb_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
+       int *pldc_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
+
+       assert( pdla_vbatch != 0);
+       assert( pdlb_vbatch != 0);
+       assert( pdlc_vbatch != 0);
+
+
+
+       {
+	int i = 0;
+	for(i=0; i < isize; i++) {
+		pm_vbatch[i] = m_vbatch[istart+i];
+		pn_vbatch[i] = n_vbatch[istart+i];
+		pk_vbatch[i] = k_vbatch[istart+i];
+
+		pa_vbatch[i] = a_vbatch[istart+i];
+		pb_vbatch[i] = b_vbatch[istart+i];
+		pc_vbatch[i] = c_vbatch[istart+i];
+
+		plda_vbatch[i] = lda_vbatch[istart+i]; 
+		pldb_vbatch[i] = ldb_vbatch[istart+i]; 
+		pldc_vbatch[i] = ldc_vbatch[istart+i]; 
+	    };
+	};
+
 
 
        int pbatch_size = isize;
@@ -506,6 +603,19 @@ double elapsed_time = 0;
            pc_vbatch, pldc_vbatch,
            pbatch_size, queue );
           };
+
+
+       dmrg_free( pm_vbatch );
+       dmrg_free( pn_vbatch );
+       dmrg_free( pk_vbatch );
+
+       dmrg_free(pa_vbatch);
+       dmrg_free(pb_vbatch);
+       dmrg_free(pc_vbatch);
+
+       dmrg_free( plda_vbatch );
+       dmrg_free( pldb_vbatch );
+       dmrg_free( pldc_vbatch );
 
        }; /* end for idev */
 
@@ -576,6 +686,8 @@ double elapsed_time = 0;
 
     printf("dmrg_vbatch: gflops=%lf, elapsed_time=%lf, gflops/sec=%lf\n",
                          gflops,     elapsed_time, gflops_per_sec );
+    printf("dmrg_vbatch need %lf GBytes\n",
+             (double) nbytes_total/(giga) );
     };
                          
 }

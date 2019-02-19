@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 #include "dmrg_vbatch.h"
 
 #ifdef USE_MAGMA
@@ -6,16 +7,23 @@
 #include "cuda_runtime.h"
 #endif
 
+#include "dmrg_lapack.h"
+
 int dmrg_is_managed( const void *ptr )
 {
-  const int false = (0 == 1);
-  int is_managed = false;
+  const int lfalse = (0 == 1);
+  int is_managed = lfalse;
  
 #ifdef USE_MAGMA
   struct cudaPointerAttributes attribute;
   cudaError_t ierr = cudaPointerGetAttributes( &attribute, ptr );
 
+
+ #if defined(CUDART_VERSION) && (CUDART_VERSION >= 10000)
+  is_managed = (ierr == cudaSuccess) && (attribute.type == cudaMemoryTypeManaged);
+ #else
   is_managed = (ierr == cudaSuccess) && attribute.isManaged;
+ #endif
 #endif
   return( is_managed );
 }
@@ -59,12 +67,100 @@ void *ptr = NULL;
 
    assert( ierr == cudaSuccess );
    }
+
+   {
+     CUdeviceptr devPtr = (CUdeviceptr) ptr;
+     size_t count = alloc_size;
+     CUmem_advise advice = CU_MEM_ADVISE_SET_PREFERRED_LOCATION;
+     CUdevice device =  0;
+     CUresult istat = cuMemAdvise( devPtr, count, advice, device );
+     assert( istat == CUDA_SUCCESS);
+   }
+
 #else
    ptr = (void *) malloc( alloc_size );
 #endif
   assert( ptr != 0 );
   return (ptr);
 }
+
+
+void dmrg_lacpy(  const char uplo,
+                  const int m, const int n, 
+                  const FpType *src, const int ld_src, 
+                        FpType *dest, const int ld_dest )
+{
+#ifdef USE_MAGMA
+        const int is_upper = (uplo == 'U') || (uplo == 'u');
+        const int is_lower = (uplo == 'L') || (uplo == 'l');
+        const int is_full = (!is_upper) && (!is_lower);
+
+        int is_block_copy = is_full && (m == ld_src) && (m == ld_dest);
+        if (is_block_copy) {
+                const size_t nbytes = sizeof(FpType) * m * n;
+                dmrg_memcpy( dest, src, nbytes );
+        }
+        else {
+          const int min_mn = (m <= n) ? m : n;
+          const int ncol = is_full ? n : min_mn;
+          int jcol = 0; 
+
+          for(jcol=0; jcol < ncol; jcol++) {
+                const int irow = jcol;
+                int istart = is_upper ? 0 :
+                             is_lower ? irow :
+                                         0;
+                int iend = is_upper ? irow :
+                           is_lower ? m-1  :
+                                      m-1;
+                int count =   iend - istart + 1;
+                if (count >= 1) {
+
+                    const FpType *psrc  =  src + jcol * ld_src  + istart;
+                          FpType *pdest = dest + jcol * ld_dest + istart; 
+
+                    const size_t nbytes = count * sizeof(FpType);
+                    dmrg_memcpy( pdest, psrc, nbytes  );
+                    };
+               };
+          };
+
+#else
+        Xlacpy_( &uplo, &m, &n, src, &ld_src, dest, &ld_dest );
+#endif
+}
+
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes )
+{
+        assert( unified_memory_ptr != 0);
+        if (nbytes <= 0) { return; };
+
+#ifdef USE_MAGMA
+        int deviceId = 0;
+        cudaError_t istat = cudaGetDevice( &deviceId );
+        assert( istat == cudaSuccess );
+
+        struct cudaDeviceProp p;
+
+        istat = cudaGetDeviceProperties(&p, deviceId );
+        assert( istat == cudaSuccess );
+
+        if (p.concurrentManagedAccess) {
+                cudaStream_t stream = 0;
+                const void * devPtr = unified_memory_ptr;
+                istat = cudaMemPrefetchAsync( devPtr, nbytes, deviceId, stream );
+                assert( istat == cudaSuccess );
+
+                istat = cudaDeviceSynchronize();
+                assert( istat == cudaSuccess );
+        }
+#endif
+
+}
+
+
+
+
 
 void dmrg_free( void *ptr )
 {
