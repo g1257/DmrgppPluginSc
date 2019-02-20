@@ -46,6 +46,9 @@ extern
 void dmrg_init();
 
 extern
+void dmrg_finalize();
+
+extern
 void dmrg_memcpy(void *dest, const void *src, size_t n);
 
 extern

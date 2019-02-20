@@ -440,6 +440,8 @@ int main(int argc, char *argv[])
 
   dmrg_free(X_);
   dmrg_free(Y_);
+  dmrg_finalize();
+
 #ifdef USE_MAGMA
   magma_finalize();
 #endif

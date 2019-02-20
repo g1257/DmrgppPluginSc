@@ -31,6 +31,15 @@
 
 #endif
 
+void dmrg_finalize()
+{
+#ifdef USE_MAGMA
+   int idev = 0;
+   for(idev=0; idev < ngpu; idev++) {
+	magma_queue_destroy( queue_array[idev] );
+   };
+#endif
+}
 
 void dmrg_init()
 {
