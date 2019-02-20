@@ -162,7 +162,7 @@ void dmrg_Xgemm_vbatch( char ctransa_array[],
                         int group_size[] )
 {
 
-const int idebug = 0;
+const int idebug = 1;
 const double giga = 1000.0*1000.0*1000.0;
 double gflops = 0;
 double elapsed_time = 0;
