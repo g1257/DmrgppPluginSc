@@ -541,6 +541,10 @@ size_t nbytes_total = 0;
            iend = batch_size-1;
            };
        int isize =  (iend - istart + 1);
+       if (idebug >= 1) {
+	       printf("idev=%d, istart=%d, iend=%d, isize=%d\n",
+		       idev,    istart,    iend,    isize );
+       };
 
        device = device_array[idev];
        queue = queue_array[idev];
