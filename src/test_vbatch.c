@@ -438,6 +438,8 @@ int main(int argc, char *argv[])
                   );
    };
 
+  dmrg_finalize();
+
 #ifdef USE_MAGMA
   magma_finalize();
 #endif

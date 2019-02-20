@@ -25,6 +25,12 @@
    static int device = 0;
 #endif
 
+void dmrg_finalize()
+{
+#ifdef USE_MAGMA
+	magma_queue_destroy( queue );
+#endif
+}
 
 void dmrg_init()
 {
