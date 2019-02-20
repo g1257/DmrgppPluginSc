@@ -532,6 +532,28 @@ size_t nbytes_total = 0;
      * simple partitioning of work to multiple GPUs
      * --------------------------------------------
      */
+
+    int *gpm_vbatch[MAXGPUS];
+    int *gpn_vbatch[MAXGPUS];
+    int *gpk_vbatch[MAXGPUS];
+
+    FpType ** gpa_vbatch[MAXGPUS];
+    FpType ** gpb_vbatch[MAXGPUS];
+    FpType ** gpc_vbatch[MAXGPUS];
+
+
+    int *gplda_vbatch[MAXGPUS];
+    int *gpldb_vbatch[MAXGPUS];
+    int *gpldc_vbatch[MAXGPUS];
+
+    int gmax_m[MAXGPUS];
+    int gmax_n[MAXGPUS];
+    int gmax_k[MAXGPUS];
+
+    int gBatchCount[MAXGPUS];
+
+
+
     int inc = (batch_size + (ngpu-1))/ngpu;
     int idev = 0;
     for(idev = 0; idev < ngpu; idev++) {
@@ -631,9 +653,76 @@ size_t nbytes_total = 0;
 	 };
        }
 
+       /*
+	* -------------
+	* save pointers
+	* -------------
+	*/
+       gpm_vbatch[idev] = pm_vbatch;
+       gpn_vbatch[idev] = pn_vbatch;
+       gpk_vbatch[idev] = pk_vbatch;
+
+       gpa_vbatch[idev] = pa_vbatch;
+       gpb_vbatch[idev] = pb_vbatch;
+       gpc_vbatch[idev] = pc_vbatch;
+
+       gplda_vbatch[idev] = plda_vbatch;
+       gpldb_vbatch[idev] = pldb_vbatch;
+       gpldc_vbatch[idev] = pldc_vbatch;
+
+       gmax_m[idev] = max_m;
+       gmax_n[idev] = max_n;
+       gmax_k[idev] = max_k;
+
+       gBatchCount[idev] = isize;
 
 
-       int pbatch_size = isize;
+    }; /* end for idev */
+
+
+    /*
+     * -------------------------
+     * non-blocking computations
+     * -------------------------
+     */
+    for(idev=0; idev < ngpu; idev++) {
+       device = device_array[idev];
+       queue = queue_array[idev];
+       magma_setdevice( device );
+
+       int *pm_vbatch = gpm_vbatch[idev];
+       int *pn_vbatch = gpn_vbatch[idev];
+       int *pk_vbatch = gpk_vbatch[idev];
+
+       assert( pm_vbatch != NULL );
+       assert( pn_vbatch != NULL );
+       assert( pk_vbatch != NULL );
+
+       FpType **pa_vbatch = gpa_vbatch[idev];
+       FpType **pb_vbatch = gpb_vbatch[idev];
+       FpType **pc_vbatch = gpc_vbatch[idev];
+
+       assert( pa_vbatch != NULL );
+       assert( pb_vbatch != NULL );
+       assert( pc_vbatch != NULL );
+
+       int *plda_vbatch  = gplda_vbatch[idev];
+       int *pldb_vbatch  = gpldb_vbatch[idev];
+       int *pldc_vbatch  = gpldc_vbatch[idev];
+
+       assert( plda_vbatch != NULL );
+       assert( pldb_vbatch != NULL );
+       assert( pldc_vbatch != NULL );
+
+       int max_m = gmax_m[idev];
+       int max_n = gmax_n[idev];
+       int max_k = gmax_k[idev];
+
+       assert( max_m >= 1 );
+       assert( max_n >= 1 );
+       assert( max_k >= 1 );
+
+       int pbatch_size = gBatchCount[idev];
 
        if (pbatch_size >= 1) {
          magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
@@ -648,6 +737,33 @@ size_t nbytes_total = 0;
 	   queue );
           };
 
+      }; /* end for idev */
+
+    /*
+     * -------------------------------
+     * wait for computations to finish
+     * -------------------------------
+     */
+    for(idev=0; idev < ngpu; idev++) {
+           device = device_array[idev];
+           queue = queue_array[idev];
+           magma_setdevice( device );
+	   magma_queue_sync(queue);
+    };
+
+
+    for(idev=0; idev < ngpu; idev++) {
+       int *pm_vbatch = gpm_vbatch[idev];
+       int *pn_vbatch = gpn_vbatch[idev];
+       int *pk_vbatch = gpk_vbatch[idev];
+
+       FpType **pa_vbatch = gpa_vbatch[idev];
+       FpType **pb_vbatch = gpb_vbatch[idev];
+       FpType **pc_vbatch = gpc_vbatch[idev];
+
+       int *plda_vbatch = gplda_vbatch[idev];
+       int *pldb_vbatch = gpldb_vbatch[idev];
+       int *pldc_vbatch = gpldc_vbatch[idev];
 
        dmrg_free( pm_vbatch );
        dmrg_free( pn_vbatch );
