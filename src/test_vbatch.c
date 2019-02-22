@@ -172,6 +172,7 @@ int main(int argc, char *argv[])
      printf("ipatch=%d, left_patch_size=%d, right_patch_size=%d\n",
              ipatch, left_patch_size(ipatch), right_patch_size(ipatch) );
      };
+    fflush(stdout);
   }
 
   

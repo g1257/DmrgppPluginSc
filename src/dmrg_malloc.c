@@ -33,8 +33,8 @@ void dmrg_set_readonly( void *devPtr, size_t nbytes, int device )
 {
   if (dmrg_is_managed(devPtr)) { 
 
-	cudaMemoryAdvise advice = cudaMemAdviseSetReadMostly;
-	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, advice, device );
+	/* cudaMemoryAdvise advice = cudaMemAdviseSetReadMostly; */
+	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, cudaMemAdviseSetReadMostly, device );
 	if (istat != cudaSuccess) {
 		fprintf(stderr,"dmrg_set_readonly: %s\n", cudaGetErrorString(istat) );
 	};
@@ -46,8 +46,8 @@ void dmrg_unset_readonly( void *devPtr, size_t nbytes, int device )
 {
   if (dmrg_is_managed(devPtr)) { 
 
-	cudaMemoryAdvise advice = cudaMemAdviseUnsetReadMostly;
-	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, advice, device );
+	/* cudaMemoryAdvise advice = cudaMemAdviseUnsetReadMostly; */
+	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, cudaMemAdviseUnsetReadMostly, device );
 	if (istat != cudaSuccess) {
 		fprintf(stderr,"dmrg_set_readonly: %s\n", cudaGetErrorString(istat) );
 	};
@@ -100,13 +100,24 @@ void *ptr = NULL;
    assert( ierr == cudaSuccess );
    }
 
+   if (dmrg_get_ngpu() == 1)
    {
+#ifdef USE_CUMEMADVISE
      CUdeviceptr devPtr = (CUdeviceptr) ptr;
      size_t count = alloc_size;
      CUmem_advise advice = CU_MEM_ADVISE_SET_PREFERRED_LOCATION;
      CUdevice device =  0;
      CUresult istat = cuMemAdvise( devPtr, count, advice, device );
      assert( istat == CUDA_SUCCESS);
+#else
+     int device = 0;
+     size_t count = alloc_size;
+     cudaError_t ierr = cudaMemAdvise( ptr, 
+                                      count, 
+                                      cudaMemAdviseSetPreferredLocation, 
+                                      device);
+     assert( ierr == cudaSuccess );
+#endif
    }
 
 #else
