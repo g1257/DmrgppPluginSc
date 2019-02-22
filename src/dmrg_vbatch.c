@@ -29,6 +29,7 @@
    static magma_queue_t queue = 0;
    static int device = 0;
 
+
 #endif
 
 void dmrg_finalize()
@@ -40,6 +41,12 @@ void dmrg_finalize()
    };
 #endif
 }
+
+#ifdef USE_MAGMA
+int dmrg_get_ngpu() { 
+	return ngpu;
+};
+#endif
 
 void dmrg_init()
 {

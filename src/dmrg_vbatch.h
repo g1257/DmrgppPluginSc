@@ -54,6 +54,20 @@ void dmrg_memcpy(void *dest, const void *src, size_t n);
 extern
 int dmrg_is_managed( const void *ptr );
 
+#ifdef USE_MAGMA
+extern
+int dmrg_get_ngpu();
+
+extern
+void dmrg_set_readonly( void *devPtr, size_t nbytes, int device);
+
+extern
+void dmrg_unset_readonly( void *devPtr, size_t nbytes, int device);
+
+extern
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevice );
+#endif
+
 extern
 void *dmrg_malloc( const size_t alloc_size );
 
@@ -63,8 +77,6 @@ void dmrg_lacpy(  const char uplo,
                   const FpType *src, const int ld_src, 
                         FpType *dest, const int ld_dest );
 
-extern
-void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes );
 
 extern
 void  dmrg_free( void *a_ptr );

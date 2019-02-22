@@ -27,6 +27,38 @@ int dmrg_is_managed( const void *ptr )
 #endif
   return( is_managed );
 }
+
+#ifdef USE_MAGMA
+void dmrg_set_readonly( void *devPtr, size_t nbytes, int device )
+{
+  if (dmrg_is_managed(devPtr)) { 
+
+	cudaMemoryAdvise advice = cudaMemAdviseSetReadMostly;
+	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, advice, device );
+	if (istat != cudaSuccess) {
+		fprintf(stderr,"dmrg_set_readonly: %s\n", cudaGetErrorString(istat) );
+	};
+	assert( istat == cudaSuccess );
+  };
+}
+
+void dmrg_unset_readonly( void *devPtr, size_t nbytes, int device )
+{
+  if (dmrg_is_managed(devPtr)) { 
+
+	cudaMemoryAdvise advice = cudaMemAdviseUnsetReadMostly;
+	cudaError_t istat = cudaMemAdvise( devPtr, nbytes, advice, device );
+	if (istat != cudaSuccess) {
+		fprintf(stderr,"dmrg_set_readonly: %s\n", cudaGetErrorString(istat) );
+	};
+	assert( istat == cudaSuccess );
+  };
+}
+
+#endif
+
+
+
   
 void dmrg_memcpy(void *dest, const void *src, size_t count)
 {
@@ -130,15 +162,31 @@ void dmrg_lacpy(  const char uplo,
 #endif
 }
 
-void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes )
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevice  )
 {
         assert( unified_memory_ptr != 0);
         if (nbytes <= 0) { return; };
 
 #ifdef USE_MAGMA
+   if (dmrg_is_managed( unified_memory_ptr) ) {
+        cudaError_t istat = cudaSuccess;
+	
+	int ndevice = 0;
+	istat = cudaGetDeviceCount( &ndevice );
+	assert( istat == cudaSuccess );
+
+	if (idevice > (ndevice -1)) { idevice  = (ndevice-1); };
+	if (idevice < 0) { idevice = 0; };
+
+	istat = cudaSetDevice( idevice );
+	assert( istat == cudaSuccess );
+
+
+
         int deviceId = 0;
-        cudaError_t istat = cudaGetDevice( &deviceId );
+	istat = cudaGetDevice( &deviceId );
         assert( istat == cudaSuccess );
+
 
         struct cudaDeviceProp p;
 
@@ -154,6 +202,7 @@ void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes )
                 istat = cudaDeviceSynchronize();
                 assert( istat == cudaSuccess );
         }
+   };
 #endif
 
 }

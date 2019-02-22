@@ -390,8 +390,30 @@ void setup_sparse_batch(
 
    }; /* end for ipatch */
 
-   dmrg_prefetch_to_device( pAmem, sum_Abatch_sizes);
-   dmrg_prefetch_to_device( pBmem, sum_Bbatch_sizes);
+#ifdef USE_MAGMA
+
+   {
+   int ngpu = dmrg_get_ngpu();
+   size_t Abatch_inc = (sum_Abatch_sizes)/ngpu;
+   size_t Bbatch_inc = (sum_Bbatch_sizes)/ngpu;
+   size_t Abatch_inc_nbytes = sizeof(FpType) * Abatch_inc;
+   size_t Bbatch_inc_nbytes = sizeof(FpType) * Bbatch_inc;
+
+   int igpu = 0;
+   for( igpu = 0; igpu < ngpu; igpu++) {
+      size_t Aoffset = igpu * Abatch_inc;
+      size_t Boffset = igpu * Bbatch_inc;
+      FpType *pA = &( pAmem[Aoffset] );
+      FpType *pB = &( pBmem[Boffset] );
+
+      dmrg_set_readonly( (void *) pA, Abatch_inc_nbytes, igpu);
+      dmrg_prefetch_to_device( (void *) pA, Abatch_inc_nbytes, igpu);
+
+      dmrg_set_readonly( (void *) pB, Bbatch_inc_nbytes, igpu);
+      dmrg_prefetch_to_device( (void *) pB, Bbatch_inc_nbytes, igpu);
+      };
+   };
+#endif
 
   };
 
