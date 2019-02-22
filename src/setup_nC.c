@@ -58,6 +58,8 @@ void setup_nC( int noperator,
              )
 
 {
+   const int idebug = 1;
+
    int ipatch = 0;
    int jpatch = 0;
    int ioperator = 0;
@@ -144,4 +146,22 @@ void setup_nC( int noperator,
      }; /* end for ipatch */
      }; /* end for ioperator */
 
+   if (idebug >= 1) {
+           /*
+            * ----------------------------------
+            * count total number of interactions
+            * ----------------------------------
+            */
+           int total_number = 0;
+           int ipatch = 0;
+           int jpatch = 0;
+           for(jpatch=1; jpatch <= npatches; jpatch++) {
+           for(ipatch=1; ipatch <= npatches; ipatch++) {
+                   total_number += nC(ipatch,jpatch);
+           };
+           };
+           printf("setup_nC:npatches=%d,noperator=%d,total_number=%d\n",
+                            npatches,   noperator,   total_number);
+
+       };
 }
