@@ -112,6 +112,21 @@ void apply_Htarget_sparse(
     nbytes_X = sizeof(FpType) * xy_size_dim;
     X_ = (FpType *) dmrg_malloc( nbytes_X );
     assert( X_ != NULL );
+#ifdef USE_MAGMA
+    {
+    int ngpu = dmrg_get_ngpu();
+    int igpu = 0;
+    size_t X_inc = xy_size_dim/ngpu;
+    size_t X_inc_nbytes = sizeof(FpType) * X_inc;
+    for(igpu = 0; igpu < ngpu; igpu++) {
+	    size_t offset = igpu * X_inc;
+	    FpType *pX = &(X_[offset]);
+	    dmrg_set_readonly( (void *) pX, X_inc_nbytes, igpu);
+	    dmrg_prefetch_to_device( (void *) pX, X_inc_nbytes, igpu );
+           };
+
+    }
+#endif
     void *dest = (void *) &(X_[0]);
     void *src = (void *) &(Xin_[0]);
     size_t count = sizeof(FpType) * xy_size;
@@ -367,6 +382,21 @@ void apply_Htarget_sparse(
     time_1st_vbatch += dmrg_get_wtime();
     gflops1 = gflops1/giga;
 
+
+#ifdef USE_MAGMA
+    {
+        FpType *BX_ = pBXmem;
+	int ngpu = dmrg_get_ngpu();
+	int igpu = 0;
+	size_t BX_inc =  sum_BX_sizes/ngpu;
+	size_t BX_inc_nbytes = sizeof(FpType) * BX_inc;
+	for(igpu = 0; igpu < ngpu; igpu++) {
+		size_t offset = igpu * BX_inc;
+		FpType *pBX = &(BX_[offset]);
+		dmrg_set_readonly( (void *) pBX, BX_inc_nbytes, igpu );
+	};
+    }
+#endif
         
 /*
    --------------------------------
