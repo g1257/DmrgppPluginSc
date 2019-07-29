@@ -41,15 +41,20 @@ int main(int argc, char *argv[])
  size_t nbytes_X = 0;
  size_t nbytes_Y = 0;
 
- dmrg_init();
 
  /*
   -----------------------------------------------------------
   ./test_vbatch -o noperator -n left_sites -m max_keep_states
   -----------------------------------------------------------
   */
+#ifdef USE_MAGMA
+ const char *getopt_string = "g:o:n:m:";
+# else
+ const char *getopt_string = "o:n:m:";
+#endif
+
  int opt = 0;
- while ((opt = getopt(argc,argv,"o:n:m:")) != -1) {
+ while ((opt = getopt(argc,argv,getopt_string)) != -1) {
     switch(opt) {
      case 'n':
          left_size = atoi(optarg);
@@ -60,12 +65,29 @@ int main(int argc, char *argv[])
      case 'm':
          max_keep_states = atoi(optarg);
          break;
+#ifdef USE_MAGMA
+     case 'g':
+	 {  
+	 int max_gpus = atoi( optarg );
+	 if (max_gpus <= 0) {  max_gpus = 1; };
+	 printf("calling dmrg_set_max_gpus(%d)\n",max_gpus);
+         dmrg_set_max_gpus( max_gpus );
+	 break;
+	 }
+#endif
      default: /* '?' */
+#ifdef USE_MAGMA
+         fprintf(stderr,"Usage: %s [-g max_gpus] [-o noperator] [-n left_size] [-m max_states]\n",
+            argv[0] );
+#else
          fprintf(stderr,"Usage: %s [-o noperator] [-n left_size] [-m max_states]\n",
             argv[0] );
+#endif
          exit( EXIT_FAILURE );
     };
    };
+
+  dmrg_init( );
 
   int right_size = left_size;
   int target_up = (left_size+right_size)/2;

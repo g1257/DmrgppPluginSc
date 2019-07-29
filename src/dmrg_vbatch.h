@@ -55,8 +55,12 @@ extern
 int dmrg_is_managed( const void *ptr );
 
 #ifdef USE_MAGMA
+
 extern
 int dmrg_get_ngpu();
+
+extern
+int dmrg_set_max_gpus(const int max_gpus);
 
 extern
 void dmrg_set_readonly( void *devPtr, size_t nbytes, int device);
@@ -66,6 +70,9 @@ void dmrg_unset_readonly( void *devPtr, size_t nbytes, int device);
 
 extern
 void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevice );
+
+
+
 #endif
 
 extern

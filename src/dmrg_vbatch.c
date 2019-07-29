@@ -21,7 +21,11 @@
 
 #include "dmrg_magma.h"
 
+#ifndef MAXGPUS
 #define MAXGPUS 8
+#endif
+
+   static int max_gpus = MAXGPUS;
    static magma_queue_t queue_array[MAXGPUS];
    static magma_device_t device_array[MAXGPUS];
    static int ngpu = 0;
@@ -36,8 +40,10 @@ void dmrg_finalize()
 {
 #ifdef USE_MAGMA
    int idev = 0;
-   for(idev=0; idev < ngpu; idev++) {
+   for(idev=0; idev < MAXGPUS; idev++) {
+    if (queue_array[idev] != 0 ) {
 	magma_queue_destroy( queue_array[idev] );
+    };
    };
 #endif
 }
@@ -46,15 +52,25 @@ void dmrg_finalize()
 int dmrg_get_ngpu() { 
 	return ngpu;
 };
+
+int dmrg_set_max_gpus(const int max_gpus_in) {
+	const int prev_max_gpus = max_gpus;
+	if (max_gpus > max_gpus_in) {
+		max_gpus = max_gpus_in;
+	};
+	return( prev_max_gpus );
+}
 #endif
 
-void dmrg_init()
+void dmrg_init( )
 {
   if (!is_initialized) {
      is_initialized = 1;
 
 #ifdef USE_MAGMA
      const int idebug = 1;
+
+
 
      device = 0;
      magma_init();
@@ -64,7 +80,13 @@ void dmrg_init()
 
       
      if (idebug >= 1) {
-         printf("dmrg_init: ngpu = %d \n",ngpu);
+         printf("dmrg_init: ngpu = %d detected \n",ngpu);
+     };
+
+     max_gpus = (max_gpus >= MAXGPUS) ? MAXGPUS : max_gpus;
+     ngpu = (ngpu >=  max_gpus) ? max_gpus : ngpu;
+     if (idebug >= 1) {
+         printf("dmrg_init: ngpu = %d used \n",ngpu);
      };
 
 
@@ -81,6 +103,7 @@ void dmrg_init()
      idev = 0;
      queue = queue_array[idev];
      device = device_array[idev];
+
 
 
 #endif
