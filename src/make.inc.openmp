@@ -1,4 +1,4 @@
 CC=gcc -std=c99
 CXX=g++ -std=c++11
 CFLAGS=-Wall  -O3  -fopenmp -UUSE_MAGMA
-LIBS=-llapack -lblas -lm
+LIBS=-lopenblas -llapack -lblas -lm
