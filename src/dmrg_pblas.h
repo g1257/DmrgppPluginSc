@@ -4,20 +4,20 @@
 #include "dmrg_blacs.h"
 
 
-static const int DTYPE_=1-1;
-static const int CTXT_=2-1;
-static const int M_=3-1;
-static const int N_=4-1;
-static const int MB_=5-1;
-static const int NB_=6-1;
-static const int RSRC_=7-1;
-static const int CSRC_=8-1;
-static const int LLD_=9-1;
-static const int DLEN_=9;
+static const IntegerType DTYPE_=1-1;
+static const IntegerType CTXT_=2-1;
+static const IntegerType M_=3-1;
+static const IntegerType N_=4-1;
+static const IntegerType MB_=5-1;
+static const IntegerType NB_=6-1;
+static const IntegerType RSRC_=7-1;
+static const IntegerType CSRC_=8-1;
+static const IntegerType LLD_=9-1;
+static const IntegerType DLEN_=9;
 
 
 
-typedef int  desc_t[DLEN_];
+typedef IntegerType  desc_t[DLEN_];
 
 
 
@@ -26,64 +26,64 @@ extern "C" {
 #endif
 
 extern
-void pdcopy_( int *n,
-              double *X, int *ix, int *jx, int *descX, int *incx,
-              double *Y, int *iy, int *jy, int *descY, int *incy );
+void pdcopy_( IntegerType *n,
+              double *X, IntegerType *ix, IntegerType *jx, IntegerType *descX, IntegerType *incx,
+              double *Y, IntegerType *iy, IntegerType *jy, IntegerType *descY, IntegerType *incy );
 
 extern
-void pdgeadd_( char *trans, int *m, int *n, 
-               double *alpha, double *A, int *ia, int *ja, int *descA,
-               double *beta,  double *C, int *ic, int *jc, int *descC );
+void pdgeadd_( char *trans, IntegerType *m, IntegerType *n, 
+               double *alpha, double *A, IntegerType *ia, IntegerType *ja, IntegerType *descA,
+               double *beta,  double *C, IntegerType *ic, IntegerType *jc, IntegerType *descC );
 
 extern
 void pdgemm_( char *transA, char *transB,
-              int *m, int *n, int *k,
-              double *alpha,  double *A, int *ia, int *ja, int *descA,
-                              double *B, int *ib, int *jb, int *descB,
-              double *beta,   double *C, int *ic, int *jc, int *descC );
+              IntegerType *m, IntegerType *n, IntegerType *k,
+              double *alpha,  double *A, IntegerType *ia, IntegerType *ja, IntegerType *descA,
+                              double *B, IntegerType *ib, IntegerType *jb, IntegerType *descB,
+              double *beta,   double *C, IntegerType *ic, IntegerType *jc, IntegerType *descC );
 
 extern
-void descinit_(  int *desc, int *m, int *n, int *mb, int *nb,
-                 int *irsrc, int *icsrc, int *ictxt, int *lld, int *info );
+void descinit_(  IntegerType *desc, IntegerType *m, IntegerType *n, IntegerType *mb, IntegerType *nb,
+                 IntegerType *irsrc, IntegerType *icsrc, IntegerType *ictxt, IntegerType *lld, IntegerType *info );
 
 
 extern
-void infog2l_( int *grindx, int *gcindx, int *desc,
-               int *nprow, int *npcol,   int *myrow, int *mycol,
-               int *lrindx, int *lcindx, int *rsrc, int *csrc );
+void infog2l_( IntegerType *grindx, IntegerType *gcindx, IntegerType *desc,
+               IntegerType *nprow, IntegerType *npcol,   IntegerType *myrow, IntegerType *mycol,
+               IntegerType *lrindx, IntegerType *lcindx, IntegerType *rsrc, IntegerType *csrc );
 
 extern
-int indxg2l_( int *indxglob, int *nb, int *iproc, int *isrcproc, int *nprocs);
+IntegerType indxg2l_( IntegerType *indxglob, IntegerType *nb, IntegerType *iproc, IntegerType *isrcproc, IntegerType *nprocs);
 
 extern
-int indxg2p_( int *indxglob, int *nb, int *iproc, int *isrcproc, int *nprocs );
+IntegerType indxg2p_( IntegerType *indxglob, IntegerType *nb, IntegerType *iproc, IntegerType *isrcproc, IntegerType *nprocs );
 
 extern
-int numroc_( int *n, int *nb, int *iproc, int *isrcproc, int *nprocs );
+IntegerType numroc_( IntegerType *n, IntegerType *nb, IntegerType *iproc, IntegerType *isrcproc, IntegerType *nprocs );
 
 extern
-int indxl2g_( int *indxloc, int *nb, int *iproc, int *isrcproc, int *nprocs );
+IntegerType indxl2g_( IntegerType *indxloc, IntegerType *nb, IntegerType *iproc, IntegerType *isrcproc, IntegerType *nprocs );
 
 #ifdef __cplusplus
 }
 #endif
 
-static void Cpdcopy( int n,
-                     double *X, int ix, int jx, desc_t descX, int incx,
-                     double *Y, int iy, int jy, desc_t descY, int incy )
+static void Cpdcopy( IntegerType n,
+                     double *X, IntegerType ix, IntegerType jx, desc_t descX, IntegerType incx,
+                     double *Y, IntegerType iy, IntegerType jy, desc_t descY, IntegerType incy )
 {
    pdcopy_( &n, &(X[0]), &ix, &jx, &(descX[0]), &incx,
                 &(Y[0]), &iy, &jy, &(descY[0]), &incy );
 }
 
-static void Cdescinit( int *desc, int m, int n, int mb, int nb, 
-                       int irsrc, int icsrc, int ictxt, int lld, int *info )
+static void Cdescinit( IntegerType *desc, IntegerType m, IntegerType n, IntegerType mb, IntegerType nb, 
+                       IntegerType irsrc, IntegerType icsrc, IntegerType ictxt, IntegerType lld, IntegerType *info )
 {
    descinit_( &(desc[0]), &m, &n, &mb, &nb,
                           &irsrc, &icsrc, &ictxt, &lld, info );
 }
 
-static int Cnumroc( int n, int nb, int iproc, int isrcproc, int nprocs )
+static IntegerType Cnumroc( IntegerType n, IntegerType nb, IntegerType iproc, IntegerType isrcproc, IntegerType nprocs )
 {
   return( numroc_( &n, &nb, &iproc, &isrcproc, &nprocs ) );
 }

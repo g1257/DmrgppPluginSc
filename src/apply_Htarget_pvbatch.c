@@ -4,8 +4,8 @@
 #endif
 
 void apply_Htarget_pvbatch( 
-                    int noperator,
-                    int npatches, 
+                    IntegerType noperator,
+                    IntegerType npatches, 
                     long left_patch_start_[],
                     long right_patch_start_[],
                     long xy_patch_start_[],
@@ -24,7 +24,7 @@ void apply_Htarget_pvbatch(
 #define X(i) X_[(i)-1]
 #define Y(i) Y_[(i)-1]
 {
- const int ialign = 32;
+ const IntegerType ialign = 32;
  const double giga = 1000.0 * 1000.0 * 1000.0;
 
  double gflops1 = (double) 0.0;
@@ -39,33 +39,33 @@ void apply_Htarget_pvbatch(
  compute  Y = H * X
  ------------------
 */
- int ipatch = 0;
- int jpatch = 0;
- int left_max_states  = left_patch_start(npatches+1)-1;
- int right_max_states = right_patch_start(npatches+1)-1;
+ IntegerType ipatch = 0;
+ IntegerType jpatch = 0;
+ IntegerType left_max_states  = left_patch_start(npatches+1)-1;
+ IntegerType right_max_states = right_patch_start(npatches+1)-1;
 
 
- int left_patch_size_[npatches];
- int right_patch_size_[npatches];
+ IntegerType left_patch_size_[npatches];
+ IntegerType right_patch_size_[npatches];
 #define left_patch_size(i) left_patch_size_[(i)-1]
 #define right_patch_size(i) right_patch_size_[(i)-1]
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     int L1 = left_patch_start(ipatch);
-     int L2 = left_patch_start(ipatch+1)-1;
+     IntegerType L1 = left_patch_start(ipatch);
+     IntegerType L2 = left_patch_start(ipatch+1)-1;
     
      left_patch_size(ipatch) =  L2 - L1 + 1;
      };
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    int  R1 = right_patch_start(ipatch);
-    int  R2 = right_patch_start(ipatch+1)-1;
+    IntegerType  R1 = right_patch_start(ipatch);
+    IntegerType  R2 = right_patch_start(ipatch+1)-1;
     right_patch_size(ipatch) = R2 - R1 + 1;
     };
 
- int ngroups = npatches;
- int ngroups_dim = ialign * ICEIL( ngroups, ialign );
- int batch_size = ngroups * noperator;
- int batch_size_dim = ialign * ICEIL( batch_size, ialign );
+ IntegerType ngroups = npatches;
+ IntegerType ngroups_dim = ialign * ICEIL( ngroups, ialign );
+ IntegerType batch_size = ngroups * noperator;
+ IntegerType batch_size_dim = ialign * ICEIL( batch_size, ialign );
 
  double alpha_array_[ngroups_dim];
  double beta_array_[ngroups_dim];
@@ -73,12 +73,12 @@ void apply_Htarget_pvbatch(
  double *b_array_[batch_size_dim];
  double *c_array_[batch_size_dim];
 
- int ia_array_[batch_size_dim];
- int ja_array_[batch_size_dim];
- int ib_array_[batch_size_dim];
- int jb_array_[batch_size_dim];
- int ic_array_[batch_size_dim];
- int jc_array_[batch_size_dim];
+ IntegerType ia_array_[batch_size_dim];
+ IntegerType ja_array_[batch_size_dim];
+ IntegerType ib_array_[batch_size_dim];
+ IntegerType jb_array_[batch_size_dim];
+ IntegerType ic_array_[batch_size_dim];
+ IntegerType jc_array_[batch_size_dim];
 
 #define ia_array(i) ia_array_[(i)-1]
 #define ja_array(i) ja_array_[(i)-1]
@@ -95,10 +95,10 @@ void apply_Htarget_pvbatch(
 #define descB(i) descA_[(i)-1]
 #define descC(i) descA_[(i)-1]
 
- int m_array_[ngroups_dim]; 
- int n_array_[ngroups_dim]; 
- int k_array_[ngroups_dim]; 
- int group_size_[ngroups_dim]; 
+ IntegerType m_array_[ngroups_dim]; 
+ IntegerType n_array_[ngroups_dim]; 
+ IntegerType k_array_[ngroups_dim]; 
+ IntegerType group_size_[ngroups_dim]; 
 
 
 
@@ -113,9 +113,9 @@ void apply_Htarget_pvbatch(
 #define alpha_array(i) alpha_array_[ (i)-1]
 #define beta_array(i) beta_array_[ (i)-1]
 
-// int lda_array_[batch_size_dim];
-// int ldb_array_[batch_size_dim];
-// int ldc_array_[batch_size_dim];
+// IntegerType lda_array_[batch_size_dim];
+// IntegerType ldb_array_[batch_size_dim];
+// IntegerType ldc_array_[batch_size_dim];
 // #define lda_array(i) lda_array_[ (i)-1]
 // #define ldb_array(i) ldb_array_[ (i)-1]
 // #define ldc_array(i) ldc_array_[ (i)-1]
@@ -125,23 +125,23 @@ void apply_Htarget_pvbatch(
 #define c_array(i) c_array_[(i)-1]
 #define group_size(i) group_size_[(i)-1]
 
- int nrowA = left_max_states;
- int ncolA = nrowA;
- int nrowB = right_max_states;
- int ncolB = nrowB;
+ IntegerType nrowA = left_max_states;
+ IntegerType ncolA = nrowA;
+ IntegerType nrowB = right_max_states;
+ IntegerType ncolB = nrowB;
 
  
 
- int nrowBX = nrowB;
- int ncolBX = (ncolA * noperator );
+ IntegerType nrowBX = nrowB;
+ IntegerType ncolBX = (ncolA * noperator );
 
- int Locp_BX = Cnumroc( nrowBX, mb, 0,0,nprow );
- int Locq_BX = Cnumroc( ncolBX, nb, 0,0,npcol );
+ IntegerType Locp_BX = Cnumroc( nrowBX, mb, 0,0,nprow );
+ IntegerType Locq_BX = Cnumroc( ncolBX, nb, 0,0,npcol );
 
- int ld_BX = ialign * ICEIL(MAX(1,Locp_BX),ialign);
+ IntegerType ld_BX = ialign * ICEIL(MAX(1,Locp_BX),ialign);
 
- int ld_Abatch = descAbatch_[LLD_];
- int ld_Bbatch = descBbatch_[LLD_];
+ IntegerType ld_Abatch = descAbatch_[LLD_];
+ IntegerType ld_Bbatch = descBbatch_[LLD_];
 
  nbytes_BX = ( (sizeof(double) * ld_BX) * Locq_BX );
  double *BX_ = (double *) dmrg_malloc( nbytes_BX );
@@ -162,22 +162,22 @@ void apply_Htarget_pvbatch(
   for(jpatch=1; jpatch <= npatches; jpatch++) {
     long j1 = xy_patch_start(jpatch);
     long j2 = xy_patch_start(jpatch+1)-1;
-    int nrowX = right_patch_size(jpatch);
-    int ncolX = left_patch_size(jpatch);
+    IntegerType nrowX = right_patch_size(jpatch);
+    IntegerType ncolX = left_patch_size(jpatch);
     assert( (j2-j1+1) == (nrowX * ncolX) );
 
-    int Locp_XJ = Cnumroc( nrowX, mb, 0,0,nprow);
-    int Locq_XJ = Cnumroc( ncolX, nb, 0,0,npcol);
-    int lld_XJ = ialign * ICEIL( MAX(1,Locp_XJ),ialign);
-    int info = 0;
+    IntegerType Locp_XJ = Cnumroc( nrowX, mb, 0,0,nprow);
+    IntegerType Locq_XJ = Cnumroc( ncolX, nb, 0,0,npcol);
+    IntegerType lld_XJ = ialign * ICEIL( MAX(1,Locp_XJ),ialign);
+    IntegerType info = 0;
     desc_t descxj_;
 
     double *pxj = (double *) malloc( (sizeof(double) * lld_XJ) * Locq_XJ );
     assert( pxj != NULL );
     XJ(i) = pxj;
     
-    int rsrc = Cindxg2p( descX_[M_], descX_[MB_], descX_[RSRC_], nprow );
-    int csrc = Cindxg2p( descX_[N_], descX_[NB_], descX_[CSRC_], npcol );
+    IntegerType rsrc = Cindxg2p( descX_[M_], descX_[MB_], descX_[RSRC_], nprow );
+    IntegerType csrc = Cindxg2p( descX_[N_], descX_[NB_], descX_[CSRC_], npcol );
     Cdescinit( &(descxj), nrowX, ncolX, mb, nb, rsrc, csrc, icontxt, lld_XJ, &info );
     assert( info ==  0);
     descXJ(jpatch) = descxj_;
@@ -188,13 +188,13 @@ void apply_Htarget_pvbatch(
      * ---------
      */
      {
-     int ix = j1;
-     int jx = 1; 
-     int ic = 1;
-     int jc = 1;
+     IntegerType ix = j1;
+     IntegerType jx = 1; 
+     IntegerType ic = 1;
+     IntegerType jc = 1;
      for(jc=1; jc <= ncolX; jc++) {
-        int inc1 = 1;
-        int inc2 = 1;
+        IntegerType inc1 = 1;
+        IntegerType inc2 = 1;
         Cpdcopy( nrowX, X_, ix, jx, descX_, inc1, 
                         pxj,ic, jc, descxj_, inc2 );
         ix += nrowX;
@@ -205,13 +205,13 @@ void apply_Htarget_pvbatch(
 
 
  ipatch = 1;
- int idx = 1;
+ IntegerType idx = 1;
  for(jpatch=1; jpatch <= npatches; jpatch++) {
-    int igroup = jpatch;
+    IntegerType igroup = jpatch;
     long j1 = xy_patch_start(jpatch);
     long j2 = xy_patch_start(jpatch+1)-1;
-    int nrowX = right_patch_size(jpatch);
-    int ncolX = left_patch_size(jpatch);
+    IntegerType nrowX = right_patch_size(jpatch);
+    IntegerType ncolX = left_patch_size(jpatch);
     assert( (j2-j1+1) == (nrowX * ncolX) );
 
 
@@ -221,16 +221,16 @@ void apply_Htarget_pvbatch(
      --------------------------------------
      */
     double *XJ = &( X(j1) );
-    int ld_XJ = nrowX;
+    IntegerType ld_XJ = nrowX;
 
     
     
-    int R1 = right_patch_start(jpatch);
-    int R2 = right_patch_start(jpatch+1)-1;
-    int L1 = left_patch_start(jpatch);
-    int L2 = left_patch_start(jpatch+1)-1;
-    int kmax = noperator;
-    int k = 0;
+    IntegerType R1 = right_patch_start(jpatch);
+    IntegerType R2 = right_patch_start(jpatch+1)-1;
+    IntegerType L1 = left_patch_start(jpatch);
+    IntegerType L2 = left_patch_start(jpatch+1)-1;
+    IntegerType kmax = noperator;
+    IntegerType k = 0;
 
     /*
      -------------------------------
@@ -239,8 +239,8 @@ void apply_Htarget_pvbatch(
      */
     group_size(igroup) = kmax;
     for(k=1; k <= kmax; k++) {
-        int offsetB = (k-1)*ncolB;
-        int offsetBX = (k-1)*ncolA;
+        IntegerType offsetB = (k-1)*ncolB;
+        IntegerType offsetBX = (k-1)*ncolA;
     
         
         /*
@@ -251,9 +251,9 @@ void apply_Htarget_pvbatch(
         */
         transa_array(igroup) = 'N';
         transb_array(igroup) = 'N';
-        int mm = nrowBX;
-        int nn = L2-L1+1;
-        int kk = R2-R1+1;
+        IntegerType mm = nrowBX;
+        IntegerType nn = L2-L1+1;
+        IntegerType kk = R2-R1+1;
         m_array(igroup) = mm;
         n_array(igroup) = nn;
         k_array(igroup) = kk;
@@ -301,25 +301,25 @@ void apply_Htarget_pvbatch(
  -------------------------------------------------
 */
    for(ipatch=1; ipatch <= npatches; ipatch++) {
-     int igroup = ipatch;
+     IntegerType igroup = ipatch;
    
      long i1 = xy_patch_start(ipatch);
      long i2 = xy_patch_start(ipatch+1)-1;
    
-     int R1 = right_patch_start(ipatch);
-     int R2 = right_patch_start(ipatch+1)-1;
+     IntegerType R1 = right_patch_start(ipatch);
+     IntegerType R2 = right_patch_start(ipatch+1)-1;
    
-     int L1 = left_patch_start(ipatch);
-     int L2 = left_patch_start(ipatch+1)-1;
+     IntegerType L1 = left_patch_start(ipatch);
+     IntegerType L2 = left_patch_start(ipatch+1)-1;
    
-     int isok = ((R2-R1+1) == right_patch_size(ipatch)) && 
+     IntegerType isok = ((R2-R1+1) == right_patch_size(ipatch)) && 
                 ((L2-L1+1) == left_patch_size(ipatch));
      assert(isok);
 
      double *YI = &(Y(i1));
-     int nrowYI = R2-R1+1;
-     int ld_YI = nrowYI;
-     int ncolYI = L2-L1+1;
+     IntegerType nrowYI = R2-R1+1;
+     IntegerType ld_YI = nrowYI;
+     IntegerType ncolYI = L2-L1+1;
      assert( (i2-i1+1) == (nrowYI * ncolYI) );
    
      /*
@@ -331,9 +331,9 @@ void apply_Htarget_pvbatch(
      group_size(igroup) = 1;
      transa_array(igroup) = 'N';
      transb_array(igroup) = 'T';
-     int mm = nrowYI;
-     int nn = ncolYI;
-     int kk = ncolBX;
+     IntegerType mm = nrowYI;
+     IntegerType nn = ncolYI;
+     IntegerType kk = ncolBX;
      m_array(igroup) = mm;
      n_array(igroup) = nn;
      k_array(igroup) = kk;

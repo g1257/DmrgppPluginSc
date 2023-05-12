@@ -28,13 +28,13 @@
  ---------------------------------------
 */
 
-int main(int argc, char *argv[])
+IntegerType main(IntegerType argc, char *argv[])
 {
- const int ialign = 32;
- const int idebug = 1;
- int noperator = 2;
- int left_size = 8;
- int max_keep_states = 2000;
+ const IntegerType ialign = 32;
+ const IntegerType idebug = 1;
+ IntegerType noperator = 2;
+ IntegerType left_size = 8;
+ IntegerType max_keep_states = 2000;
 
  const double giga = 1000.0*1000.0*1000.0;
 
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
  const char *getopt_string = "o:n:m:";
 #endif
 
- int opt = 0;
+ IntegerType opt = 0;
  while ((opt = getopt(argc,argv,getopt_string)) != -1) {
     switch(opt) {
      case 'n':
@@ -68,7 +68,7 @@ int main(int argc, char *argv[])
 #ifdef USE_MAGMA
      case 'g':
 	 {  
-	 int max_gpus = atoi( optarg );
+	 IntegerType max_gpus = atoi( optarg );
 	 if (max_gpus <= 0) {  max_gpus = 1; };
 	 printf("calling dmrg_set_max_gpus(%d)\n",max_gpus);
          dmrg_set_max_gpus( max_gpus );
@@ -89,36 +89,37 @@ int main(int argc, char *argv[])
 
   dmrg_init( );
 
-  int right_size = left_size;
-  int target_up = (left_size+right_size)/2;
-  int target_down = target_up;
-  int max_patches = (1 + target_up)*(1+target_down); 
+  IntegerType right_size = left_size;
+  IntegerType target_up = (left_size+right_size)/2;
+  IntegerType target_down = target_up;
+  IntegerType max_patches = (1 + target_up)*(1+target_down); 
 /*
  ---------------------------
  assume left part is growing
  ---------------------------
 */
- const int keep_left_states = 4*max_keep_states;
- const int keep_right_states = max_keep_states;
+ const IntegerType keep_left_states = 4*max_keep_states;
+ const IntegerType keep_right_states = max_keep_states;
 
- const int max_patches_dim = ialign * ICEIL( max_patches+1, ialign);
+ const IntegerType max_patches_dim = ialign * ICEIL( max_patches+1, ialign);
 
+ fprintf(stderr,"max_patches_dim=%i\n", max_patches_dim); 
 #ifdef USE_STACK
- int left_patch_size_[ max_patches_dim];
- int left_patch_up_[ max_patches_dim];
- int left_patch_down_[ max_patches_dim];
+ IntegerType left_patch_size_[ max_patches_dim];
+ IntegerType left_patch_up_[ max_patches_dim];
+ IntegerType left_patch_down_[ max_patches_dim];
 
- int right_patch_size_[ max_patches_dim];
- int right_patch_up_[ max_patches_dim];
- int right_patch_down_[ max_patches_dim];
+ IntegerType right_patch_size_[ max_patches_dim];
+ IntegerType right_patch_up_[ max_patches_dim];
+ IntegerType right_patch_down_[ max_patches_dim];
 #else
- int *left_patch_size_ = (int *) malloc( sizeof(int)*max_patches_dim );
- int *left_patch_up_ = (int *) malloc( sizeof(int)*max_patches_dim );
- int *left_patch_down_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ IntegerType *left_patch_size_ = (IntegerType *) malloc( sizeof(IntegerType)*(max_patches_dim+1) );
+ IntegerType *left_patch_up_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
+ IntegerType *left_patch_down_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
 
- int *right_patch_size_ = (int *) malloc( sizeof(int)*max_patches_dim );
- int *right_patch_up_ = (int *) malloc( sizeof(int)*max_patches_dim );
- int *right_patch_down_ = (int *) malloc( sizeof(int)*max_patches_dim );
+ IntegerType *right_patch_size_ = (IntegerType *) malloc( sizeof(IntegerType)*(max_patches_dim+1) );
+ IntegerType *right_patch_up_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
+ IntegerType *right_patch_down_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
 
  assert( left_patch_size_ != NULL );
  assert( left_patch_up_ != NULL );
@@ -133,8 +134,9 @@ int main(int argc, char *argv[])
 #define left_patch_size(i) left_patch_size_[(i)-1]
 #define right_patch_size(i) right_patch_size_[(i)-1]
 
+/* 
   {
-   int nthreads = 1;
+   IntegerType nthreads = 1;
 #ifdef _OPENMP
    #pragma omp parallel
    #pragma omp master
@@ -142,9 +144,9 @@ int main(int argc, char *argv[])
 #endif
    printf("using %d threads\n", nthreads );
    }
+*/
 
-
- int npatches = gen_patches_comb(
+ IntegerType npatches = gen_patches_comb(
                      left_size,
                      right_size,
                      target_up,
@@ -169,10 +171,10 @@ int main(int argc, char *argv[])
  */
  IntegerType xy_size = 0;
  {
- int ipatch = 0;
+ IntegerType ipatch = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     int nrowX = right_patch_size(ipatch);
-     int ncolX = left_patch_size(ipatch);
+     IntegerType nrowX = right_patch_size(ipatch);
+     IntegerType ncolX = left_patch_size(ipatch);
      xy_size += (nrowX * ncolX );
      };
  }
@@ -182,14 +184,14 @@ int main(int argc, char *argv[])
  printf("left_size=%d, right_size=%d, target_up=%d, target_down=%d\n", 
          left_size,    right_size,    target_up,    target_down );
  printf("keep_left_states=%d, keep_right_states=%d, noperator=%d, xy_size=%ld\n",
-         keep_left_states,    keep_right_states, noperator, (long int) xy_size );
+         keep_left_states,    keep_right_states, noperator, (long IntegerType) xy_size );
 
  printf("npatches=%d\n", npatches );
 
 
 
  if (idebug >= 1) {
-   int ipatch=0;
+   IntegerType ipatch=0;
    for(ipatch=1; ipatch  <= npatches; ipatch++) {
      printf("ipatch=%d, left_patch_size=%d, right_patch_size=%d\n",
              ipatch, left_patch_size(ipatch), right_patch_size(ipatch) );
@@ -204,22 +206,22 @@ int main(int argc, char *argv[])
  FpType *Bbatch_ = NULL;
  FpType **pAbatch_ = NULL;
  FpType **pBbatch_ = NULL;
- int *ld_pAbatch_ = NULL;
- int *ld_pBbatch_ = NULL;
+ IntegerType *ld_pAbatch_ = NULL;
+ IntegerType *ld_pBbatch_ = NULL;
 
  IntegerType *left_patch_start_ = NULL;
  IntegerType *right_patch_start_ = NULL;
  IntegerType *xy_patch_start_ = NULL;
  IntegerType *nC_ = NULL;
 
- int ld_Abatch = 0;
- int ld_Bbatch = 0;
+ IntegerType ld_Abatch = 0;
+ IntegerType ld_Bbatch = 0;
 #define xy_patch_start(i) xy_patch_start_[(i)-1]
 
  FpType **Amatrix = NULL;
  FpType **Bmatrix = NULL;
- int *ld_Amatrix = NULL;
- int *ld_Bmatrix = NULL;
+ IntegerType *ld_Amatrix = NULL;
+ IntegerType *ld_Bmatrix = NULL;
 
  setup_matrix( noperator, npatches,
                left_patch_size_,
@@ -234,7 +236,7 @@ int main(int argc, char *argv[])
  assert( Bmatrix != NULL );
  assert( ld_Bmatrix != NULL );
 
- const int use_sparse = (1 == 1);
+ const IntegerType use_sparse = (1 == 1);
 
  if (use_sparse) {
     setup_sparse_batch( noperator, npatches, 
@@ -255,10 +257,10 @@ int main(int argc, char *argv[])
 
    }
  else {
-    nC_ = (int *) malloc( sizeof(int) * npatches * npatches );
+    nC_ = (IntegerType *) malloc( sizeof(IntegerType) * npatches * npatches );
     assert( nC_ != NULL );
 
-    int i = 0;
+    IntegerType i = 0;
     for(i=0; i < npatches*npatches; i++) {
       nC_[i] = noperator;
       };
@@ -357,8 +359,8 @@ int main(int argc, char *argv[])
 
 #ifdef USE_GETSET
    {
-    const int incx = 1;
-    const int incy = 1;
+    const IntegerType incx = 1;
+    const IntegerType incy = 1;
     dmrg_Xsetvector( xy_size,
                    &(hX(1)), incx, 
                    X_, incy );
@@ -371,8 +373,8 @@ int main(int argc, char *argv[])
 
  
  {
- int itimes = 0;
- const int ntimes = 3;
+ IntegerType itimes = 0;
+ const IntegerType ntimes = 3;
 
  double total_time = -dmrg_get_wtime();
  for(itimes=1; itimes <= ntimes; itimes++) {
@@ -383,6 +385,7 @@ int main(int argc, char *argv[])
                            left_patch_start_, right_patch_start_, xy_patch_start_,
                            nC_,
                            pAbatch_, ld_pAbatch_, pBbatch_, ld_pBbatch_, X_, Y_ );
+
 
      }
    else {
@@ -406,8 +409,8 @@ int main(int argc, char *argv[])
 #ifdef USE_GETSET
  FpType hY_[ xy_size_dim ];
  {
-   const int incx = 1;
-   const int incy = 1;
+   const IntegerType incx = 1;
+   const IntegerType incy = 1;
    dmrg_Xgetvector( xy_size,
                     Y_,  incx,
                     &(hY(1)), incy );
@@ -469,6 +472,20 @@ int main(int argc, char *argv[])
   magma_finalize();
 #endif
 
+
+ free(left_patch_size_);
+ free(left_patch_up_);
+ free(left_patch_down_);
+
+ free(right_patch_size_);
+ free(right_patch_up_);
+ free(right_patch_down_);
+ 
+ free(ld_Amatrix);
+ free(ld_Bmatrix);
+ free(nC_);
+ free(ld_pAbatch_);
+// free(pBbatch_); 
  exit(0);
  return(0);
 }

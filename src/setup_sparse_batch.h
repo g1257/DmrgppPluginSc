@@ -11,27 +11,27 @@ extern "C" {
 
 extern
 void setup_sparse_batch( 
-                   int noperator,    /* number of connections (INPUT) */
-                   int npatches,     /* number of patches (INPUT) */
+                   IntegerType noperator,    /* number of connections (INPUT) */
+                   IntegerType npatches,     /* number of patches (INPUT) */
 
                    /*
                     ----------
-                    intent(in)
+                    IntegerTypeent(in)
                     ----------
                     */
-                   int *left_patch_size_, /* sizes of left patches (INPUT) */
-                   int *right_patch_size_, /* sizes of right patches (INPUT) */
+                   IntegerType *left_patch_size_, /* sizes of left patches (INPUT) */
+                   IntegerType *right_patch_size_, /* sizes of right patches (INPUT) */
 
-                   FpType **Amatrix_,  /* array of pointers to small Amat matrices */
-                   int *ld_Amatirx_,   /* array of leading dimension of the small Amat matrices */
-                   FpType **Bmatrix_,  /* array of pointers to small Bmat matrices */
-                   int *ld_Bmatrix_,  /* array of leading dimension of the small Bmat matrices */
+                   FpType **Amatrix_,  /* array of poIntegerTypeers to small Amat matrices */
+                   IntegerType *ld_Amatirx_,   /* array of leading dimension of the small Amat matrices */
+                   FpType **Bmatrix_,  /* array of poIntegerTypeers to small Bmat matrices */
+                   IntegerType *ld_Bmatrix_,  /* array of leading dimension of the small Bmat matrices */
 
                    
 
                    /*
                     -----------
-                    intent(out)
+                    IntegerTypeent(out)
                     -----------
                     */
 
@@ -42,10 +42,10 @@ void setup_sparse_batch(
                    IntegerType **pnC,
 
                    FpType ***pgAbatch, 
-                   int **pld_gAbatch,
+                   IntegerType **pld_gAbatch,
 
                    FpType ***pgBbatch, 
-                   int **pld_gBbatch
+                   IntegerType **pld_gBbatch
 
                     );
 
@@ -56,8 +56,8 @@ void unsetup_sparse_batch(
                      IntegerType **p_xy_patch_start,
 
                      IntegerType **pnC,
-                     FpType ***pgAbatch, int **pld_gAbatch,
-                     FpType ***pgBbatch, int **pld_gBbatch
+                     FpType ***pgAbatch, IntegerType **pld_gAbatch,
+                     FpType ***pgBbatch, IntegerType **pld_gBbatch
 
                      );
 #ifdef __cplusplus

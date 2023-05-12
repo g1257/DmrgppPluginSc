@@ -4,16 +4,16 @@
 #include "dmrg_types.h"
 #include "setup_matrix.h"
 
-void setup_matrix( const int noperator, 
-                   const int npatches,
-                   const int left_patch_size_[],
+void setup_matrix( const IntegerType noperator, 
+                   const IntegerType npatches,
+                   const IntegerType left_patch_size_[],
                    FpType ***p_Amatrix_, 
-		   int **p_ld_Amatrix_ )
+		   IntegerType **p_ld_Amatrix_ )
 {
-   int ioperator = 0;
-   int ipatch = 0;
-   int jpatch = 0;
-   int total_left_size = 0;
+   IntegerType ioperator = 0;
+   IntegerType ipatch = 0;
+   IntegerType jpatch = 0;
+   IntegerType total_left_size = 0;
 
 #define left_patch_size( ipatch)  left_patch_size_[(ipatch)-1]
 
@@ -30,11 +30,11 @@ void setup_matrix( const int noperator,
              ((ioperator)-1)*( npatches ) *(npatches) ]
 
 
-   int *left_patch_start_ = (int *) malloc( sizeof(int)*npatches );
+   IntegerType *left_patch_start_ = (IntegerType *) malloc( sizeof(IntegerType)*(npatches+1) );
    assert( left_patch_start_ != NULL );
 #define left_patch_start(ipatch) left_patch_start_[(ipatch)-1]
 
-   int istart = 1;
+   IntegerType istart = 1;
    for(ipatch=1; ipatch <= npatches; ipatch++) {
       total_left_size += left_patch_size(ipatch);
 
@@ -42,20 +42,20 @@ void setup_matrix( const int noperator,
       istart += left_patch_size(ipatch);
       };
 
-   int nrow_Abatch = total_left_size;
-   int ncol_Abatch = total_left_size;
+   IntegerType nrow_Abatch = total_left_size;
+   IntegerType ncol_Abatch = total_left_size;
    
-   FpType *Abatch_ = (FpType *) malloc( (sizeof( FpType ) * nrow_Abatch) * 
-                                           ncol_Abatch * noperator );
+   FpType *Abatch_ = (FpType *) malloc( (sizeof( FpType ) * (nrow_Abatch)) * 
+                                           (ncol_Abatch) * noperator);
    
    assert( Abatch_ != NULL );
 
-   int *ld_Amatrix_ = (int *) malloc( (sizeof(int *) * npatches) *
-                                     npatches * noperator );
+   IntegerType *ld_Amatrix_ = (IntegerType *) malloc( (sizeof(IntegerType *) * (npatches)) *
+                                     (npatches) * noperator );
    assert( ld_Amatrix_ != NULL );
 
-   FpType **Amatrix_ = (FpType **) malloc( (sizeof(FpType *)*npatches) * 
-                                          npatches * noperator);
+   FpType **Amatrix_ = (FpType **) malloc( (sizeof(FpType *)*(npatches)) * 
+                                          (npatches) * noperator);
 
    assert( Amatrix_ != NULL );
 
@@ -69,24 +69,24 @@ void setup_matrix( const int noperator,
 
       FpType *Amat_ = &(Abatch(ipatch,jpatch,ioperator));
 
-      int ia_start = left_patch_start(ipatch);
-      int ja_start = left_patch_start(jpatch);
+      IntegerType ia_start = left_patch_start(ipatch);
+      IntegerType ja_start = left_patch_start(jpatch);
 
-      int nrow = left_patch_size(ipatch);
-      int ncol = left_patch_size(jpatch);
-      int ld_Amat = nrow;
+      IntegerType nrow = left_patch_size(ipatch);
+      IntegerType ncol = left_patch_size(jpatch);
+      IntegerType ld_Amat = nrow;
 #define Amat(i,j) Amat_[ ((i)-1) + ((j)-1)*ld_Amat]
 
       ld_Amatrix( ipatch, jpatch, ioperator) = left_patch_size(ipatch);
       Amatrix(ipatch,jpatch,ioperator) = Amat_;
 
 
-      int i=0;
-      int j=0;
+      IntegerType i=0;
+      IntegerType j=0;
       for(j=1; j <= ncol; j++) {
       for(i=1; i <= nrow; i++) {
-         int ia = (ia_start-1) + i;
-         int ja = (ja_start-1) + j;
+         IntegerType ia = (ia_start-1) + i;
+         IntegerType ja = (ja_start-1) + j;
          double dval = (ia  + (ja-1)*total_left_size); 
          dval += ( (double) (ioperator-1)) *
                  ( (double) total_left_size) *
@@ -111,7 +111,6 @@ void setup_matrix( const int noperator,
 
    *p_Amatrix_ = Amatrix_;
    *p_ld_Amatrix_ = ld_Amatrix_;
-
 }
 
 

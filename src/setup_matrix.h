@@ -8,11 +8,11 @@ extern "C" {
 #endif
 
 extern 
-void setup_matrix( const int noperator,
-                     const int npatches,
-                     const int left_patch_size_[],
+void setup_matrix( const IntegerType noperator,
+                     const IntegerType npatches,
+                     const IntegerType left_patch_size_[],
                      FpType ***p_Amatrix,
-                     int **p_ld_matrix );
+                     IntegerType **p_ld_matrix );
 
 
 #ifdef _cplusplus

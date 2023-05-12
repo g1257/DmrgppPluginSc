@@ -10,21 +10,24 @@ class BatchedGemm {
 
 public:
 
-	BatchedGemm(int noperator,
-	            int npatches,
-	            int *left_patch_size,
-	            int *right_patch_size,
-	            T **Amatrix, int *ld_Amatrix,
-	            T **Bmatrix, int *ld_Bmatrix)
+	BatchedGemm(IntegerType noperator,
+	            IntegerType npatches,
+	            IntegerType *left_patch_size,
+	            IntegerType *right_patch_size,
+	            T **Amatrix, IntegerType *ld_Amatrix,
+	            T **Bmatrix, IntegerType *ld_Bmatrix)
 	{
-		throw std::runtime_error("PluginSc does not support complex\n");
+		//	std::string s = std::type_info<T>;
+		throw std::runtime_error("PluginSc does not support your compiled type\n");
 	}
 
 	void apply_Htarget(T* vin,  T* vout )
 	{
-		throw std::runtime_error("PluginSc does not support complex\n");
+		throw std::runtime_error("PluginSc does not support your compiled type\n");
 	}
 
+	~BatchedGemm(){}
+	
 private:
 
 	BatchedGemm(const BatchedGemm&);
@@ -37,23 +40,23 @@ class BatchedGemm<FpType> {
 
 private:
 
-       static const bool use_sparse =  true;
+//	static const bool use_sparse =  true;
 
 	IntegerType *left_patch_start_;
 	IntegerType *right_patch_start_;
 	IntegerType *xy_patch_start_;
 
-	FpType *Abatch_; int ld_Abatch_;
-	FpType *Bbatch_; int ld_Bbatch_;
+	FpType *Abatch_; IntegerType ld_Abatch_;
+	FpType *Bbatch_; IntegerType ld_Bbatch_;
 
-	int noperator_;
-	int npatches_;
+	IntegerType noperator_;
+	IntegerType npatches_;
 
-        int *nC_;
-        FpType **gAbatch_;
-        FpType **gBbatch_;
-        int *ld_gAbatch_;
-        int *ld_gBbatch_;
+	IntegerType *nC_;
+	FpType **gAbatch_;
+	FpType **gBbatch_;
+	IntegerType *ld_gAbatch_;
+	IntegerType *ld_gBbatch_;
 
 	BatchedGemm(const BatchedGemm<FpType>&);
 
@@ -61,12 +64,12 @@ private:
 
 public:
 
-	BatchedGemm(int noperator,
-	            int npatches,
-	            int *left_patch_size,
-	            int *right_patch_size,
-	            FpType **Amatrix, int *ld_Amatrix,
-	            FpType **Bmatrix, int *ld_Bmatrix);
+	BatchedGemm(IntegerType noperator,
+	            IntegerType npatches,
+	            IntegerType *left_patch_size,
+	            IntegerType *right_patch_size,
+	            FpType **Amatrix, IntegerType *ld_Amatrix,
+	            FpType **Bmatrix, IntegerType *ld_Bmatrix);
 
 	~BatchedGemm();
 

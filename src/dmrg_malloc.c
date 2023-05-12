@@ -9,14 +9,14 @@
 
 #include "dmrg_lapack.h"
 
-int dmrg_is_managed( const void *ptr )
+IntegerType dmrg_is_managed( const void *ptr )
 {
-  const int lfalse = (0 == 1);
-  int is_managed = lfalse;
+  const IntegerType lfalse = (0 == 1);
+  IntegerType is_managed = lfalse;
  
 #ifdef USE_MAGMA
-  struct cudaPointerAttributes attribute;
-  cudaError_t ierr = cudaPointerGetAttributes( &attribute, ptr );
+  struct cudaPoIntegerTypeerAttributes attribute;
+  cudaError_t ierr = cudaPoIntegerTypeerGetAttributes( &attribute, ptr );
 
 
  #if defined(CUDART_VERSION) && (CUDART_VERSION >= 10000)
@@ -29,7 +29,7 @@ int dmrg_is_managed( const void *ptr )
 }
 
 #ifdef USE_MAGMA
-void dmrg_set_readonly( void *devPtr, size_t nbytes, int device )
+void dmrg_set_readonly( void *devPtr, size_t nbytes, IntegerType device )
 {
   if (dmrg_is_managed(devPtr)) { 
 
@@ -42,7 +42,7 @@ void dmrg_set_readonly( void *devPtr, size_t nbytes, int device )
   };
 }
 
-void dmrg_unset_readonly( void *devPtr, size_t nbytes, int device )
+void dmrg_unset_readonly( void *devPtr, size_t nbytes, IntegerType device )
 {
   if (dmrg_is_managed(devPtr)) { 
 
@@ -78,10 +78,10 @@ void *dmrg_malloc(const size_t alloc_size )
 void *ptr = NULL;
 #ifdef USE_MAGMA
    {
-   const unsigned int flags = cudaMemAttachGlobal;
+   const unsigned IntegerType flags = cudaMemAttachGlobal;
    const size_t nbytes = (alloc_size > 0) ? alloc_size : 1;
    cudaError_t ierr = cudaMallocManaged(  &ptr, nbytes, flags );
-   int isok = (ierr == cudaSuccess );
+   IntegerType isok = (ierr == cudaSuccess );
    if (!isok) {
       fprintf(stderr,"dmrg_malloc: CUDA ERROR %s\n", cudaGetErrorString(ierr) );
 
@@ -110,7 +110,7 @@ void *ptr = NULL;
      CUresult istat = cuMemAdvise( devPtr, count, advice, device );
      assert( istat == CUDA_SUCCESS);
 #else
-     int device = 0;
+     IntegerType device = 0;
      size_t count = alloc_size;
      cudaError_t ierr = cudaMemAdvise( ptr, 
                                       count, 
@@ -129,34 +129,34 @@ void *ptr = NULL;
 
 
 void dmrg_lacpy(  const char uplo,
-                  const int m, const int n, 
-                  const FpType *src, const int ld_src, 
-                        FpType *dest, const int ld_dest )
+                  const IntegerType m, const IntegerType n, 
+                  const FpType *src, const IntegerType ld_src, 
+                        FpType *dest, const IntegerType ld_dest )
 {
 #ifdef USE_MAGMA
-        const int is_upper = (uplo == 'U') || (uplo == 'u');
-        const int is_lower = (uplo == 'L') || (uplo == 'l');
-        const int is_full = (!is_upper) && (!is_lower);
+        const IntegerType is_upper = (uplo == 'U') || (uplo == 'u');
+        const IntegerType is_lower = (uplo == 'L') || (uplo == 'l');
+        const IntegerType is_full = (!is_upper) && (!is_lower);
 
-        int is_block_copy = is_full && (m == ld_src) && (m == ld_dest);
+        IntegerType is_block_copy = is_full && (m == ld_src) && (m == ld_dest);
         if (is_block_copy) {
                 const size_t nbytes = sizeof(FpType) * m * n;
                 dmrg_memcpy( dest, src, nbytes );
         }
         else {
-          const int min_mn = (m <= n) ? m : n;
-          const int ncol = is_full ? n : min_mn;
-          int jcol = 0; 
+          const IntegerType min_mn = (m <= n) ? m : n;
+          const IntegerType ncol = is_full ? n : min_mn;
+          IntegerType jcol = 0; 
 
           for(jcol=0; jcol < ncol; jcol++) {
-                const int irow = jcol;
-                int istart = is_upper ? 0 :
+                const IntegerType irow = jcol;
+                IntegerType istart = is_upper ? 0 :
                              is_lower ? irow :
                                          0;
-                int iend = is_upper ? irow :
+                IntegerType iend = is_upper ? irow :
                            is_lower ? m-1  :
                                       m-1;
-                int count =   iend - istart + 1;
+                IntegerType count =   iend - istart + 1;
                 if (count >= 1) {
 
                     const FpType *psrc  =  src + jcol * ld_src  + istart;
@@ -173,7 +173,7 @@ void dmrg_lacpy(  const char uplo,
 #endif
 }
 
-void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevice  )
+void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, IntegerType idevice  )
 {
         assert( unified_memory_ptr != 0);
         if (nbytes <= 0) { return; };
@@ -182,7 +182,7 @@ void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevi
    if (dmrg_is_managed( unified_memory_ptr) ) {
         cudaError_t istat = cudaSuccess;
 	
-	int ndevice = 0;
+	IntegerType ndevice = 0;
 	istat = cudaGetDeviceCount( &ndevice );
 	assert( istat == cudaSuccess );
 
@@ -194,7 +194,7 @@ void dmrg_prefetch_to_device( void *unified_memory_ptr, size_t nbytes, int idevi
 
 
 
-        int deviceId = 0;
+        IntegerType deviceId = 0;
 	istat = cudaGetDevice( &deviceId );
         assert( istat == cudaSuccess );
 
@@ -229,12 +229,12 @@ void dmrg_free( void *ptr )
   
 
   cudaError_t ierr = cudaFree( ptr );
-  int isok = (ierr == cudaSuccess);
+  IntegerType isok = (ierr == cudaSuccess);
   if (!isok) {
    fprintf(stderr,"dmrg_free: CUDA ERROR %s\n", cudaGetErrorString(ierr) );
 
-   if (ierr == cudaErrorInvalidDevicePointer) {
-    fprintf(stderr,"dmrg_free: cudaErrorInvalidDevicePointer \n");
+   if (ierr == cudaErrorInvalidDevicePoIntegerTypeer) {
+    fprintf(stderr,"dmrg_free: cudaErrorInvalidDevicePoIntegerTypeer \n");
     }
    else if (ierr == cudaErrorIllegalAddress) {
     fprintf(stderr,"dmrg_free: cudaErrorIllegalAddress \n");

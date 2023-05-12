@@ -1,11 +1,11 @@
 #include "test_vbatch.h"
 
-void get_total_memory( int noperator, 
-                       int npatches,
-                       FpType **Amatrix_, int *ld_Amatrix_,
-                       FpType **Bmatrix_, int *ld_Bmatrix_,
-                       int left_patch_size_[],
-                       int right_patch_size_[],
+void get_total_memory( IntegerType noperator, 
+                       IntegerType npatches,
+                       FpType **Amatrix_, IntegerType *ld_Amatrix_,
+                       FpType **Bmatrix_, IntegerType *ld_Bmatrix_,
+                       IntegerType left_patch_size_[],
+                       IntegerType right_patch_size_[],
                        size_t *ptotal_memory_in_nbytes )
 {
         double total_gflops = 0;
@@ -64,10 +64,10 @@ void get_total_memory( int noperator,
         *ptotal_memory_in_nbytes = total_memory_in_bytes;
 }
 
-void estimate_work( int npatches, 
-                    int left_patch_size_[],
-                    int right_patch_size_[],
-                    int nC_[], 
+void estimate_work( IntegerType npatches, 
+                    IntegerType left_patch_size_[],
+                    IntegerType right_patch_size_[],
+                    IntegerType nC_[], 
                     double *ptotal_gflops, 
                     double *pgmemA, 
                     double *pgmemB, 
@@ -82,7 +82,7 @@ void estimate_work( int npatches,
  estimate total work
  -------------------
  */
- const int ialign = 32;
+ const IntegerType ialign = 32;
  const double giga = 1000.0 * 1000.0 * 1000.0;
 
  assert( ptotal_gflops != NULL );
@@ -97,8 +97,8 @@ void estimate_work( int npatches,
 
  double total_flops = 0.0;
  {
- int ipatch = 0;
- int jpatch = 0;
+ IntegerType ipatch = 0;
+ IntegerType jpatch = 0;
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
          gmemXY += left_patch_size(ipatch) * 
@@ -114,7 +114,7 @@ void estimate_work( int npatches,
 
  for(jpatch=1; jpatch <= npatches; jpatch++) {
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    int nop = nC(ipatch,jpatch);
+    IntegerType nop = nC(ipatch,jpatch);
     if (nop <= 0) continue;
 
     double flops_total = 0.0;
@@ -128,15 +128,15 @@ void estimate_work( int npatches,
      */
      
     
-    int nrowA = left_patch_size(ipatch);
-    int ncolA = left_patch_size(jpatch);
-    int nrowB = right_patch_size(ipatch);
-    int ncolB = right_patch_size(jpatch);
-    int ncolX  = ncolA;
+    IntegerType nrowA = left_patch_size(ipatch);
+    IntegerType ncolA = left_patch_size(jpatch);
+    IntegerType nrowB = right_patch_size(ipatch);
+    IntegerType ncolB = right_patch_size(jpatch);
+    IntegerType ncolX  = ncolA;
 
-    int ldA = ialign * (( nrowA + (ialign-1))/ialign );
-    int ldB = ialign * (( nrowB + (ialign-1))/ialign );
-    int ldBX = ldB;
+    IntegerType ldA = ialign * (( nrowA + (ialign-1))/ialign );
+    IntegerType ldB = ialign * (( nrowB + (ialign-1))/ialign );
+    IntegerType ldBX = ldB;
     gmemA += nop * ldA * ncolA;
     gmemB += nop * ldB * ncolB;
     gmemBX += nop * ldBX * ncolX;

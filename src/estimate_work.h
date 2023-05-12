@@ -6,10 +6,10 @@ extern "C" {
 #endif
 
 extern
-void estimate_work( int npatches,
-                    int left_patch_size_[],
-                    int right_patch_size_[],
-                    int nC_[],
+void estimate_work( IntegerType npatches,
+                    IntegerType left_patch_size_[],
+                    IntegerType right_patch_size_[],
+                    IntegerType nC_[],
                     double *ptotal_gflops,
                     double *pgmemA,
                     double *pgmemB,
@@ -17,12 +17,12 @@ void estimate_work( int npatches,
                     double *pgmemXY
                     );
 extern
-void get_total_memory( int noperator, 
-                       int npatches,
-                       FpType **Amatrix_, int *ld_Amatrix_,
-                       FpType **Bmatrix_, int *ld_Bmatrix_,
-                       int left_patch_size_[],
-                       int right_patch_size_[],
+void get_total_memory( IntegerType noperator, 
+                       IntegerType npatches,
+                       FpType **Amatrix_, IntegerType *ld_Amatrix_,
+                       FpType **Bmatrix_, IntegerType *ld_Bmatrix_,
+                       IntegerType left_patch_size_[],
+                       IntegerType right_patch_size_[],
                        size_t *ptotal_memory_in_nbytes 
                        );
 

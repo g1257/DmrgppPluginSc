@@ -91,11 +91,11 @@ static
 void cblas_Xgemm_batch(const CBLAS_LAYOUT Layout, 
                        const CBLAS_TRANSPOSE * transa_array, const CBLAS_TRANSPOSE * transb_array, 
                        const MKL_INT * m_array, const MKL_INT * n_array, const MKL_INT * k_array, 
-                       const double _Complex *alpha_array, 
-                       const double _Complex **a_array, const MKL_INT * lda_array, 
-                       const double _Complex **b_array, const MKL_INT * ldb_array, 
-                       const double _Complex *beta_array, 
-                       double _Complex **c_array, const MKL_INT * ldc_array, 
+                       const std::complex<double> *alpha_array, 
+                       const std::complex<double> **a_array, const MKL_INT * lda_array, 
+                       const std::complex<double> **b_array, const MKL_INT * ldb_array, 
+                       const std::complex<double> *beta_array, 
+                       std::complex<double> **c_array, const MKL_INT * ldc_array, 
                        const MKL_INT group_count, const MKL_INT * group_size)
 {
     cblas_sgemm_batch( Layout, 

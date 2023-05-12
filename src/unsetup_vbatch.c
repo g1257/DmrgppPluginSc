@@ -16,7 +16,7 @@ void unsetup_vbatch(
                      FpType **p_Bbatch_
                     ) 
 {
-  const int idebug = 1;
+  const IntegerType idebug = 1;
   if (idebug >= 1) {
     printf("unsetup_vbatch called\n");
     };

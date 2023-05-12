@@ -8,29 +8,29 @@
  ---------------------------------------
 */
 
-int main()
+IntegerType main()
 {
 
- const int left_size = 8;
- const int right_size = 10;
- const int target_up = (left_size + right_size)/2;
- const int target_down = target_up;
- const int keep_left_states = 5000;
- const int keep_right_states = 4*keep_left_states;
- const int max_patches = (1 + target_up) * (1 + target_down);
+ const IntegerType left_size = 8;
+ const IntegerType right_size = 10;
+ const IntegerType target_up = (left_size + right_size)/2;
+ const IntegerType target_down = target_up;
+ const IntegerType keep_left_states = 5000;
+ const IntegerType keep_right_states = 4*keep_left_states;
+ const IntegerType max_patches = (1 + target_up) * (1 + target_down);
 
- int left_patch_size_[ max_patches +1];
- int left_patch_up_[ max_patches +1];
- int left_patch_down_[ max_patches +1];
+ IntegerType left_patch_size_[ max_patches +1];
+ IntegerType left_patch_up_[ max_patches +1];
+ IntegerType left_patch_down_[ max_patches +1];
 
- int right_patch_size_[ max_patches +1];
- int right_patch_up_[ max_patches +1];
- int right_patch_down_[ max_patches +1];
+ IntegerType right_patch_size_[ max_patches +1];
+ IntegerType right_patch_up_[ max_patches +1];
+ IntegerType right_patch_down_[ max_patches +1];
 
 #define left_patch_size(i) left_patch_size_[(i)-1]
 #define right_patch_size(i) right_patch_size_[(i)-1]
 
- int npatches = gen_patches_comb(
+ IntegerType npatches = gen_patches_comb(
                      left_size,
                      right_size,
                      target_up,
@@ -55,7 +55,7 @@ int main()
 
  printf("npatches=%d\n", npatches );
  {
- int ipatch=0;
+ IntegerType ipatch=0;
  for(ipatch=1; ipatch  <= npatches; ipatch++) {
    printf("ipatch=%d, left_patch_size=%d, right_patch_size=%d\n",
            ipatch, left_patch_size(ipatch), right_patch_size(ipatch) );

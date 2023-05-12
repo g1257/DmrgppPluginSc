@@ -13,7 +13,7 @@
 #include "mkl.h"
 #endif
 
-   static int is_initialized = 0;
+//   static IntegerType is_initialized = 0;
 
 #ifdef USE_MAGMA
 #undef USE_MALLOC
@@ -25,13 +25,13 @@
 #define MAXGPUS 8
 #endif
 
-   static int max_gpus = MAXGPUS;
+   static IntegerType max_gpus = MAXGPUS;
    static magma_queue_t queue_array[MAXGPUS];
    static magma_device_t device_array[MAXGPUS];
-   static int ngpu = 0;
+   static IntegerType ngpu = 0;
 
    static magma_queue_t queue = 0;
-   static int device = 0;
+   static IntegerType device = 0;
 
 
 #endif
@@ -39,7 +39,7 @@
 void dmrg_finalize()
 {
 #ifdef USE_MAGMA
-   int idev = 0;
+   IntegerType idev = 0;
    for(idev=0; idev < MAXGPUS; idev++) {
     if (queue_array[idev] != 0 ) {
 	magma_queue_destroy( queue_array[idev] );
@@ -49,12 +49,12 @@ void dmrg_finalize()
 }
 
 #ifdef USE_MAGMA
-int dmrg_get_ngpu() { 
+IntegerType dmrg_get_ngpu() { 
 	return ngpu;
 };
 
-int dmrg_set_max_gpus(const int max_gpus_in) {
-	const int prev_max_gpus = max_gpus;
+IntegerType dmrg_set_max_gpus(const IntegerType max_gpus_in) {
+	const IntegerType prev_max_gpus = max_gpus;
 	if (max_gpus > max_gpus_in) {
 		max_gpus = max_gpus_in;
 	};
@@ -64,11 +64,11 @@ int dmrg_set_max_gpus(const int max_gpus_in) {
 
 void dmrg_init( )
 {
-  if (!is_initialized) {
-     is_initialized = 1;
+//  if (!is_initialized) {
+//     is_initialized = 1;
 
 #ifdef USE_MAGMA
-     const int idebug = 1;
+     const IntegerType idebug = 1;
 
 
 
@@ -90,7 +90,7 @@ void dmrg_init( )
      };
 
 
-     int idev = 0;
+     IntegerType idev = 0;
      for (idev = 0; idev < ngpu; idev++) {
        device = device_array[idev];
 
@@ -107,13 +107,13 @@ void dmrg_init( )
 
 
 #endif
-     };
+//     };
 
 }
 
-void dmrg_Xgetvector( const int n, 
-                            FpType *dx_src, const int incx, 
-                            FpType *hy_dst, const int incy )
+void dmrg_Xgetvector( const IntegerType n, 
+                            FpType *dx_src, const IntegerType incx, 
+                            FpType *hy_dst, const IntegerType incy )
 {
 #ifdef USE_MAGMA
  magma_Xgetvector(n, 
@@ -128,9 +128,9 @@ void dmrg_Xgetvector( const int n,
 }
 
 
-void dmrg_Xsetvector(  const int n,  
-                       const FpType *hx_src,  const int incx, 
-                             FpType *dy_dst,  const int incy )
+void dmrg_Xsetvector(  const IntegerType n,  
+                       const FpType *hx_src,  const IntegerType incx, 
+                             FpType *dy_dst,  const IntegerType incy )
 {
 #ifdef USE_MAGMA
  magma_Xsetvector(  n,
@@ -145,9 +145,9 @@ void dmrg_Xsetvector(  const int n,
 }
 
 
-void dmrg_Xgetmatrix( const int m, const int n, 
-                            FpType *dA_src, const int ldda, 
-                            FpType *hB_dst, const int ldb )
+void dmrg_Xgetmatrix( const IntegerType m, const IntegerType n, 
+                            FpType *dA_src, const IntegerType ldda, 
+                            FpType *hB_dst, const IntegerType ldb )
 {
 #ifdef USE_MAGMA
   magma_Xgetmatrix( m,n,
@@ -163,9 +163,9 @@ void dmrg_Xgetmatrix( const int m, const int n,
 }
 
 
-void dmrg_Xsetmatrix( const int m, const int n, 
-                      const FpType *hA_src, const int lda, 
-                            FpType *dB_dst, const int lddb )
+void dmrg_Xsetmatrix( const IntegerType m, const IntegerType n, 
+                      const FpType *hA_src, const IntegerType lda, 
+                            FpType *dB_dst, const IntegerType lddb )
 {
 #ifdef USE_MAGMA
  magma_Xsetmatrix( m,n,
@@ -180,19 +180,19 @@ void dmrg_Xsetmatrix( const int m, const int n,
 
 void dmrg_Xgemm_vbatch( char ctransa_array[],
                         char ctransb_array[],
-                        int  m_array[],
-                        int  n_array[],
-                        int  k_array[],
+                        IntegerType  m_array[],
+                        IntegerType  n_array[],
+                        IntegerType  k_array[],
                         FpType alpha_array[],
-                        FpType * a_array[], int    lda_array[],
-                        FpType * b_array[], int    ldb_array[],
+                        FpType * a_array[], IntegerType    lda_array[],
+                        FpType * b_array[], IntegerType    ldb_array[],
                         FpType beta_array[],
-                        FpType *c_array[], int    ldc_array[],
-                        int group_count, 
-                        int group_size[] )
+                        FpType *c_array[], IntegerType    ldc_array[],
+                        IntegerType group_count, 
+                        IntegerType group_size[] )
 {
 
-const int idebug = 1;
+const IntegerType idebug = 1;
 const double giga = 1000.0*1000.0*1000.0;
 double gflops = 0;
 double elapsed_time = 0;
@@ -202,7 +202,7 @@ size_t nbytes_total = 0;
 
  if (idebug >= 1) {
   elapsed_time = -dmrg_get_wtime();
-  int igroup = 0;
+  IntegerType igroup = 0;
 
   for(igroup=0; igroup < group_count; igroup++) {
 
@@ -234,12 +234,12 @@ size_t nbytes_total = 0;
 
   MKL_INT group_count_mkl = group_count;
 
-  int igroup = 0;
+  IntegerType igroup = 0;
   for(igroup=0; igroup < group_count; igroup++) {
       char transa = ctransa_array[igroup];
       char transb = ctransb_array[igroup];
-      int is_transa = (transa == 'T') || (transa == 't');
-      int is_transb = (transb == 'T') || (transb == 't');
+      IntegerType is_transa = (transa == 'T') || (transa == 't');
+      IntegerType is_transb = (transb == 'T') || (transb == 't');
   
       transa_array[igroup] = is_transa ?  CblasTrans : CblasNoTrans;
       transb_array[igroup] = is_transb ?  CblasTrans : CblasNoTrans;
@@ -273,8 +273,8 @@ size_t nbytes_total = 0;
     expand out the groups
     ---------------------
     */
-  int batch_size = 0;
-  int igroup = 0;
+  IntegerType batch_size = 0;
+  IntegerType igroup = 0;
   for(igroup=0; igroup < group_count; igroup++) {
      batch_size += group_size[igroup];
      };
@@ -285,8 +285,8 @@ size_t nbytes_total = 0;
    Set vbatch_dim to be multiple of 32 for better alignment in memory
    ----------------------------------------------------------
    */
-  const int ialign = 32;
-  int vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
+  const IntegerType ialign = 32;
+  IntegerType vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
 #ifdef USE_MALLOC
   nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
   FpType *alpha_vbatch = (FpType *) dmrg_malloc( nbytes );
@@ -294,14 +294,14 @@ size_t nbytes_total = 0;
   nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
   FpType *beta_vbatch = (FpType *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
-  int *m_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
+  IntegerType *m_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
-  int *n_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
+  IntegerType *n_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int) * (vbatch_dim); nbytes_total += nbytes;
-  int *k_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
+  IntegerType *k_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
   nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
   char *transa_vbatch = (char *) dmrg_malloc( nbytes );
@@ -309,14 +309,14 @@ size_t nbytes_total = 0;
   nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
   char *transb_vbatch = (char *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
-  int *lda_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
+  IntegerType *lda_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
-  int *ldb_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
+  IntegerType *ldb_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
-  nbytes = sizeof(int)*(vbatch_dim); nbytes_total += nbytes;
-  int *ldc_vbatch = (int *) dmrg_malloc( nbytes );
+  nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
+  IntegerType *ldc_vbatch = (IntegerType *) dmrg_malloc( nbytes );
 
   nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
   FpType **a_vbatch = (FpType **) dmrg_malloc( nbytes );
@@ -348,14 +348,14 @@ size_t nbytes_total = 0;
 #else
   FpType alpha_vbatch[vbatch_dim];
   FpType beta_vbatch[vbatch_dim];
-  int m_vbatch[vbatch_dim];
-  int n_vbatch[vbatch_dim];
-  int k_vbatch[vbatch_dim];
+  IntegerType m_vbatch[vbatch_dim];
+  IntegerType n_vbatch[vbatch_dim];
+  IntegerType k_vbatch[vbatch_dim];
   char transa_vbatch[vbatch_dim];
   char transb_vbatch[vbatch_dim];
-  int lda_vbatch[vbatch_dim];
-  int ldb_vbatch[vbatch_dim];
-  int ldc_vbatch[vbatch_dim];
+  IntegerType lda_vbatch[vbatch_dim];
+  IntegerType ldb_vbatch[vbatch_dim];
+  IntegerType ldc_vbatch[vbatch_dim];
 
   FpType **a_vbatch = a_array;
   FpType **b_vbatch = b_array;
@@ -363,9 +363,9 @@ size_t nbytes_total = 0;
 
 #endif
 
-  int idx = 0;
+  IntegerType idx = 0;
   for(igroup=0; igroup < group_count; igroup++) {
-      int i = 0;
+      IntegerType i = 0;
       for(i=0; i < group_size[igroup]; i++) {
          transa_vbatch[idx] =  ctransa_array[igroup];
          transb_vbatch[idx] =  ctransb_array[igroup];
@@ -397,10 +397,10 @@ size_t nbytes_total = 0;
     Note magma_Xgemm_vbatched assumes all transa, transb, alpha, beta are the same
     ---------------------------------------------------------------
     */
-   int is_same_transa = 1;
-   int is_same_transb = 1;
-   int is_same_alpha = 1;
-   int is_same_beta = 1;
+   IntegerType is_same_transa = 1;
+   IntegerType is_same_transb = 1;
+   IntegerType is_same_alpha = 1;
+   IntegerType is_same_beta = 1;
 
    for(idx=0; idx < batch_size; idx++) {
       is_same_transa = (transa_vbatch[0] == transa_vbatch[idx]);
@@ -419,7 +419,7 @@ size_t nbytes_total = 0;
       if (!is_same_beta) { break; };
       };
 
-   int is_same_all = is_same_transa &&
+   IntegerType is_same_all = is_same_transa &&
                      is_same_transb &&
                      is_same_alpha &&
                      is_same_beta;
@@ -445,8 +445,8 @@ size_t nbytes_total = 0;
    assert( is_same_all );
 
 
-   int isTransA = ((transa_vbatch[0] == 'T') || (transa_vbatch[0] == 't'));
-   int isTransB = ((transb_vbatch[0] == 'T') || (transb_vbatch[0] == 't'));
+   IntegerType isTransA = ((transa_vbatch[0] == 'T') || (transa_vbatch[0] == 't'));
+   IntegerType isTransB = ((transb_vbatch[0] == 'T') || (transb_vbatch[0] == 't'));
 
    magma_trans_t transA = isTransA ? MagmaTrans : MagmaNoTrans;
    magma_trans_t transB = isTransB ? MagmaTrans : MagmaNoTrans;
@@ -460,25 +460,25 @@ size_t nbytes_total = 0;
      * ------------
      */
     if (idebug >= 1) {
-      int i = 0;
+      IntegerType i = 0;
       for(i=0; i < batch_size; i++) {
-       int mm = m_vbatch[i];
-       int nn = n_vbatch[i];
-       int kk = k_vbatch[i];
+       IntegerType mm = m_vbatch[i];
+       IntegerType nn = n_vbatch[i];
+       IntegerType kk = k_vbatch[i];
 
-       int lda = lda_vbatch[i];
-       int ldb = ldb_vbatch[i];
-       int ldc = ldc_vbatch[i];
+       IntegerType lda = lda_vbatch[i];
+       IntegerType ldb = ldb_vbatch[i];
+       IntegerType ldc = ldc_vbatch[i];
 
        FpType *Amat = a_vbatch[i];
        FpType *Bmat = b_vbatch[i];
        FpType *Cmat = c_vbatch[i];
 
-       int is_ok_mm = (mm >= 1 );
-       int is_ok_nn = (nn >= 1 );
-       int is_ok_kk = (kk >= 1 );
+       IntegerType is_ok_mm = (mm >= 1 );
+       IntegerType is_ok_nn = (nn >= 1 );
+       IntegerType is_ok_kk = (kk >= 1 );
 
-       int is_ok_mnk = is_ok_mm && 
+       IntegerType is_ok_mnk = is_ok_mm && 
                        is_ok_nn && 
                        is_ok_kk;
        if (!is_ok_mnk) {
@@ -488,11 +488,11 @@ size_t nbytes_total = 0;
          fflush(stderr);
        };
 
-       int is_ok_lda = (lda >= 1);
-       int is_ok_ldb = (ldb >= 1);
-       int is_ok_ldc = (ldc >= 1);
+       IntegerType is_ok_lda = (lda >= 1);
+       IntegerType is_ok_ldb = (ldb >= 1);
+       IntegerType is_ok_ldc = (ldc >= 1);
 
-       int is_ok_ldabc = is_ok_lda && 
+       IntegerType is_ok_ldabc = is_ok_lda && 
                          is_ok_ldb && 
                          is_ok_ldc;
 
@@ -521,15 +521,15 @@ size_t nbytes_total = 0;
   if (ngpu == 1) { 
      
    {
-    int max_m = 0;
-    int max_n = 0;
-    int max_k = 0;
+    IntegerType max_m = 0;
+    IntegerType max_n = 0;
+    IntegerType max_k = 0;
 
-    int i = 0;
+    IntegerType i = 0;
     for(i=0; i < group_count; i++) {
-            const int m = m_array[i];
-            const int n = n_array[i];
-            const int k = k_array[i];
+            const IntegerType m = m_array[i];
+            const IntegerType n = n_array[i];
+            const IntegerType k = k_array[i];
 
             max_m = MAX(m,max_m);
             max_n = MAX(n,max_n);
@@ -563,36 +563,36 @@ size_t nbytes_total = 0;
      * --------------------------------------------
      */
 
-    int *gpm_vbatch[MAXGPUS];
-    int *gpn_vbatch[MAXGPUS];
-    int *gpk_vbatch[MAXGPUS];
+    IntegerType *gpm_vbatch[MAXGPUS];
+    IntegerType *gpn_vbatch[MAXGPUS];
+    IntegerType *gpk_vbatch[MAXGPUS];
 
     FpType ** gpa_vbatch[MAXGPUS];
     FpType ** gpb_vbatch[MAXGPUS];
     FpType ** gpc_vbatch[MAXGPUS];
 
 
-    int *gplda_vbatch[MAXGPUS];
-    int *gpldb_vbatch[MAXGPUS];
-    int *gpldc_vbatch[MAXGPUS];
+    IntegerType *gplda_vbatch[MAXGPUS];
+    IntegerType *gpldb_vbatch[MAXGPUS];
+    IntegerType *gpldc_vbatch[MAXGPUS];
 
-    int gmax_m[MAXGPUS];
-    int gmax_n[MAXGPUS];
-    int gmax_k[MAXGPUS];
+    IntegerType gmax_m[MAXGPUS];
+    IntegerType gmax_n[MAXGPUS];
+    IntegerType gmax_k[MAXGPUS];
 
-    int gBatchCount[MAXGPUS];
+    IntegerType gBatchCount[MAXGPUS];
 
 
 
-    int inc = (batch_size + (ngpu-1))/ngpu;
-    int idev = 0;
+    IntegerType inc = (batch_size + (ngpu-1))/ngpu;
+    IntegerType idev = 0;
     for(idev = 0; idev < ngpu; idev++) {
-       int istart = idev * inc;
-       int iend = istart+inc-1;
+       IntegerType istart = idev * inc;
+       IntegerType iend = istart+inc-1;
        if (iend >= (batch_size-1)) {
            iend = batch_size-1;
            };
-       int isize =  (iend - istart + 1);
+       IntegerType isize =  (iend - istart + 1);
        if (idebug >= 1) {
 	       printf("idev=%d, istart=%d, iend=%d, isize=%d\n",
 		       idev,    istart,    iend,    isize );
@@ -607,9 +607,9 @@ size_t nbytes_total = 0;
 	* copy arguments
 	* --------------
 	*/
-       int *pm_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
-       int *pn_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
-       int *pk_vbatch = (int *) dmrg_malloc( (1+isize) * sizeof(int) );
+       IntegerType *pm_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
+       IntegerType *pn_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
+       IntegerType *pk_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
 
        assert( pm_vbatch != NULL );
        assert( pn_vbatch != NULL );
@@ -627,9 +627,9 @@ size_t nbytes_total = 0;
 
 
 
-       int *plda_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
-       int *pldb_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
-       int *pldc_vbatch = (int *) dmrg_malloc( (1+isize)*sizeof(int) );
+       IntegerType *plda_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
+       IntegerType *pldb_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
+       IntegerType *pldc_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
 
        assert( plda_vbatch != 0);
        assert( pldb_vbatch != 0);
@@ -638,7 +638,7 @@ size_t nbytes_total = 0;
 
 
        {
-	int i = 0;
+	IntegerType i = 0;
 	for(i=0; i < isize; i++) {
 		pm_vbatch[i] = m_vbatch[istart+i];
 		pn_vbatch[i] = n_vbatch[istart+i];
@@ -657,15 +657,15 @@ size_t nbytes_total = 0;
 
        double gmem = 0;
        double gflops = 0;
-       int max_m = 0;
-       int max_n = 0;
-       int max_k = 0;
+       IntegerType max_m = 0;
+       IntegerType max_n = 0;
+       IntegerType max_k = 0;
        {
-	 int i = 0;
+	 IntegerType i = 0;
 	 for(i=0; i < isize; i++) {
-		 int m = pm_vbatch[i];
-		 int n = pn_vbatch[i];
-		 int k = pk_vbatch[i];
+		 IntegerType m = pm_vbatch[i];
+		 IntegerType n = pn_vbatch[i];
+		 IntegerType k = pk_vbatch[i];
 
 		 max_m = MAX( max_m, m );
 		 max_n = MAX( max_n, n );
@@ -685,7 +685,7 @@ size_t nbytes_total = 0;
 
        /*
 	* -------------
-	* save pointers
+	* save poIntegerTypeers
 	* -------------
 	*/
        gpm_vbatch[idev] = pm_vbatch;
@@ -720,9 +720,9 @@ size_t nbytes_total = 0;
        queue = queue_array[idev];
        magma_setdevice( device );
 
-       int *pm_vbatch = gpm_vbatch[idev];
-       int *pn_vbatch = gpn_vbatch[idev];
-       int *pk_vbatch = gpk_vbatch[idev];
+       IntegerType *pm_vbatch = gpm_vbatch[idev];
+       IntegerType *pn_vbatch = gpn_vbatch[idev];
+       IntegerType *pk_vbatch = gpk_vbatch[idev];
 
        assert( pm_vbatch != NULL );
        assert( pn_vbatch != NULL );
@@ -736,23 +736,23 @@ size_t nbytes_total = 0;
        assert( pb_vbatch != NULL );
        assert( pc_vbatch != NULL );
 
-       int *plda_vbatch  = gplda_vbatch[idev];
-       int *pldb_vbatch  = gpldb_vbatch[idev];
-       int *pldc_vbatch  = gpldc_vbatch[idev];
+       IntegerType *plda_vbatch  = gplda_vbatch[idev];
+       IntegerType *pldb_vbatch  = gpldb_vbatch[idev];
+       IntegerType *pldc_vbatch  = gpldc_vbatch[idev];
 
        assert( plda_vbatch != NULL );
        assert( pldb_vbatch != NULL );
        assert( pldc_vbatch != NULL );
 
-       int max_m = gmax_m[idev];
-       int max_n = gmax_n[idev];
-       int max_k = gmax_k[idev];
+       IntegerType max_m = gmax_m[idev];
+       IntegerType max_n = gmax_n[idev];
+       IntegerType max_k = gmax_k[idev];
 
        assert( max_m >= 1 );
        assert( max_n >= 1 );
        assert( max_k >= 1 );
 
-       int pbatch_size = gBatchCount[idev];
+       IntegerType pbatch_size = gBatchCount[idev];
 
        if (pbatch_size >= 1) {
          magmablas_Xgemm_vbatched_max_nocheck( transA, transB,
@@ -783,17 +783,17 @@ size_t nbytes_total = 0;
 
 
     for(idev=0; idev < ngpu; idev++) {
-       int *pm_vbatch = gpm_vbatch[idev];
-       int *pn_vbatch = gpn_vbatch[idev];
-       int *pk_vbatch = gpk_vbatch[idev];
+       IntegerType *pm_vbatch = gpm_vbatch[idev];
+       IntegerType *pn_vbatch = gpn_vbatch[idev];
+       IntegerType *pk_vbatch = gpk_vbatch[idev];
 
        FpType **pa_vbatch = gpa_vbatch[idev];
        FpType **pb_vbatch = gpb_vbatch[idev];
        FpType **pc_vbatch = gpc_vbatch[idev];
 
-       int *plda_vbatch = gplda_vbatch[idev];
-       int *pldb_vbatch = gpldb_vbatch[idev];
-       int *pldc_vbatch = gpldc_vbatch[idev];
+       IntegerType *plda_vbatch = gplda_vbatch[idev];
+       IntegerType *pldb_vbatch = gpldb_vbatch[idev];
+       IntegerType *pldc_vbatch = gpldc_vbatch[idev];
 
        dmrg_free( pm_vbatch );
        dmrg_free( pn_vbatch );
@@ -817,19 +817,19 @@ size_t nbytes_total = 0;
   };
 #else
   {
-  int i = 0;
-  #pragma omp parallel for private(i) schedule(dynamic)
+  IntegerType i = 0;
+//  #pragma omp parallel for private(i) schedule(dynamic)
   for(i=0; i < batch_size; i++) {
-     const int mm = m_vbatch[i];
-     const int nn = n_vbatch[i];
-     const int kk = k_vbatch[i];
+     const IntegerType mm = m_vbatch[i];
+     const IntegerType nn = n_vbatch[i];
+     const IntegerType kk = k_vbatch[i];
      const char transa = transa_vbatch[i];
      const char transb = transb_vbatch[i];
      const FpType alpha = alpha_vbatch[i];
      const FpType beta = beta_vbatch[i];
-     const int lda = lda_vbatch[i];
-     const int ldb = ldb_vbatch[i];
-     const int ldc = ldc_vbatch[i];
+     const IntegerType lda = lda_vbatch[i];
+     const IntegerType ldb = ldb_vbatch[i];
+     const IntegerType ldc = ldc_vbatch[i];
      const FpType *pa = a_vbatch[i];
      const FpType *pb = b_vbatch[i];
            FpType *pc = c_vbatch[i];

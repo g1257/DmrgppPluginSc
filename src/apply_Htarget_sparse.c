@@ -11,15 +11,15 @@
 #endif
 
 void apply_Htarget_sparse( 
-                    int noperator,
-                    int npatches, 
+                    IntegerType noperator,
+                    IntegerType npatches, 
                     IntegerType left_patch_start_[],
                     IntegerType right_patch_start_[],
                     IntegerType xy_patch_start_[],
 
                     IntegerType nC_[],
-                    FpType *gAbatch_[], int ld_gAbatch_[],
-                    FpType *gBbatch_[], int ld_gBbatch_[],
+                    FpType *gAbatch_[], IntegerType ld_gAbatch_[],
+                    FpType *gBbatch_[], IntegerType ld_gBbatch_[],
 
                     FpType Xin_[],
                     FpType Yout_[])
@@ -42,8 +42,8 @@ void apply_Htarget_sparse(
 {
 
  const double giga = 1000.0*1000.0*1000.0;
- const int idebug = 1;
- const int ialign = 32;
+ const IntegerType idebug = 1;
+ const IntegerType ialign = 32;
 
  double total_time = -dmrg_get_wtime();
 
@@ -59,12 +59,12 @@ void apply_Htarget_sparse(
  FpType *X_ = &(Xin_[0]);
  FpType *Y_ = &(Yout_[0]);
 #ifdef USE_MAGMA
-  const int ltrue = (1 == 1);
-  int need_allocate_X = ltrue;
-  int need_allocate_Y = ltrue;
+  const IntegerType ltrue = (1 == 1);
+  IntegerType need_allocate_X = ltrue;
+  IntegerType need_allocate_Y = ltrue;
   /*
-  int need_allocate_X = !dmrg_is_managed( Xin_ );
-  int need_allocate_Y = !dmrg_is_managed( Yout_ );
+  IntegerType need_allocate_X = !dmrg_is_managed( Xin_ );
+  IntegerType need_allocate_Y = !dmrg_is_managed( Yout_ );
   */
 
 #endif
@@ -74,25 +74,25 @@ void apply_Htarget_sparse(
  compute  Y = H * X
  ------------------
 */
- int ipatch = 0;
- int jpatch = 0;
+ IntegerType ipatch = 0;
+ IntegerType jpatch = 0;
 
  
 
- int left_patch_size_[npatches];
- int right_patch_size_[npatches];
+ IntegerType left_patch_size_[npatches];
+ IntegerType right_patch_size_[npatches];
 #define left_patch_size(i) left_patch_size_[(i)-1]
 #define right_patch_size(i) right_patch_size_[(i)-1]
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     int L1 = left_patch_start(ipatch);
-     int L2 = left_patch_start(ipatch+1)-1;
+     IntegerType L1 = left_patch_start(ipatch);
+     IntegerType L2 = left_patch_start(ipatch+1)-1;
     
      left_patch_size(ipatch) =  L2 - L1 + 1;
      };
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    int  R1 = right_patch_start(ipatch);
-    int  R2 = right_patch_start(ipatch+1)-1;
+    IntegerType  R1 = right_patch_start(ipatch);
+    IntegerType  R2 = right_patch_start(ipatch+1)-1;
     right_patch_size(ipatch) = R2 - R1 + 1;
     };
 
@@ -114,8 +114,8 @@ void apply_Htarget_sparse(
     assert( X_ != NULL );
 #ifdef USE_MAGMA
     {
-    int ngpu = dmrg_get_ngpu();
-    int igpu = 0;
+    IntegerType ngpu = dmrg_get_ngpu();
+    IntegerType igpu = 0;
     size_t X_inc = xy_size_dim/ngpu;
     size_t X_inc_nbytes = sizeof(FpType) * X_inc;
     for(igpu = 0; igpu < ngpu; igpu++) {
@@ -142,9 +142,9 @@ void apply_Htarget_sparse(
   
 #endif
 
- int nnz_nC = 0;
- int sum_nC = 0;
- int max_nC = 0;
+ IntegerType nnz_nC = 0;
+ IntegerType sum_nC = 0;
+ IntegerType max_nC = 0;
 
  long BX_sizes_[npatches];
 #define BX_sizes(ipatch) BX_sizes_[(ipatch)-1]
@@ -153,26 +153,26 @@ void apply_Htarget_sparse(
   BX_sizes(ipatch) = 0;
 
   for(jpatch=1; jpatch <= npatches; jpatch++) {
-    int nrowA = left_patch_size(ipatch);
-    int ncolA = left_patch_size(jpatch);
+    IntegerType nrowA = left_patch_size(ipatch);
+    IntegerType ncolA = left_patch_size(jpatch);
 
-    int nrowB = right_patch_size(ipatch);
-    int ncolB = right_patch_size(jpatch);
+    IntegerType nrowB = right_patch_size(ipatch);
+    IntegerType ncolB = right_patch_size(jpatch);
 
-    int nrowX = ncolB;
-    int ncolX = ncolA;
+    IntegerType nrowX = ncolB;
+    IntegerType ncolX = ncolA;
 
-    int ncolBX = ncolX;
-    int ld_B = ld_gBbatch(ipatch);
+    IntegerType ncolBX = ncolX;
+    IntegerType ld_B = ld_gBbatch(ipatch);
 
     assert( (1 <= nrowB) && (1 <= ncolB) );
     assert( (1 <= nrowA) && (1 <= ncolA) );
     assert( (1 <= nrowB) && (nrowB <= ld_B) );
     assert( (1 <= nrowX) && (1 <= ncolX) );
 
-    int nconnector = nC(ipatch,jpatch);
+    IntegerType nconnector = nC(ipatch,jpatch);
     if (nconnector >= 1) {
-      int ld_BX = ld_B;
+      IntegerType ld_BX = ld_B;
    
       sum_nC += nconnector;
       max_nC = MAX(max_nC, nconnector );
@@ -202,7 +202,7 @@ void apply_Htarget_sparse(
     printf("max_nC=%d, sum_nC=%d, nnz_nC=%d\n",
             max_nC,    sum_nC,    nnz_nC );
 
-    int ipatch = 0;
+    IntegerType ipatch = 0;
     for(ipatch=1; ipatch <= npatches; ipatch++) {
        printf("ld_gBbatch(%d)=%d, ld_gAbatch(%d)=%d\n",
                  ipatch, ld_gBbatch(ipatch),
@@ -228,10 +228,10 @@ void apply_Htarget_sparse(
   assume each group has size only 1 
   --------------------------
   */
- int ngroups = MAX( npatches, sum_nC);
- int ngroups_dim = ialign * ICEIL( ngroups, ialign );
- int batch_size = ngroups;
- int batch_size_dim = ialign * ICEIL( batch_size, ialign );
+ IntegerType ngroups = MAX( npatches, sum_nC);
+ IntegerType ngroups_dim = ialign * ICEIL( ngroups, ialign );
+ IntegerType batch_size = ngroups;
+ IntegerType batch_size_dim = ialign * ICEIL( batch_size, ialign );
 
  FpType alpha_array_[ngroups_dim];
  FpType beta_array_[ngroups_dim];
@@ -240,13 +240,13 @@ void apply_Htarget_sparse(
  FpType *b_array_[batch_size_dim];
  FpType *c_array_[batch_size_dim];
 
- int m_array_[ngroups_dim]; 
- int n_array_[ngroups_dim]; 
- int k_array_[ngroups_dim]; 
- int group_size_[ngroups_dim]; 
- int lda_array_[batch_size_dim];
- int ldb_array_[batch_size_dim];
- int ldc_array_[batch_size_dim];
+ IntegerType m_array_[ngroups_dim]; 
+ IntegerType n_array_[ngroups_dim]; 
+ IntegerType k_array_[ngroups_dim]; 
+ IntegerType group_size_[ngroups_dim]; 
+ IntegerType lda_array_[batch_size_dim];
+ IntegerType ldb_array_[batch_size_dim];
+ IntegerType ldc_array_[batch_size_dim];
 
  char transa_array_[ngroups_dim];
  char transb_array_[ngroups_dim];
@@ -267,42 +267,42 @@ void apply_Htarget_sparse(
 #define group_size(i) group_size_[(i)-1]
 
 
-  int ibatch = 1;
+  IntegerType ibatch = 1;
   gflops1 = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
     FpType *BXbatch = gBXbatch(ipatch);
     FpType *Bbatch = gBbatch(ipatch);
 
     for(jpatch=1; jpatch <= npatches; jpatch++) {
-        int nconnection = nC(ipatch,jpatch);
+        IntegerType nconnection = nC(ipatch,jpatch);
         if (nconnection >= 1) {
         
-        int nrowA = left_patch_size(ipatch);
-        int ncolA = left_patch_size(jpatch);
+        IntegerType nrowA = left_patch_size(ipatch);
+        IntegerType ncolA = left_patch_size(jpatch);
  
-        int nrowB = right_patch_size(ipatch);
-        int ncolB = right_patch_size(jpatch);
+        IntegerType nrowB = right_patch_size(ipatch);
+        IntegerType ncolB = right_patch_size(jpatch);
 
-        int nrowX = ncolB;
-        int ncolX = ncolA;
+        IntegerType nrowX = ncolB;
+        IntegerType ncolX = ncolA;
 
-        int nrowY = nrowB;
-        int ncolY = nrowA;
+        IntegerType nrowY = nrowB;
+        IntegerType ncolY = nrowA;
 
-        int nrowBX = nrowB;
-        int ncolBX = ncolX;
+        IntegerType nrowBX = nrowB;
+        IntegerType ncolBX = ncolX;
 
-        int ld_B = ld_gBbatch(ipatch);
-        int ld_BX = ld_B;
+        IntegerType ld_B = ld_gBbatch(ipatch);
+        IntegerType ld_BX = ld_B;
 
         IntegerType ix1 = xy_patch_start(jpatch);
         FpType *XJ = &(X( ix1 ));
-        int ld_XJ = nrowX;
+        IntegerType ld_XJ = nrowX;
 
         assert( (1 <= nrowY) && (1 <= ncolY) );
         assert( (1 <= nrowX) && (1 <= ncolX) );
 
-        int iconnection = 0;
+        IntegerType iconnection = 0;
         for(iconnection=1; iconnection <= nconnection; iconnection++) {
            /*
             ------------------------------------------------------------------
@@ -312,9 +312,9 @@ void apply_Htarget_sparse(
             char transA = 'N';
             char transB = 'N';
 
-            int mm = nrowBX;
-            int nn = ncolBX;
-            int kk = ncolB;
+            IntegerType mm = nrowBX;
+            IntegerType nn = ncolBX;
+            IntegerType kk = ncolB;
 
             FpType alpha = 1;
             FpType beta = 0;
@@ -323,9 +323,9 @@ void apply_Htarget_sparse(
             FpType *pB = XJ;
             FpType *pC = BXbatch;
 
-            int ld1 = ld_B;
-            int ld2 = ld_XJ;
-            int ld3 = ld_BX;
+            IntegerType ld1 = ld_B;
+            IntegerType ld2 = ld_XJ;
+            IntegerType ld3 = ld_BX;
 
 
             transa_array(ibatch) = transA;
@@ -361,7 +361,7 @@ void apply_Htarget_sparse(
      ngroups = (ibatch-1);
      assert( ngroups == sum_nC );
      {
-     int i = 0;
+     IntegerType i = 0;
      for(i=1; i <= ngroups; i++) {
         group_size(i) = 1;
         };
@@ -386,8 +386,8 @@ void apply_Htarget_sparse(
 #ifdef USE_MAGMA
     {
         FpType *BX_ = pBXmem;
-	int ngpu = dmrg_get_ngpu();
-	int igpu = 0;
+	IntegerType ngpu = dmrg_get_ngpu();
+	IntegerType igpu = 0;
 	size_t BX_inc =  sum_BX_sizes/ngpu;
 	size_t BX_inc_nbytes = sizeof(FpType) * BX_inc;
 	for(igpu = 0; igpu < ngpu; igpu++) {
@@ -412,14 +412,14 @@ void apply_Htarget_sparse(
      IntegerType  iy = xy_patch_start(ipatch);
      FpType *YI = &(Y(iy));
 
-     int nrowA = left_patch_size(ipatch);
-     int nrowB = right_patch_size(ipatch);
-     int nrowY = nrowB;
-     int ncolY = nrowA;
+     IntegerType nrowA = left_patch_size(ipatch);
+     IntegerType nrowB = right_patch_size(ipatch);
+     IntegerType nrowY = nrowB;
+     IntegerType ncolY = nrowA;
 
-     int ld_A = ld_gAbatch(ipatch);
-     int ld_BX = ld_gBbatch(ipatch);
-     int ld_YI = nrowY;
+     IntegerType ld_A = ld_gAbatch(ipatch);
+     IntegerType ld_BX = ld_gBbatch(ipatch);
+     IntegerType ld_YI = nrowY;
 
 
      /* 
@@ -427,22 +427,22 @@ void apply_Htarget_sparse(
         compute total number of columns
         -------------------------------
      */
-     int total_columns = 0;
+     IntegerType total_columns = 0;
      for(jpatch=1; jpatch <= npatches; jpatch++) {
-       int nconnector = nC(ipatch,jpatch);
+       IntegerType nconnector = nC(ipatch,jpatch);
        if (nconnector >= 1) {
 
-         int ncolA = left_patch_size(jpatch);
+         IntegerType ncolA = left_patch_size(jpatch);
 
-         int ncolB = right_patch_size(jpatch);
+         IntegerType ncolB = right_patch_size(jpatch);
        
-         int nrowX = ncolB;
-         int ncolX = ncolA;
+         IntegerType nrowX = ncolB;
+         IntegerType ncolX = ncolA;
 
          assert( (1 <= nrowX) && (1 <= ncolX) );
 
-         int nrowBX = nrowB;
-         int ncolBX = ncolX;
+         IntegerType nrowBX = nrowB;
+         IntegerType ncolBX = ncolX;
 
          assert( (1 <= nrowBX) && (1 <= ncolBX ));
 
@@ -455,10 +455,10 @@ void apply_Htarget_sparse(
         YI(nrowY,ncolY) = BX(1:nrowBX, 1:ncolumns) * transpose( A(1:nrowA, 1:ncolumns) )
         --------------------------------------------------------------------------------
         */
-        int ncolumns = total_columns;
-        int mm = nrowY;
-        int nn = ncolY; 
-        int kk = ncolumns;
+        IntegerType ncolumns = total_columns;
+        IntegerType mm = nrowY;
+        IntegerType nn = ncolY; 
+        IntegerType kk = ncolumns;
 
         char transA = 'N';
         char transB = 'T';
@@ -470,9 +470,9 @@ void apply_Htarget_sparse(
         FpType *pB = Abatch;
         FpType *pC = YI;
        
-        int ld1 = ld_BX;
-        int ld2 = ld_A;
-        int ld3 = ld_YI;
+        IntegerType ld1 = ld_BX;
+        IntegerType ld2 = ld_A;
+        IntegerType ld3 = ld_YI;
    
         transa_array(ibatch) = transA;
         transb_array(ibatch) = transB;
@@ -498,7 +498,7 @@ void apply_Htarget_sparse(
    ngroups = (ibatch-1);
    assert( ngroups == npatches );
    {
-   int i = 0;
+   IntegerType i = 0;
    for(i=1; i <= ngroups; i++) {
       group_size(i) = 1;
       };

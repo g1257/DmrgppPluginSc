@@ -9,23 +9,23 @@ extern "C" {
 #endif
 
 extern
-void setup_nC( int noperator,
-               int npatches,
+void setup_nC( IntegerType noperator,
+               IntegerType npatches,
                /*
                 * ---------
-                * intent(in)
+                * IntegerTypeent(in)
                 * ---------
                 */
-               FpType **Amatrix_, int *ld_Amatrix_,
-               FpType **Bmatrix_, int *ld_Bmatrix_,
-               int left_patch_size_[], /* sizes of left patches (INPUT) */
-               int right_patch_size_[], /* sizes of right patches (INPUT) */
+               FpType **Amatrix_, IntegerType *ld_Amatrix_,
+               FpType **Bmatrix_, IntegerType *ld_Bmatrix_,
+               IntegerType left_patch_size_[], /* sizes of left patches (INPUT) */
+               IntegerType right_patch_size_[], /* sizes of right patches (INPUT) */
 
 
 
                /*
                 * --------------------------------
-                * intent(out) but assume storage already allocated
+                * IntegerTypeent(out) but assume storage already allocated
                 * --------------------------------
                 */
                IntegerType nC_[],

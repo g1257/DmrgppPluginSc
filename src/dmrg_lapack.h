@@ -10,55 +10,55 @@ extern "C" {
 
 extern
 void zgemm_( const char *transa, const char *transb,
-             const int *m, const int *n, const int *k,
-             const double _Complex *alpha,
-             const double _Complex *A, const int *lda,
-             const double _Complex *B, const int *ldb,
-             const double _Complex *beta,
-                   double _Complex *C, const int *ldc );
+             const IntegerType *m, const IntegerType *n, const IntegerType *k,
+             const std::complex<double> *alpha,
+             const std::complex<double> *A, const IntegerType *lda,
+             const std::complex<double> *B, const IntegerType *ldb,
+             const std::complex<double> *beta,
+                   std::complex<double> *C, const IntegerType *ldc );
 extern
 void cgemm_( const char *transa, const char *transb,
-             const int *m, const int *n, const int *k,
+             const IntegerType *m, const IntegerType *n, const IntegerType *k,
              const float _Complex *alpha,
-             const float _Complex *A, const int *lda,
-             const float _Complex *B, const int *ldb,
+             const float _Complex *A, const IntegerType *lda,
+             const float _Complex *B, const IntegerType *ldb,
              const float _Complex *beta,
-                   float _Complex *C, const int *ldc );
+                   float _Complex *C, const IntegerType *ldc );
 
 extern 
 void sgemm_( const char *transa, const char *transb,
-             const int *m, const int *n, const int *k,
+             const IntegerType *m, const IntegerType *n, const IntegerType *k,
              const float *alpha,
-             const float *A, const int *lda,
-             const float *B, const int *ldb,
+             const float *A, const IntegerType *lda,
+             const float *B, const IntegerType *ldb,
              const float *beta,
-                   float *C, const int *ldc );
+                   float *C, const IntegerType *ldc );
 extern 
 void dgemm_( const char *transa, const char *transb,
-             const int *m, const int *n, const int *k,
+             const IntegerType *m, const IntegerType *n, const IntegerType *k,
              const double *alpha,
-             const double *A, const int *lda,
-             const double *B, const int *ldb,
+             const double *A, const IntegerType *lda,
+             const double *B, const IntegerType *ldb,
              const double *beta,
-                   double *C, const int *ldc );
+                   double *C, const IntegerType *ldc );
 
 extern
-void ccopy_( const int *n, 
-             const float _Complex *x, const int *incx,
-                   float _Complex *y, const int *incy );
+void ccopy_( const IntegerType *n, 
+             const float _Complex *x, const IntegerType *incx,
+                   float _Complex *y, const IntegerType *incy );
 
 extern
-void zcopy_( const int *n, 
-             const double _Complex *x, const int *incx,
-                   double _Complex *y, const int *incy );
+void zcopy_( const IntegerType *n, 
+             const std::complex<double> *x, const IntegerType *incx,
+                   std::complex<double> *y, const IntegerType *incy );
 extern
-void scopy_( const int *n, 
-             const float *x, const int *incx,
-                   float *y, const int *incy );
+void scopy_( const IntegerType *n, 
+             const float *x, const IntegerType *incx,
+                   float *y, const IntegerType *incy );
 extern
-void dcopy_( const int *n, 
-             const double *x, const int *incx,
-                   double *y, const int *incy );
+void dcopy_( const IntegerType *n, 
+             const double *x, const IntegerType *incx,
+                   double *y, const IntegerType *incy );
 
 
 
@@ -66,24 +66,24 @@ void dcopy_( const int *n,
 
 extern
 void clacpy_( const char *uplo,
-              const int *m, const int *n,
-              const float _Complex *A, const int *lda,
-                    float _Complex *B, const int *ldb );
+              const IntegerType *m, const IntegerType *n,
+              const float _Complex *A, const IntegerType *lda,
+                    float _Complex *B, const IntegerType *ldb );
 extern
 void zlacpy_( const char *uplo,
-              const int *m, const int *n,
-              const double _Complex *A, const int *lda,
-                    double _Complex *B, const int *ldb );
+              const IntegerType *m, const IntegerType *n,
+              const std::complex<double> *A, const IntegerType *lda,
+                    std::complex<double> *B, const IntegerType *ldb );
 extern
 void slacpy_( const char *uplo,
-              const int *m, const int *n,
-              const float *A, const int *lda,
-                    float *B, const int *ldb );
+              const IntegerType *m, const IntegerType *n,
+              const float *A, const IntegerType *lda,
+                    float *B, const IntegerType *ldb );
 extern
 void dlacpy_( const char *uplo,
-              const int *m, const int *n,
-              const double *A, const int *lda,
-                    double *B, const int *ldb );
+              const IntegerType *m, const IntegerType *n,
+              const double *A, const IntegerType *lda,
+                    double *B, const IntegerType *ldb );
 
 
 
@@ -104,30 +104,30 @@ void dlacpy_( const char *uplo,
 #ifdef __cpluscplus
 
   static 
-  void Xlacpy_( char *uplo, int *m, int *n, 
-                           double *A, int *lda, 
-                           double *B, int *ldb) {
+  void Xlacpy_( char *uplo, IntegerType *m, IntegerType *n, 
+                           double *A, IntegerType *lda, 
+                           double *B, IntegerType *ldb) {
         dlacpy_( uplo, m, n, A, lda, B, ldb );
   }
   
   static 
-  void Xlacpy_( char *uplo, int *m, int *n, 
-                           float *A, int *lda, 
-                           float *B, int *ldb) {
+  void Xlacpy_( char *uplo, IntegerType *m, IntegerType *n, 
+                           float *A, IntegerType *lda, 
+                           float *B, IntegerType *ldb) {
         slacpy_( uplo, m, n, A, lda, B, ldb );
   }
   
   static 
-  void Xlacpy_( char *uplo, int *m, int *n, 
-                           double _Complex *A, int *lda, 
-                           double _Complex *B, int *ldb) {
+  void Xlacpy_( char *uplo, IntegerType *m, IntegerType *n, 
+                           std::complex<double> *A, IntegerType *lda, 
+                           std::complex<double> *B, IntegerType *ldb) {
         zlacpy_( uplo, m, n, A, lda, B, ldb );
   }
   
   static 
-  void Xlacpy_( char *uplo, int *m, int *n, 
-                           _Complex *A, int *lda, 
-                           _Complex *B, int *ldb) {
+  void Xlacpy_( char *uplo, IntegerType *m, IntegerType *n, 
+                           _Complex *A, IntegerType *lda, 
+                           _Complex *B, IntegerType *ldb) {
         clacpy_( uplo, m, n, A, lda, B, ldb );
   }
 #endif
@@ -141,10 +141,10 @@ void dlacpy_( const char *uplo,
 
 static 
 void Xgemm_( char *transA, char *transB,
-           int *m, int *n, int *k,
-           double *alpha,  double *A, int *lda,
-                           double *B, int *ldb,
-           double *beta,   double *C, int *ldc) {
+           IntegerType *m, IntegerType *n, IntegerType *k,
+           double *alpha,  double *A, IntegerType *lda,
+                           double *B, IntegerType *ldb,
+           double *beta,   double *C, IntegerType *ldc) {
    dgemm_( transA, transB,
            m, n, k, 
            alpha,  A, lda,
@@ -155,10 +155,10 @@ void Xgemm_( char *transA, char *transB,
 
 static 
 void Xgemm_( char *transA, char *transB,
-           int *m, int *n, int *k,
-           float *alpha,  float *A, int *lda,
-                          float *B, int *ldb,
-           float *beta,   float *C, int *ldc) {
+           IntegerType *m, IntegerType *n, IntegerType *k,
+           float *alpha,  float *A, IntegerType *lda,
+                          float *B, IntegerType *ldb,
+           float *beta,   float *C, IntegerType *ldc) {
    sgemm_( transA, transB,
            m, n, k, 
            alpha,  A, lda,
@@ -168,10 +168,10 @@ void Xgemm_( char *transA, char *transB,
 
 static 
 void Xgemm_( char *transA, char *transB,
-           int *m, int *n, int *k,
-           _Complex *alpha,  _Complex *A, int *lda,
-                            _Complex *B, int *ldb,
-           _Complex *beta,   _Complex *C, int *ldc) {
+           IntegerType *m, IntegerType *n, IntegerType *k,
+           _Complex *alpha,  _Complex *A, IntegerType *lda,
+                            _Complex *B, IntegerType *ldb,
+           _Complex *beta,   _Complex *C, IntegerType *ldc) {
    cgemm_( transA, transB,
            m, n, k, 
            alpha,  A, lda,
@@ -181,10 +181,10 @@ void Xgemm_( char *transA, char *transB,
 
 static 
 void Xgemm_( char *transA, char *transB,
-           int *m, int *n, int *k,
-           double _Complex *alpha,  double _Complex *A, int *lda,
-                                   double _Complex *B, int *ldb,
-           double _Complex *beta,   double _Complex *C, int *ldc) {
+           IntegerType *m, IntegerType *n, IntegerType *k,
+           std::complex<double> *alpha,  std::complex<double> *A, IntegerType *lda,
+                                   std::complex<double> *B, IntegerType *ldb,
+           std::complex<double> *beta,   std::complex<double> *C, IntegerType *ldc) {
    zgemm_( transA, transB,
            m, n, k, 
            alpha,  A, lda,
@@ -203,22 +203,22 @@ void Xgemm_( char *transA, char *transB,
 #ifdef __cpluscplus
 
 static 
-void Xcopy_( int *n, double *X, int *incX, double *Y, int *incY) {
+void Xcopy_( IntegerType *n, double *X, IntegerType *incX, double *Y, IntegerType *incY) {
       dcopy_( n, X, incX, Y, incY);
 }
 
 static 
-void Xcopy_( int *n, float *X, int *incX, float *Y, int *incY) {
+void Xcopy_( IntegerType *n, float *X, IntegerType *incX, float *Y, IntegerType *incY) {
       scopy_( n, X, incX, Y, incY);
 }
 
 static 
-void Xcopy_( int *n, double _Complex *X, int *incX, double _Complex *Y, int *incY) {
+void Xcopy_( IntegerType *n, std::complex<double> *X, IntegerType *incX, std::complex<double> *Y, IntegerType *incY) {
       zcopy_( n, X, incX, Y, incY);
 }
 
 static 
-void Xcopy_( int *n,  _Complex *X, int *incX,  _Complex *Y, int *incY) {
+void Xcopy_( IntegerType *n,  _Complex *X, IntegerType *incX,  _Complex *Y, IntegerType *incY) {
       ccopy_( n, X, incX, Y, incY);
 }
 #else

@@ -1,6 +1,6 @@
 #include <stdlib.h>
 #include <assert.h>
-#include <inttypes.h>
+#include "dmrg_types.h"
 #include <math.h>
 #include <complex.h>
 
@@ -25,13 +25,13 @@
 #define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
 #define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
 
-static int icall = 0;
+static IntegerType icall = 0;
 static
-void print_nnz( int noperator, int npatches, int ncall, 
-                int left_patch_size_[], int right_patch_size_[],
-                int gnnz_A_[], int gnnz_B_[] )
+void print_nnz( IntegerType noperator, IntegerType npatches, IntegerType ncall, 
+                IntegerType left_patch_size_[], IntegerType right_patch_size_[],
+                IntegerType gnnz_A_[], IntegerType gnnz_B_[] )
 {
- int const MAX_STRLEN = 2*1024;
+ IntegerType const MAX_STRLEN = 2*1024;
 
  char filename_A[MAX_STRLEN+1];
  char filename_B[MAX_STRLEN+1];
@@ -45,9 +45,9 @@ void print_nnz( int noperator, int npatches, int ncall,
  assert( fid_A != NULL );
  assert( fid_B != NULL );
 
- int ipatch = 0;
- int jpatch = 0;
- int ioperator = 0;
+ IntegerType ipatch = 0;
+ IntegerType jpatch = 0;
+ IntegerType ioperator = 0;
 
  fprintf(fid_A,"left_patch_size = zeros(%d,1);\n", npatches);
  fprintf(fid_B,"right_patch_size = zeros(%d,1);\n", npatches);
@@ -80,8 +80,8 @@ void print_nnz( int noperator, int npatches, int ncall,
 
 
 
- int istat_A = fclose( fid_A );
- int istat_B = fclose( fid_B );
+ IntegerType istat_A = fclose( fid_A );
+ IntegerType istat_B = fclose( fid_B );
 
  assert( istat_A == 0);
  assert( istat_B == 0);
@@ -90,21 +90,21 @@ void print_nnz( int noperator, int npatches, int ncall,
 
 
 
-void setup_vbatch( int noperator,
-                   int npatches,
-                   int *left_patch_size_,
-                   int *right_patch_size_,
+void setup_vbatch( IntegerType noperator,
+                   IntegerType npatches,
+                   IntegerType *left_patch_size_,
+                   IntegerType *right_patch_size_,
 
                    IntegerType **pleft_patch_start,
                    IntegerType **pright_patch_start,
                    IntegerType **pxy_patch_start,
 
-                   FpType **pAbatch, int *pld_Abatch,
+                   FpType **pAbatch, IntegerType *pld_Abatch,
 
-                   FpType **pBbatch, int *pld_Bbatch,
+                   FpType **pBbatch, IntegerType *pld_Bbatch,
 
-                   FpType **Amatrix_, int *ld_Amatrix_,
-                   FpType **Bmatrix_, int *ld_Bmatrix_
+                   FpType **Amatrix_, IntegerType *ld_Amatrix_,
+                   FpType **Bmatrix_, IntegerType *ld_Bmatrix_
                     )
 #define left_patch_start(ipatch) left_patch_start_[ (ipatch)-1]
 #define right_patch_start(ipatch) right_patch_start_[ (ipatch)-1]
@@ -125,7 +125,7 @@ void setup_vbatch( int noperator,
 #define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
 
 {
-  const int idebug = 2;
+  const IntegerType idebug = 2;
 
   const double giga = 1000.0*1000.0*1000.0;
   size_t nbytes_Abatch = 0;
@@ -135,12 +135,12 @@ void setup_vbatch( int noperator,
   double nnz_B[noperator]; 
   double nnz_Adiag[noperator];
   double nnz_Bdiag[noperator];
-  int gnnz_A_[npatches*npatches*noperator];
-  int gnnz_B_[npatches*npatches*noperator];
+  IntegerType gnnz_A_[npatches*npatches*noperator];
+  IntegerType gnnz_B_[npatches*npatches*noperator];
 
 
   if (idebug >= 1) {
-    int i = 0;
+    IntegerType i = 0;
     for(i=0; i < noperator; i++) {
          nnz_A[i] = 0;
          nnz_B[i] = 0;
@@ -149,10 +149,10 @@ void setup_vbatch( int noperator,
          };
     };
 
-  int left_max_state = 0;
-  int right_max_state = 0;
+  IntegerType left_max_state = 0;
+  IntegerType right_max_state = 0;
   {
-   int ipatch = 0;
+   IntegerType ipatch = 0;
    for(ipatch=1; ipatch <=  npatches; ipatch++) {
       left_max_state += left_patch_size(ipatch);
       right_max_state += right_patch_size(ipatch);
@@ -162,15 +162,15 @@ void setup_vbatch( int noperator,
       };
   }
 
-  int nrow_Abatch = left_max_state;
-  int ncol_Abatch = left_max_state * noperator;
+  IntegerType nrow_Abatch = left_max_state;
+  IntegerType ncol_Abatch = left_max_state * noperator;
 
-  int nrow_Bbatch = right_max_state;
-  int ncol_Bbatch = right_max_state * noperator;
+  IntegerType nrow_Bbatch = right_max_state;
+  IntegerType ncol_Bbatch = right_max_state * noperator;
 
-  const int ialign = 32;
-  int ld_Abatch = ialign * ICEIL( nrow_Abatch, ialign );
-  int ld_Bbatch = ialign * ICEIL( nrow_Bbatch, ialign );
+  const IntegerType ialign = 32;
+  IntegerType ld_Abatch = ialign * ICEIL( nrow_Abatch, ialign );
+  IntegerType ld_Bbatch = ialign * ICEIL( nrow_Bbatch, ialign );
   
   nbytes_Abatch = ( sizeof(FpType)*ld_Abatch * ncol_Abatch );
   nbytes_Bbatch = ( sizeof(FpType)*ld_Bbatch * ncol_Bbatch );
@@ -181,7 +181,7 @@ void setup_vbatch( int noperator,
   assert( Abatch_ != 0 );
   assert( Bbatch_ != 0 );
 
-  int ipatch = 0;
+  IntegerType ipatch = 0;
   IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
   IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
   IntegerType *xy_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
@@ -202,8 +202,8 @@ void setup_vbatch( int noperator,
     
   xy_patch_start(1) = 1;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-     int nrowX = right_patch_size(ipatch);
-     int ncolX = left_patch_size(ipatch);
+     IntegerType nrowX = right_patch_size(ipatch);
+     IntegerType ncolX = left_patch_size(ipatch);
      xy_patch_start(ipatch+1) = xy_patch_start(ipatch) + (nrowX*ncolX);
      };
 
@@ -239,32 +239,32 @@ void setup_vbatch( int noperator,
   FpType *hAbatch_ = Abatch_;
 #endif
 
-   int ipatch = 0;
-   int jpatch = 0;
-   int ioperator = 0;
+   IntegerType ipatch = 0;
+   IntegerType jpatch = 0;
+   IntegerType ioperator = 0;
 
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ipatch=1; ipatch <= npatches; ipatch++) {
       FpType *Asrc = Amatrix(ipatch,jpatch,ioperator);
-      int ld_Asrc = ld_Amatrix(ipatch,jpatch,ioperator);
-      int nrow_Asrc = left_patch_size(ipatch);
-      int ncol_Asrc = left_patch_size(jpatch);
+      IntegerType ld_Asrc = ld_Amatrix(ipatch,jpatch,ioperator);
+      IntegerType nrow_Asrc = left_patch_size(ipatch);
+      IntegerType ncol_Asrc = left_patch_size(jpatch);
 
-      int ia = left_patch_start(ipatch);
-      int ja = left_patch_start(jpatch);
+      IntegerType ia = left_patch_start(ipatch);
+      IntegerType ja = left_patch_start(jpatch);
       
       FpType *Adest = &(hAbatch(ia, ja + (ioperator-1)*left_max_state));
-      int ld_Adest = ld_Abatch;
+      IntegerType ld_Adest = ld_Abatch;
 
       {
       char uplo = ' ';
-      int m = nrow_Asrc;
-      int n = ncol_Asrc;
-      int ld1 = ld_Asrc;
-      int ld2 = ld_Adest;
+      IntegerType m = nrow_Asrc;
+      IntegerType n = ncol_Asrc;
+      IntegerType ld1 = ld_Asrc;
+      IntegerType ld2 = ld_Adest;
 
-      int isok = (1 <= m) &&
+      IntegerType isok = (1 <= m) &&
                  (1 <= n) &&
                  (m <= ld1) &&
                  (m <= ld2);
@@ -272,7 +272,7 @@ void setup_vbatch( int noperator,
        printf("setup_vbatch:ipatch=%d,jpatch=%d,ioperator=%d\n",
                             ipatch, jpatch, ioperator );
        printf("npatches=%d,noperator=%d, left_max_state=%d\n",
-               (int) npatches, (int) noperator,(int) left_max_state );
+               (IntegerType) npatches, (IntegerType) noperator,(IntegerType) left_max_state );
        printf("m=%d,n=%d,ld1=%d,ld2=%d\n", 
                m, n, ld1, ld2 );
        printf("ia=%d, ja=%d\n", ia, ja );
@@ -294,8 +294,8 @@ void setup_vbatch( int noperator,
 
 
       if (idebug >= 1) {
-        int i = 0;
-        int j = 0;
+        IntegerType i = 0;
+        IntegerType j = 0;
         double lnnz_A = 0;
         const double tiny = 1.0/pow(2,50);
         for(j=0; j < n; j++) {
@@ -323,8 +323,8 @@ void setup_vbatch( int noperator,
 
 #ifdef USE_GETSET
     {
-    const int incx = 1;
-    const int incy = 1;
+    const IntegerType incx = 1;
+    const IntegerType incy = 1;
 
     IntegerType n = size_Abatch;
     IntegerType istart = 1;
@@ -332,7 +332,7 @@ void setup_vbatch( int noperator,
   
     for(istart=1; istart <= n;  istart += nb) {
        IntegerType iend = MIN( n, istart+nb-1);
-       int isize = (iend - istart + 1);
+       IntegerType isize = (iend - istart + 1);
        FpType *src  = &(hAbatch_[istart-1]);
        FpType *dest = &(Abatch_[istart-1]);
 
@@ -359,30 +359,30 @@ void setup_vbatch( int noperator,
   FpType *hBbatch_ = Bbatch_;
 #endif
 
-   int ioperator = 0;
+   IntegerType ioperator = 0;
    for(ioperator=1; ioperator <= noperator; ioperator++) {
-     int jpatch = 0;
+     IntegerType jpatch = 0;
      for(jpatch=1; jpatch <= npatches; jpatch++) {
-       int ipatch = 0;
+       IntegerType ipatch = 0;
        for(ipatch=1; ipatch <= npatches; ipatch++) {
 
        FpType *Bsrc = Bmatrix(ipatch,jpatch,ioperator);
-       int ld_Bsrc = ld_Bmatrix(ipatch,jpatch,ioperator);
-       int nrow_Bsrc = right_patch_size(ipatch);
-       int ncol_Bsrc = right_patch_size(jpatch);
+       IntegerType ld_Bsrc = ld_Bmatrix(ipatch,jpatch,ioperator);
+       IntegerType nrow_Bsrc = right_patch_size(ipatch);
+       IntegerType ncol_Bsrc = right_patch_size(jpatch);
   
-       int ib = right_patch_start(ipatch);
-       int jb = right_patch_start(jpatch);
+       IntegerType ib = right_patch_start(ipatch);
+       IntegerType jb = right_patch_start(jpatch);
   
        FpType *Bdest = &( hBbatch(ib,jb + (ioperator-1)*right_max_state));
-       int ld_Bdest = ld_Bbatch;
+       IntegerType ld_Bdest = ld_Bbatch;
   
        {
        char uplo = ' ';
-       int m = nrow_Bsrc;
-       int n = ncol_Bsrc;
-       int ld1 = ld_Bsrc;
-       int ld2 = ld_Bdest;
+       IntegerType m = nrow_Bsrc;
+       IntegerType n = ncol_Bsrc;
+       IntegerType ld1 = ld_Bsrc;
+       IntegerType ld2 = ld_Bdest;
 
        assert( 1 <= m );
        assert( 1 <= n );
@@ -395,8 +395,8 @@ void setup_vbatch( int noperator,
 
 
        if (idebug >= 1) {
-          int i = 0;
-          int j = 0;
+          IntegerType i = 0;
+          IntegerType j = 0;
           double lnnz_B = 0;
           const double tiny = 1.0/pow(2.0,50);
           for(j=0; j < n; j++) {
@@ -422,8 +422,8 @@ void setup_vbatch( int noperator,
 
 #ifdef USE_GETSET
     {
-    const int incx = 1;
-    const int incy = 1;
+    const IntegerType incx = 1;
+    const IntegerType incy = 1;
 
     IntegerType n = size_Bbatch;
     IntegerType istart = 0;
@@ -431,7 +431,7 @@ void setup_vbatch( int noperator,
 
     for( istart=1; istart <= n; istart += nb ) {
       IntegerType iend = MIN(n, istart+nb-1);
-      int isize = (iend - istart + 1);
+      IntegerType isize = (iend - istart + 1);
       FpType *src = &(hBbatch_[ istart-1 ]);
       FpType *dest = &(Bbatch_[ istart-1]);
 
@@ -461,14 +461,14 @@ void setup_vbatch( int noperator,
      double total_flops_min = 0;
 
 
-     int ipatch = 0;
-     int jpatch = 0;
+     IntegerType ipatch = 0;
+     IntegerType jpatch = 0;
 
      long left_sum = 0;
      long right_sum = 0;
      for(ipatch=1; ipatch <= npatches; ipatch++) {
-           int left_size = left_patch_size(ipatch);
-           int right_size = right_patch_size(ipatch);
+           IntegerType left_size = left_patch_size(ipatch);
+           IntegerType right_size = right_patch_size(ipatch);
           
            left_sum += left_size;
            right_sum += right_size;
@@ -477,7 +477,7 @@ void setup_vbatch( int noperator,
            assert( 1 <= right_size );
            };
       assert( left_sum == left_max_state );
-      assert( right_sum = right_max_state );
+      assert( right_sum == right_max_state );
        
 
 
@@ -485,18 +485,18 @@ void setup_vbatch( int noperator,
      for( ipatch=1; ipatch <= npatches; ipatch++) {
 
           
-          int nrowA = left_patch_size(ipatch);
-          int ncolA = left_patch_size(jpatch);
-          int nrowB = right_patch_size(ipatch);
-          int ncolB = right_patch_size(jpatch);
+          IntegerType nrowA = left_patch_size(ipatch);
+          IntegerType ncolA = left_patch_size(jpatch);
+          IntegerType nrowB = right_patch_size(ipatch);
+          IntegerType ncolB = right_patch_size(jpatch);
 
-          int nrowX = ncolB;
-          int ncolX = ncolA;
-          int nrowY = nrowB;
-          int ncolY = nrowA;
+          IntegerType nrowX = ncolB;
+          IntegerType ncolX = ncolA;
+          IntegerType nrowY = nrowB;
+          IntegerType ncolY = nrowA;
 
-          int nrowBX = nrowB;
-          int ncolBX = ncolX;
+          IntegerType nrowBX = nrowB;
+          IntegerType ncolBX = ncolX;
           
 
           /*
@@ -533,7 +533,7 @@ void setup_vbatch( int noperator,
                   npatches,    noperator,   left_max_state,   right_max_state);
 
           {
-          int ioperator = 0;
+          IntegerType ioperator = 0;
           for(ioperator=0; ioperator < noperator; ioperator++) {
 
             double sparsity_ratio_A = ((nnz_A[ioperator]/left_max_state)/left_max_state);

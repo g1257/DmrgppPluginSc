@@ -6,7 +6,8 @@ typedef int IntegerType;
 #if defined(USE_COMPLEX_Z)
 
    #include <complex.h>
-   typedef double _Complex FpType;
+//   typedef std::complex<double> FpType;
+   typedef std::complex<double> FpType;
 
   #if defined(__cplusplus)
      #define makeFloat(zr,zi)  ((FpType) { (zr), (zi) })

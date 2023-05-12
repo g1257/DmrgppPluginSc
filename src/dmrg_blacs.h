@@ -8,30 +8,30 @@ extern "C" {
 
 
 extern
-void blacs_freebuf_( int *icontxt, int *wait );
+void blacs_freebuf_( IntegerType *icontxt, IntegerType *wait );
 
 extern
-void blacs_gridexit_( int *icontxt );
+void blacs_gridexit_( IntegerType *icontxt );
 
 extern
-void blacs_abort( int *icontxt, int *errornum );
+void blacs_abort( IntegerType *icontxt, IntegerType *errornum );
 
 extern
-void blacs_exit_( int *cont );
-
-
-extern
-void blacs_gridinit_( int *icontxt, char *order, int *nprow, int *npcol );
+void blacs_exit_( IntegerType *cont );
 
 
 extern
-void blacs_gridinfo_( int *icontxt, int *nprow, int *npcol, int *myrow, int *mycol );
+void blacs_gridinit_( IntegerType *icontxt, char *order, IntegerType *nprow, IntegerType *npcol );
+
 
 extern
-void blacs_barrier_( int *icontxt, char *scope );
+void blacs_gridinfo_( IntegerType *icontxt, IntegerType *nprow, IntegerType *npcol, IntegerType *myrow, IntegerType *mycol );
 
 extern
-void blacs_abort( int *icontxt, int *errornum );
+void blacs_barrier_( IntegerType *icontxt, char *scope );
+
+extern
+void blacs_abort( IntegerType *icontxt, IntegerType *errornum );
 
 #ifdef __cplusplus
 }
