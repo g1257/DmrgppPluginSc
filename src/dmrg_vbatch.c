@@ -3,10 +3,6 @@
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
 
-#ifndef MAX
-#define MAX(x,y)  (((x) > (y)) ? (x) : (y))
-#endif
-
 #define USE_MALLOC
 
 #ifdef USE_INTEL_MKL
@@ -35,6 +31,33 @@
 
 
 #endif
+
+
+int MAX(const IntegerType& x,const IntegerType& y)
+{
+        return  (((x) > (y)) ? (x) : (y));
+}
+
+int MIN(const IntegerType& x,const IntegerType& y)
+{
+        return  (((x) < (y)) ? (x) : (y));
+}
+
+int ICEIL(const IntegerType& x,const IntegerType& n)
+{
+        return  (( (x) + (n)-1 )/(n));
+}
+
+int indx2f(const IntegerType& i,const IntegerType& j,const IntegerType& lda)
+{
+        return (((i)-1) + ((j)-1)*(lda));
+}
+
+int index3(const IntegerType& ipatch,const IntegerType& jpatch,const IntegerType& ioperator,const IntegerType& npatches)
+{
+int myint = (  (  ((ipatch)-1) + (((jpatch)-1)*(npatches))  ) + ( ((ioperator)-1)*((npatches)*(npatches)) )   );
+return myint;
+}
 
 void dmrg_finalize()
 {
@@ -288,44 +311,45 @@ size_t nbytes_total = 0;
   const IntegerType ialign = 32;
   IntegerType vbatch_dim = ialign * ICEIL( (batch_size+1),ialign );
 #ifdef USE_MALLOC
+  
   nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
-  FpType *alpha_vbatch = (FpType *) dmrg_malloc( nbytes );
+  FpType* alpha_vbatch = new FpType[vbatch_dim];
 
   nbytes = sizeof(FpType) * (vbatch_dim); nbytes_total += nbytes;
-  FpType *beta_vbatch = (FpType *) dmrg_malloc( nbytes );
+  FpType* beta_vbatch = new FpType[vbatch_dim];
 
   nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
-  IntegerType *m_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* m_vbatch = new IntegerType[vbatch_dim];
 
   nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
-  IntegerType *n_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* n_vbatch = new IntegerType[vbatch_dim];
 
   nbytes = sizeof(IntegerType) * (vbatch_dim); nbytes_total += nbytes;
-  IntegerType *k_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* k_vbatch = new IntegerType[vbatch_dim];
 
   nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
-  char *transa_vbatch = (char *) dmrg_malloc( nbytes );
+  char* transa_vbatch = new char[vbatch_dim];
 
   nbytes = sizeof(char) *(vbatch_dim); nbytes_total += nbytes;
-  char *transb_vbatch = (char *) dmrg_malloc( nbytes );
+  char* transb_vbatch = new char[vbatch_dim];
 
   nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
-  IntegerType *lda_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* lda_vbatch = new IntegerType[vbatch_dim];  
 
   nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
-  IntegerType *ldb_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* ldb_vbatch = new IntegerType[vbatch_dim];
 
   nbytes = sizeof(IntegerType)*(vbatch_dim); nbytes_total += nbytes;
-  IntegerType *ldc_vbatch = (IntegerType *) dmrg_malloc( nbytes );
+  IntegerType* ldc_vbatch = new IntegerType[vbatch_dim];
 
   nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
-  FpType **a_vbatch = (FpType **) dmrg_malloc( nbytes );
+  FpType** a_vbatch = new FpType*[vbatch_dim];
 
   nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
-  FpType **b_vbatch = (FpType **) dmrg_malloc( nbytes );
+  FpType** b_vbatch = new FpType*[vbatch_dim];
 
   nbytes = sizeof(FpType *) * (vbatch_dim); nbytes_total += nbytes;
-  FpType **c_vbatch = (FpType **) dmrg_malloc( nbytes );
+  FpType** c_vbatch = new FpType*[vbatch_dim];
 
   assert( alpha_vbatch != NULL );
   assert( beta_vbatch != NULL );
@@ -607,35 +631,30 @@ size_t nbytes_total = 0;
 	* copy arguments
 	* --------------
 	*/
-       IntegerType *pm_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
-       IntegerType *pn_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
-       IntegerType *pk_vbatch = (IntegerType *) dmrg_malloc( (1+isize) * sizeof(IntegerType) );
 
+       IntegerType *pm_vbatch = new IntegerType[1+isize];
+       IntegerType *pn_vbatch = new IntegerType[1+isize];
+       IntegerType *pk_vbatch = new IntegerType[1+isize];
+       
        assert( pm_vbatch != NULL );
        assert( pn_vbatch != NULL );
        assert( pk_vbatch != NULL );
 
-
-
-       FpType **pa_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
-       FpType **pb_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
-       FpType **pc_vbatch = (FpType **) dmrg_malloc( (1+isize) * sizeof( FpType *));
-
+       FpType **pa_vbatch = new FpType*[1+isize];
+       FpType **pb_vbatch = new FpType*[1+isize];
+       FpType **pc_vbatch = new FpType*[1+isize];
+       
        assert( pa_vbatch != NULL );
        assert( pb_vbatch != NULL );
        assert( pc_vbatch != NULL );
 
-
-
-       IntegerType *plda_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
-       IntegerType *pldb_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
-       IntegerType *pldc_vbatch = (IntegerType *) dmrg_malloc( (1+isize)*sizeof(IntegerType) );
+       IntegerType *plda_vbatch = new IntegerType[1+isize];
+       IntegerType *pldb_vbatch = new IntegerType[1+isize];
+       IntegerType *pldc_vbatch = new IntegerType[1+isize];
 
        assert( plda_vbatch != 0);
        assert( pldb_vbatch != 0);
        assert( pldc_vbatch != 0);
-
-
 
        {
 	IntegerType i = 0;
@@ -783,29 +802,29 @@ size_t nbytes_total = 0;
 
 
     for(idev=0; idev < ngpu; idev++) {
-       IntegerType *pm_vbatch = gpm_vbatch[idev];
-       IntegerType *pn_vbatch = gpn_vbatch[idev];
-       IntegerType *pk_vbatch = gpk_vbatch[idev];
+       IntegerType* pm_vbatch = gpm_vbatch[idev];
+       IntegerType* pn_vbatch = gpn_vbatch[idev];
+       IntegerType* pk_vbatch = gpk_vbatch[idev];
 
-       FpType **pa_vbatch = gpa_vbatch[idev];
-       FpType **pb_vbatch = gpb_vbatch[idev];
-       FpType **pc_vbatch = gpc_vbatch[idev];
+       FpType** pa_vbatch = gpa_vbatch[idev];
+       FpType** pb_vbatch = gpb_vbatch[idev];
+       FpType** pc_vbatch = gpc_vbatch[idev];
 
        IntegerType *plda_vbatch = gplda_vbatch[idev];
        IntegerType *pldb_vbatch = gpldb_vbatch[idev];
        IntegerType *pldc_vbatch = gpldc_vbatch[idev];
 
-       dmrg_free( pm_vbatch );
-       dmrg_free( pn_vbatch );
-       dmrg_free( pk_vbatch );
+       delete[] pm_vbatch;
+       delete[] pn_vbatch;
+       delete[] pk_vbatch;
 
-       dmrg_free(pa_vbatch);
-       dmrg_free(pb_vbatch);
-       dmrg_free(pc_vbatch);
+       delete[] pa_vbatch;
+       delete[] pb_vbatch;
+       delete[] pc_vbatch;
 
-       dmrg_free( plda_vbatch );
-       dmrg_free( pldb_vbatch );
-       dmrg_free( pldc_vbatch );
+       delete[] plda_vbatch;
+       delete[] pldb_vbatch;
+       delete[] pldc_vbatch;
 
        }; /* end for idev */
 
@@ -845,23 +864,23 @@ size_t nbytes_total = 0;
 #ifdef USE_MALLOC
     
 
-  dmrg_free( alpha_vbatch);
-  dmrg_free( beta_vbatch);
+  delete[] alpha_vbatch;
+  delete[] beta_vbatch;
 
-  dmrg_free(m_vbatch);
-  dmrg_free(n_vbatch);
-  dmrg_free(k_vbatch);
+  delete[] m_vbatch;
+  delete[] n_vbatch;
+  delete[] k_vbatch;
 
-  dmrg_free( transa_vbatch );
-  dmrg_free( transb_vbatch );
+  delete[] transa_vbatch;
+  delete[] transb_vbatch;
 
-  dmrg_free( lda_vbatch );
-  dmrg_free( ldb_vbatch );
-  dmrg_free( ldc_vbatch );
+  delete[] lda_vbatch;
+  delete[] ldb_vbatch;
+  delete[] ldc_vbatch;
 
-  dmrg_free( a_vbatch );
-  dmrg_free( b_vbatch );
-  dmrg_free( c_vbatch );
+  delete[] a_vbatch;
+  delete[] b_vbatch;
+  delete[] c_vbatch;
 
 #endif
 

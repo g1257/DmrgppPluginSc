@@ -6,10 +6,6 @@
 #include <omp.h>
 #endif
 
-#ifndef MAX
-#define MAX(x,y) ( ((x) > (y)) ?(x):(y) )
-#endif
-
 void apply_Htarget_sparse( 
                     IntegerType noperator,
                     IntegerType npatches, 
@@ -24,21 +20,8 @@ void apply_Htarget_sparse(
                     FpType Xin_[],
                     FpType Yout_[])
 
-#define left_patch_start(i) left_patch_start_[(i)-1]
-#define right_patch_start(i) right_patch_start_[(i)-1]
-#define xy_patch_start(i) xy_patch_start_[(i)-1]
-
-#define gAbatch(ipatch) gAbatch_[(ipatch)-1]
-#define gBbatch(ipatch) gBbatch_[(ipatch)-1]
-#define nC(ipatch,jpatch) nC_[ indx2f(ipatch,jpatch,npatches) ]
-
-#define ld_gAbatch(ipatch) ld_gAbatch_[(ipatch)-1]
-#define ld_gBbatch(ipatch) ld_gBbatch_[(ipatch)-1]
-
-#define Abatch(i,j) Abatch_[ indx2f(i,j,ld_Abatch) ]
-#define Bbatch(i,j) Bbatch_[ indx2f(i,j,ld_Bbatch) ]
-#define X(i) X_[(i)-1]
-#define Y(i) Y_[(i)-1]
+//#define Abatch(i,j) Abatch_[ indx2f(i,j,ld_Abatch) ]
+//#define Bbatch(i,j) Bbatch_[ indx2f(i,j,ld_Bbatch) ]
 {
 
  const double giga = 1000.0*1000.0*1000.0;
@@ -81,25 +64,23 @@ void apply_Htarget_sparse(
 
  IntegerType left_patch_size_[npatches];
  IntegerType right_patch_size_[npatches];
-#define left_patch_size(i) left_patch_size_[(i)-1]
-#define right_patch_size(i) right_patch_size_[(i)-1]
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     IntegerType L1 = left_patch_start(ipatch);
-     IntegerType L2 = left_patch_start(ipatch+1)-1;
+     IntegerType L1 = left_patch_start_[ipatch-1];
+     IntegerType L2 = left_patch_start_[ipatch]-1;
     
-     left_patch_size(ipatch) =  L2 - L1 + 1;
+     left_patch_size_[ipatch-1] =  L2 - L1 + 1;
      };
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    IntegerType  R1 = right_patch_start(ipatch);
-    IntegerType  R2 = right_patch_start(ipatch+1)-1;
-    right_patch_size(ipatch) = R2 - R1 + 1;
+    IntegerType  R1 = right_patch_start_[ipatch-1];
+    IntegerType  R2 = right_patch_start_[ipatch]-1;
+    right_patch_size_[ipatch-1] = R2 - R1 + 1;
     };
 
 #ifdef USE_MAGMA
  long xy_size = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    xy_size += left_patch_size(ipatch) * right_patch_size(ipatch);
+    xy_size += left_patch_size_[ipatch-1] * right_patch_size_[ipatch-1];
     };
  long xy_size_dim = ialign * ICEIL( xy_size, ialign );
 
@@ -110,7 +91,8 @@ void apply_Htarget_sparse(
   */
   if (need_allocate_X) {
     nbytes_X = sizeof(FpType) * xy_size_dim;
-    X_ = (FpType *) dmrg_malloc( nbytes_X );
+    FpType* X_ = new FpType[xy_size_dim];
+
     assert( X_ != NULL );
 #ifdef USE_MAGMA
     {
@@ -135,7 +117,7 @@ void apply_Htarget_sparse(
 
   if (need_allocate_Y) {
     nbytes_Y = sizeof(FpType) * xy_size_dim;
-    Y_ = (FpType *) dmrg_malloc( nbytes_Y );
+    FpType* Y_ = new FpType[xy_size_dim];  
     assert( Y_ != NULL );
     };
 
@@ -147,43 +129,42 @@ void apply_Htarget_sparse(
  IntegerType max_nC = 0;
 
  long BX_sizes_[npatches];
-#define BX_sizes(ipatch) BX_sizes_[(ipatch)-1]
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-  BX_sizes(ipatch) = 0;
+  BX_sizes_[ipatch-1] = 0;
 
   for(jpatch=1; jpatch <= npatches; jpatch++) {
-    IntegerType nrowA = left_patch_size(ipatch);
-    IntegerType ncolA = left_patch_size(jpatch);
+    IntegerType nrowA = left_patch_size_[ipatch-1];
+    IntegerType ncolA = left_patch_size_[jpatch-1];
 
-    IntegerType nrowB = right_patch_size(ipatch);
-    IntegerType ncolB = right_patch_size(jpatch);
+    IntegerType nrowB = right_patch_size_[ipatch-1];
+    IntegerType ncolB = right_patch_size_[jpatch-1];
 
     IntegerType nrowX = ncolB;
     IntegerType ncolX = ncolA;
 
     IntegerType ncolBX = ncolX;
-    IntegerType ld_B = ld_gBbatch(ipatch);
+    IntegerType ld_B = ld_gBbatch_[ipatch-1];
 
     assert( (1 <= nrowB) && (1 <= ncolB) );
     assert( (1 <= nrowA) && (1 <= ncolA) );
     assert( (1 <= nrowB) && (nrowB <= ld_B) );
     assert( (1 <= nrowX) && (1 <= ncolX) );
 
-    IntegerType nconnector = nC(ipatch,jpatch);
+    IntegerType nconnector = nC_[indx2f(ipatch,jpatch,npatches)];
     if (nconnector >= 1) {
       IntegerType ld_BX = ld_B;
    
       sum_nC += nconnector;
       max_nC = MAX(max_nC, nconnector );
       nnz_nC++;
-      BX_sizes(ipatch) += ld_BX * (ncolBX * nconnector );
+      BX_sizes_[ipatch-1] += ld_BX * (ncolBX * nconnector );
       };
      };
     };
  long sum_BX_sizes = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     sum_BX_sizes += BX_sizes(ipatch);
+     sum_BX_sizes += BX_sizes_[ipatch-1];
      };
 
 /*
@@ -192,11 +173,10 @@ void apply_Htarget_sparse(
  ---------------
  */
  FpType *gBXbatch_[npatches];
-#define gBXbatch(ipatch) gBXbatch_[(ipatch)-1]
-
 
  nbytes_BX = sizeof(FpType) * sum_BX_sizes;
- FpType *pBXmem = (FpType *) dmrg_malloc( nbytes_BX );
+ FpType* pBXmem = new FpType[sum_BX_sizes];
+
  if (pBXmem == NULL) {
     printf("apply_Htarget_sparse: sum_BX_sizes=%le\n", (double) sum_BX_sizes);
     printf("max_nC=%d, sum_nC=%d, nnz_nC=%d\n",
@@ -205,8 +185,8 @@ void apply_Htarget_sparse(
     IntegerType ipatch = 0;
     for(ipatch=1; ipatch <= npatches; ipatch++) {
        printf("ld_gBbatch(%d)=%d, ld_gAbatch(%d)=%d\n",
-                 ipatch, ld_gBbatch(ipatch),
-                 ipatch, ld_gAbatch(ipatch) );
+                 ipatch, ld_gBbatch_[ipatch-1],
+                 ipatch, ld_gAbatch_[ipatch-1] );
        };
    };  
  assert( pBXmem != NULL );
@@ -214,8 +194,8 @@ void apply_Htarget_sparse(
  {
  FpType *BXbatch = pBXmem;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    gBXbatch(ipatch) = BXbatch;
-    BXbatch += BX_sizes(ipatch);
+    gBXbatch_[ipatch-1] = BXbatch;
+    BXbatch += BX_sizes_[ipatch-1];
     };
  };
 
@@ -270,18 +250,18 @@ void apply_Htarget_sparse(
   IntegerType ibatch = 1;
   gflops1 = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-    FpType *BXbatch = gBXbatch(ipatch);
-    FpType *Bbatch = gBbatch(ipatch);
+    FpType *BXbatch = gBXbatch_[ipatch-1];
+    FpType *Bbatch = gBbatch_[ipatch-1];
 
     for(jpatch=1; jpatch <= npatches; jpatch++) {
-        IntegerType nconnection = nC(ipatch,jpatch);
+        IntegerType nconnection = nC_[indx2f(ipatch,jpatch,npatches)];
         if (nconnection >= 1) {
         
-        IntegerType nrowA = left_patch_size(ipatch);
-        IntegerType ncolA = left_patch_size(jpatch);
+        IntegerType nrowA = left_patch_size_[ipatch-1];
+        IntegerType ncolA = left_patch_size_[jpatch-1];
  
-        IntegerType nrowB = right_patch_size(ipatch);
-        IntegerType ncolB = right_patch_size(jpatch);
+        IntegerType nrowB = right_patch_size_[ipatch-1];
+        IntegerType ncolB = right_patch_size_[jpatch-1];
 
         IntegerType nrowX = ncolB;
         IntegerType ncolX = ncolA;
@@ -292,11 +272,11 @@ void apply_Htarget_sparse(
         IntegerType nrowBX = nrowB;
         IntegerType ncolBX = ncolX;
 
-        IntegerType ld_B = ld_gBbatch(ipatch);
+        IntegerType ld_B = ld_gBbatch_[ipatch-1];
         IntegerType ld_BX = ld_B;
 
-        IntegerType ix1 = xy_patch_start(jpatch);
-        FpType *XJ = &(X( ix1 ));
+        IntegerType ix1 = xy_patch_start_[jpatch-1];
+        FpType *XJ = &(X_[ix1-1]);
         IntegerType ld_XJ = nrowX;
 
         assert( (1 <= nrowY) && (1 <= ncolY) );
@@ -406,19 +386,19 @@ void apply_Htarget_sparse(
    gflops2 = 0;
    ibatch = 1;
    for(ipatch=1; ipatch <= npatches; ipatch++) {
-     FpType *Abatch = gAbatch(ipatch);
-     FpType *BXbatch = gBXbatch(ipatch);
+     FpType *Abatch = gAbatch_[ipatch-1];
+     FpType *BXbatch = gBXbatch_[ipatch-1];
 
-     IntegerType  iy = xy_patch_start(ipatch);
-     FpType *YI = &(Y(iy));
+     IntegerType  iy = xy_patch_start_[ipatch-1];
+     FpType *YI = &(Y_[iy-1]);
 
-     IntegerType nrowA = left_patch_size(ipatch);
-     IntegerType nrowB = right_patch_size(ipatch);
+     IntegerType nrowA = left_patch_size_[ipatch-1];
+     IntegerType nrowB = right_patch_size_[ipatch-1];
      IntegerType nrowY = nrowB;
      IntegerType ncolY = nrowA;
 
-     IntegerType ld_A = ld_gAbatch(ipatch);
-     IntegerType ld_BX = ld_gBbatch(ipatch);
+     IntegerType ld_A = ld_gAbatch_[ipatch-1];
+     IntegerType ld_BX = ld_gBbatch_[ipatch-1];
      IntegerType ld_YI = nrowY;
 
 
@@ -429,12 +409,12 @@ void apply_Htarget_sparse(
      */
      IntegerType total_columns = 0;
      for(jpatch=1; jpatch <= npatches; jpatch++) {
-       IntegerType nconnector = nC(ipatch,jpatch);
+       IntegerType nconnector = nC_[indx2f(ipatch,jpatch,npatches)];
        if (nconnector >= 1) {
 
-         IntegerType ncolA = left_patch_size(jpatch);
+         IntegerType ncolA = left_patch_size_[jpatch-1];
 
-         IntegerType ncolB = right_patch_size(jpatch);
+         IntegerType ncolB = right_patch_size_[jpatch-1];
        
          IntegerType nrowX = ncolB;
          IntegerType ncolX = ncolA;
@@ -533,7 +513,9 @@ void apply_Htarget_sparse(
 
  
  assert( pBXmem != NULL );
- dmrg_free( (void *) pBXmem );
+
+ delete[] pBXmem;
+// dmrg_free( (void *) pBXmem );
 
 #ifdef USE_MAGMA
 /*
@@ -543,14 +525,18 @@ void apply_Htarget_sparse(
  */
   
  if (need_allocate_X) {
-    dmrg_free( X_ ); X_ = NULL;
+//    dmrg_free( X_ ); 
+    delete[] X_;
+    X_ = NULL;
     };
  if (need_allocate_Y) {
    void *dest = &(Yout_[0]);
    void *src = &(Y_[0]);
    size_t count = sizeof(FpType) * xy_size;
    dmrg_memcpy( dest, src, count );
-   dmrg_free( Y_ ); Y_ = NULL;
+//   dmrg_free( Y_ ); 
+   delete[] Y_;
+   Y_ = NULL;
    };
 #endif
 

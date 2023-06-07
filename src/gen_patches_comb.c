@@ -2,10 +2,15 @@
 #include <math.h>
 #include <assert.h>
 #include <stdio.h>
-
+#include "dmrg_vbatch.h"
 #include "analysis.h"
 
 const int idebug = 0;
+
+int indx2f2(const int& i,const int& j,const int& lda)
+{
+        return (((i)-1) + ((j)-1)*(lda));
+}
 
 static double nchoosek(int n, int k) {
    k = MIN(k, n-k);
@@ -49,15 +54,6 @@ int gen_patches_comb(
           int right_patch_down_[]
            )
 {
-#define left_patch_size(i) left_patch_size_[(i)-1]
-#define right_patch_size(i) right_patch_size_[(i)-1]
-
-#define left_patch_up(i) left_patch_up_[(i)-1]
-#define left_patch_down(i) left_patch_down_[(i)-1]
-
-#define right_patch_up(i) right_patch_up_[(i)-1]
-#define right_patch_down(i) right_patch_down_[(i)-1]
-
 /*
  input:
  keep_left_states[] is length (target_up+1)*(target_down+1)
@@ -130,8 +126,8 @@ assert( isvalid_right_ != NULL );
 
 #endif
 
-#define isvalid_left(i,j)  isvalid_left_[ indx2f(i,j,ld_isvalid_left) ]
-#define isvalid_right(i,j)  isvalid_right_[ indx2f(i,j,ld_isvalid_right) ]
+#define isvalid_left(i,j)  isvalid_left_[ indx2f2(i,j,ld_isvalid_left) ]
+#define isvalid_right(i,j)  isvalid_right_[ indx2f2(i,j,ld_isvalid_right) ]
   {
   for(nleft_down=0; nleft_down <= max_left_down; nleft_down++) {
   for(nleft_up=0;   nleft_up   <= max_left_up;   nleft_up++) {
@@ -227,8 +223,8 @@ assert( right_ways_ != NULL );
 
 #endif
 
-#define left_ways(i,j) left_ways_[ indx2f(i,j,ld_left_ways) ]
-#define right_ways(i,j) right_ways_[ indx2f(i,j, ld_right_ways) ]
+#define left_ways(i,j) left_ways_[ indx2f2(i,j,ld_left_ways) ]
+#define right_ways(i,j) right_ways_[ indx2f2(i,j, ld_right_ways) ]
   {
   for(nleft_down=0; nleft_down <= max_left_down; nleft_down++) {
   for(nleft_up=0; nleft_up <= max_left_up; nleft_up++) {
@@ -309,7 +305,7 @@ double *Cmat_left_ = (double *) malloc( sizeof(double) *
 assert( Cmat_left_ != NULL );
 #endif
 
-#define Cmat_left(i,j) Cmat_left_[ indx2f(i,j,ld_Cmat_left) ]
+#define Cmat_left(i,j) Cmat_left_[ indx2f2(i,j,ld_Cmat_left) ]
 
   {
   int nleft_up = 0;
@@ -427,7 +423,7 @@ assert( Cmat_right_ != NULL );
 
 #endif
 
-#define Cmat_right(i,j) Cmat_right_[ indx2f(i,j, ld_Cmat_right) ]
+#define Cmat_right(i,j) Cmat_right_[ indx2f2(i,j, ld_Cmat_right) ]
 
 
 /*
@@ -570,13 +566,13 @@ for nleft_up=0:max_left_up,
      int has_work = (lsize >= 1) && (rsize >= 1);
      if (has_work) {
        npatch = npatch + 1;
-       left_patch_size(npatch) = lsize;
-       left_patch_up(npatch) = nleft_up;
-       left_patch_down(npatch) = nleft_down;
+       left_patch_size_[npatch-1] = lsize;
+       left_patch_up_[npatch-1] = nleft_up;
+       left_patch_down_[npatch-1] = nleft_down;
 
-       right_patch_size(npatch) = rsize;
-       right_patch_up(npatch) = nright_up;
-       right_patch_down(npatch) = nright_down;
+       right_patch_size_[npatch-1] = rsize;
+       right_patch_up_[npatch-1] = nright_up;
+       right_patch_down_[npatch-1] = nright_down;
      };
   
     };
@@ -595,14 +591,14 @@ for nleft_up=0:max_left_up,
 
 /*
 idx_nonzero = find( (left_patch_size > 0) & (right_patch_size > 0) );
-left_patch_size = left_patch_size(idx_nonzero);
-right_patch_size = right_patch_size(idx_nonzero);
+left_patch_size = left_patch_size_[idx_nonzero-1];
+right_patch_size = right_patch_size_[idx_nonzero-1];
 */
   {
   int ipatch = 0;
   for(ipatch=1; ipatch <= npatch; ipatch++) {
-    int isvalid = (left_patch_size(ipatch) > 0) &&
-                  (right_patch_size(ipatch) > 0);
+    int isvalid = (left_patch_size_[ipatch-1] > 0) &&
+                  (right_patch_size_[ipatch-1] > 0);
     assert( isvalid );
     };
   }

@@ -1,4 +1,5 @@
 #include "analysis.h"
+#include "dmrg_vbatch.h"
 void cal_kron_flops( 
         int nrowA, int nrowB,
         int ncolA, int ncolB,

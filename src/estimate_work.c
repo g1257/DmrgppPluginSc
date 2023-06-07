@@ -73,9 +73,6 @@ void estimate_work( IntegerType npatches,
                     double *pgmemB, 
                     double *pgmemBX,
                     double *pgmemXY )
-#define nC(ipatch,jpatch) nC_[ ((ipatch)-1) + ((jpatch)-1)*npatches ]
-#define left_patch_size(ipatch) left_patch_size_[(ipatch)-1]
-#define right_patch_size(ipatch) right_patch_size_[(ipatch)-1]
 {
 /*
  -------------------
@@ -101,8 +98,8 @@ void estimate_work( IntegerType npatches,
  IntegerType jpatch = 0;
 
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-         gmemXY += left_patch_size(ipatch) * 
-                    right_patch_size(ipatch);
+         gmemXY += left_patch_size_[ipatch-1] * 
+                    right_patch_size_[ipatch-1];
          };
 
  /* 
@@ -114,7 +111,7 @@ void estimate_work( IntegerType npatches,
 
  for(jpatch=1; jpatch <= npatches; jpatch++) {
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-    IntegerType nop = nC(ipatch,jpatch);
+    IntegerType nop = nC_[((ipatch)-1)+((jpatch)-1)*npatches];
     if (nop <= 0) continue;
 
     double flops_total = 0.0;
@@ -128,10 +125,10 @@ void estimate_work( IntegerType npatches,
      */
      
     
-    IntegerType nrowA = left_patch_size(ipatch);
-    IntegerType ncolA = left_patch_size(jpatch);
-    IntegerType nrowB = right_patch_size(ipatch);
-    IntegerType ncolB = right_patch_size(jpatch);
+    IntegerType nrowA = left_patch_size_[ipatch-1];
+    IntegerType ncolA = left_patch_size_[jpatch-1];
+    IntegerType nrowB = right_patch_size_[ipatch-1];
+    IntegerType ncolB = right_patch_size_[jpatch-1];
     IntegerType ncolX  = ncolA;
 
     IntegerType ldA = ialign * (( nrowA + (ialign-1))/ialign );

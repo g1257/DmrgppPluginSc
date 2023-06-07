@@ -17,7 +17,7 @@ void unsetup_sparse_batch(
 
         )
 {
-	/*
+
 	assert( pnC != NULL );
 	assert( pgAbatch != NULL );
 	assert( pgBbatch != NULL );
@@ -26,7 +26,7 @@ void unsetup_sparse_batch(
 
 	FpType **gAbatch = *pgAbatch;
 	FpType **gBbatch = *pgBbatch;
-*/
+
 	/*
   ------------------------------------
   Note all memory for each gAbatch{ipatch} was
@@ -34,17 +34,23 @@ void unsetup_sparse_batch(
   ------------------------------------
 
 */
-	/*
+
 	FpType *pAmem = gAbatch[0];
 	FpType *pBmem = gBbatch[0];
 	assert( pAmem != NULL );
 	assert( pBmem != NULL );
 
-	dmrg_free( pAmem );
-	dmrg_free( pBmem );
+//	dmrg_free( pAmem );
+//	dmrg_free( pBmem );
 
-	free(gAbatch);
-	free(gBbatch);
+	delete[] pAmem;
+	delete[] pBmem;
+
+//	free(gAbatch);
+//	free(gBbatch);
+
+	delete[] gAbatch;
+	delete[] gBbatch;
 
 	IntegerType *ld_gAbatch = *pld_gAbatch;
 	IntegerType *ld_gBbatch = *pld_gBbatch;
@@ -57,28 +63,36 @@ void unsetup_sparse_batch(
 	assert( ld_gAbatch != NULL );
 	assert( ld_gBbatch != NULL );
 	assert(  nC_ != NULL);
-
+/*
 	free( ld_gAbatch );
 	free( ld_gBbatch );
 	free( nC_ );
-
-
+*/
+	delete[] ld_gAbatch;
+	delete[] ld_gBbatch;
+	delete[] nC_;
 
 
 
 	if (*p_left_patch_start != NULL ) {
-		free( *p_left_patch_start );
+		IntegerType *left_patch_start = *p_left_patch_start;
+		delete[] left_patch_start;
+		//free( *p_left_patch_start );
 		*p_left_patch_start = NULL;
 	};
 
 	if (*p_right_patch_start != NULL ) {
-		free( *p_right_patch_start );
+		IntegerType *right_patch_start = *p_right_patch_start;
+		delete[] right_patch_start;
+		//free( *p_right_patch_start );
 		*p_right_patch_start = NULL;
 	};
 
 	if (*p_xy_patch_start != NULL ) {
-		free( *p_xy_patch_start );
+		IntegerType *xy_patch_start = *p_xy_patch_start;
+		delete[] xy_patch_start;
+		//free( *p_xy_patch_start );
 		*p_xy_patch_start = NULL;
 	};
-*/
+
 }

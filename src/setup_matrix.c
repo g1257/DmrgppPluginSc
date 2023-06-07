@@ -4,6 +4,22 @@
 #include "dmrg_types.h"
 #include "setup_matrix.h"
 
+int f1(const IntegerType& ipatch,
+        const IntegerType& jpatch,
+        const IntegerType& ioperator,
+        const IntegerType& nrow_Abatch,
+        const IntegerType& ncol_Abatch);
+
+int f2(const IntegerType& ipatch,
+        const IntegerType& jpatch,
+        const IntegerType& ioperator,
+        const IntegerType& npatches);
+
+int f3(const IntegerType& ipatch,
+        const IntegerType& jpatch,
+        const IntegerType& ioperator,
+        const IntegerType& npatches);
+
 void setup_matrix( const IntegerType noperator, 
                    const IntegerType npatches,
                    const IntegerType left_patch_size_[],
@@ -15,70 +31,41 @@ void setup_matrix( const IntegerType noperator,
    IntegerType jpatch = 0;
    IntegerType total_left_size = 0;
 
-#define left_patch_size( ipatch)  left_patch_size_[(ipatch)-1]
-
-#define Abatch(ipatch,jpatch,ioperator)    \
-    Abatch_[ (((ipatch)-1) + ( (jpatch)-1)*nrow_Abatch) + \
-            ( (long) ((ioperator)-1)*(nrow_Abatch) * (ncol_Abatch) )]
-
-#define Amatrix(ipatch,jpatch,ioperator)    \
-   Amatrix_[ (((ipatch)-1) + ((jpatch)-1)*npatches) +  \
-             ((ioperator)-1)*( npatches ) *(npatches) ]
-
-#define ld_Amatrix(ipatch,jpatch,ioperator)    \
-   ld_Amatrix_[ (((ipatch)-1) + ((jpatch)-1)*npatches) +  \
-             ((ioperator)-1)*( npatches ) *(npatches) ]
-
-
-   IntegerType *left_patch_start_ = (IntegerType *) malloc( sizeof(IntegerType)*(npatches+1) );
-   assert( left_patch_start_ != NULL );
-#define left_patch_start(ipatch) left_patch_start_[(ipatch)-1]
-
+   IntegerType *left_patch_start_ = new IntegerType[npatches+1];
+   
    IntegerType istart = 1;
    for(ipatch=1; ipatch <= npatches; ipatch++) {
-      total_left_size += left_patch_size(ipatch);
+      total_left_size += left_patch_size_[ipatch-1];
 
-      left_patch_start(ipatch) = istart;
-      istart += left_patch_size(ipatch);
+      left_patch_start_[ipatch-1] = istart;
+      istart += left_patch_size_[ipatch-1];
       };
 
    IntegerType nrow_Abatch = total_left_size;
    IntegerType ncol_Abatch = total_left_size;
    
-   FpType *Abatch_ = (FpType *) malloc( (sizeof( FpType ) * (nrow_Abatch)) * 
-                                           (ncol_Abatch) * noperator);
-   
-   assert( Abatch_ != NULL );
 
-   IntegerType *ld_Amatrix_ = (IntegerType *) malloc( (sizeof(IntegerType *) * (npatches)) *
-                                     (npatches) * noperator );
-   assert( ld_Amatrix_ != NULL );
+   FpType *Abatch = new FpType[nrow_Abatch*ncol_Abatch*noperator];
 
-   FpType **Amatrix_ = (FpType **) malloc( (sizeof(FpType *)*(npatches)) * 
-                                          (npatches) * noperator);
+   IntegerType *ld_Amatrix_ = new IntegerType[npatches*npatches*noperator];
 
-   assert( Amatrix_ != NULL );
-
-
-
-
+   FpType **Amatrix_ = new FpType*[npatches*npatches*noperator];
 
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ipatch=1; ipatch <= npatches; ipatch++) {
 
-      FpType *Amat_ = &(Abatch(ipatch,jpatch,ioperator));
+      FpType *Amat_ = &(Abatch[f1(ipatch,jpatch,ioperator,nrow_Abatch,ncol_Abatch)]);
 
-      IntegerType ia_start = left_patch_start(ipatch);
-      IntegerType ja_start = left_patch_start(jpatch);
+      IntegerType ia_start = left_patch_start_[ipatch-1];
+      IntegerType ja_start = left_patch_start_[jpatch-1];
 
-      IntegerType nrow = left_patch_size(ipatch);
-      IntegerType ncol = left_patch_size(jpatch);
+      IntegerType nrow = left_patch_size_[ipatch-1];
+      IntegerType ncol = left_patch_size_[jpatch-1];
       IntegerType ld_Amat = nrow;
-#define Amat(i,j) Amat_[ ((i)-1) + ((j)-1)*ld_Amat]
 
-      ld_Amatrix( ipatch, jpatch, ioperator) = left_patch_size(ipatch);
-      Amatrix(ipatch,jpatch,ioperator) = Amat_;
+      ld_Amatrix_[f3(ipatch, jpatch, ioperator, npatches)] = left_patch_size_[ipatch-1];
+      Amatrix_[f2(ipatch, jpatch, ioperator, npatches)] = Amat_;
 
 
       IntegerType i=0;
@@ -91,7 +78,7 @@ void setup_matrix( const IntegerType noperator,
          dval += ( (double) (ioperator-1)) *
                  ( (double) total_left_size) *
                  ( (double) total_left_size);
-         Amat(i,j) = makeFloat(dval,-dval);
+	   Amat_[ ((i)-1) + ((j)-1)*ld_Amat] = makeFloat(dval,-dval);
          };
          };
      
@@ -101,16 +88,38 @@ void setup_matrix( const IntegerType noperator,
       };
       };
 
-
-
-
-   free( left_patch_start_ );
-
-   assert(p_Amatrix_ != NULL );
-   assert(p_ld_Amatrix_ != NULL );
+   delete[] left_patch_start_;
 
    *p_Amatrix_ = Amatrix_;
    *p_ld_Amatrix_ = ld_Amatrix_;
 }
 
+
+int f1(const IntegerType& ipatch, 
+	const IntegerType& jpatch, 
+	const IntegerType& ioperator,
+	const IntegerType& nrow_Abatch, 
+	const IntegerType& ncol_Abatch) 
+{
+  int myint = (((ipatch)-1)+((jpatch)-1)*nrow_Abatch) + ((long)((ioperator)-1)*(nrow_Abatch) * (ncol_Abatch));
+  return myint;
+}
+
+int f2(const IntegerType& ipatch,
+	const IntegerType& jpatch,
+	const IntegerType& ioperator,
+	const IntegerType& npatches) 
+{
+  int myint = (((ipatch)-1) + ((jpatch)-1)*npatches) + ((ioperator)-1)*( npatches ) *(npatches);
+  return myint;
+}
+
+int f3(const IntegerType& ipatch,
+	const IntegerType& jpatch,
+	const IntegerType& ioperator,
+	const IntegerType& npatches) 
+{
+  int myint = (((ipatch)-1) + ((jpatch)-1)*npatches) + ((ioperator)-1)*( npatches ) *(npatches);
+  return myint;
+}
 

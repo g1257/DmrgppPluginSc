@@ -22,21 +22,11 @@
 #define dmrg_get_wtime() (   ((double) clock())/CLOCKS_PER_SEC )
 #endif
 
-
-
-
-
-
-
-
-
-#ifndef ICEIL
-#define ICEIL( x, n)  (( (x) + (n)-1 )/(n))
-#endif
-
-#ifndef indx2f
-#define indx2f(i,j,lda)  (((i)-1) + ((j)-1)*(lda))
-#endif
+int MIN(const IntegerType& x,const IntegerType& y);
+int MAX(const IntegerType& x,const IntegerType& y);
+int indx2f(const IntegerType& i,const IntegerType& j,const IntegerType& lda);
+int ICEIL(const IntegerType& x,const IntegerType& n);
+int index3(const IntegerType& ipatch,const IntegerType& jpatch,const IntegerType& ioperator,const IntegerType& npatches);
 
 #ifdef __cplusplus
 extern "C" {

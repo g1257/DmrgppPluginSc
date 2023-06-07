@@ -5,22 +5,17 @@
 
 #include <math.h>
 
-#ifndef MIN
-#define MIN(x,y) (((x) < (y))?(x):(y))
-#endif
-
-#ifndef MAX
-#define MAX(x,y) (((x) > (y))?(x):(y))
-#endif
-
 #ifndef MOD
 #define MOD(x,y) ((x)%(y))
 #endif
 
+int indx2f2(const int& i,const int& j,const int& lda);
+
+/*
 #ifndef indx2f
 #define indx2f(i,j,lda)  (((i)-1) + ((j)-1)*(lda))
 #endif
-
+*/
 #ifdef __cplusplus
 extern "C" {
 #endif

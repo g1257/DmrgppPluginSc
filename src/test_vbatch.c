@@ -113,26 +113,19 @@ IntegerType main(IntegerType argc, char *argv[])
  IntegerType right_patch_up_[ max_patches_dim];
  IntegerType right_patch_down_[ max_patches_dim];
 #else
- IntegerType *left_patch_size_ = (IntegerType *) malloc( sizeof(IntegerType)*(max_patches_dim+1) );
- IntegerType *left_patch_up_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
- IntegerType *left_patch_down_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
 
- IntegerType *right_patch_size_ = (IntegerType *) malloc( sizeof(IntegerType)*(max_patches_dim+1) );
- IntegerType *right_patch_up_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
- IntegerType *right_patch_down_ = (IntegerType *) malloc( sizeof(IntegerType)*max_patches_dim );
+ IntegerType *left_patch_size_= new IntegerType[max_patches_dim+1];
+ IntegerType *left_patch_up_ = new IntegerType[max_patches_dim];
+ IntegerType *left_patch_down_ = new IntegerType[max_patches_dim];
 
- assert( left_patch_size_ != NULL );
- assert( left_patch_up_ != NULL );
- assert( left_patch_down_ != NULL );
-
- assert( right_patch_size_ != NULL );
- assert( right_patch_up_ != NULL );
- assert( right_patch_down_ != NULL );
+ IntegerType *right_patch_size_= new IntegerType[max_patches_dim+1];
+ IntegerType *right_patch_up_ = new IntegerType[max_patches_dim];
+ IntegerType *right_patch_down_ = new IntegerType[max_patches_dim];
  
 #endif
 
-#define left_patch_size(i) left_patch_size_[(i)-1]
-#define right_patch_size(i) right_patch_size_[(i)-1]
+//#define left_patch_size(i) left_patch_size_[(i)-1]
+//#define right_patch_size(i) right_patch_size_[(i)-1]
 
 /* 
   {
@@ -173,8 +166,8 @@ IntegerType main(IntegerType argc, char *argv[])
  {
  IntegerType ipatch = 0;
  for(ipatch=1; ipatch <= npatches; ipatch++) {
-     IntegerType nrowX = right_patch_size(ipatch);
-     IntegerType ncolX = left_patch_size(ipatch);
+     IntegerType nrowX = right_patch_size_[ipatch-1];
+     IntegerType ncolX = left_patch_size_[ipatch-1];
      xy_size += (nrowX * ncolX );
      };
  }
@@ -194,7 +187,7 @@ IntegerType main(IntegerType argc, char *argv[])
    IntegerType ipatch=0;
    for(ipatch=1; ipatch  <= npatches; ipatch++) {
      printf("ipatch=%d, left_patch_size=%d, right_patch_size=%d\n",
-             ipatch, left_patch_size(ipatch), right_patch_size(ipatch) );
+             ipatch, left_patch_size_[ipatch-1], right_patch_size_[ipatch-1] );
      };
     fflush(stdout);
   }
@@ -473,16 +466,16 @@ IntegerType main(IntegerType argc, char *argv[])
 #endif
 
 
- free(left_patch_size_);
- free(left_patch_up_);
- free(left_patch_down_);
+ delete[] left_patch_size_;
+ delete[] left_patch_up_;
+ delete[] left_patch_down_;
 
- free(right_patch_size_);
- free(right_patch_up_);
- free(right_patch_down_);
+ delete[] right_patch_size_;
+ delete[] right_patch_up_;
+ delete[] right_patch_down_;
  
- free(ld_Amatrix);
- free(ld_Bmatrix);
+ delete[] ld_Amatrix;
+ delete[] ld_Bmatrix;
  free(nC_);
  free(ld_pAbatch_);
 // free(pBbatch_); 

@@ -2,24 +2,11 @@
 #include <assert.h>
 #include "dmrg_types.h"
 #include <math.h>
-
+#include <iostream>
 #include "dmrg_vbatch.h"
 #include "dmrg_lapack.h"
 #include "setup_sparse_batch.h"
 #include "setup_nC.h"
-
-#ifndef MIN
-#define MIN(x,y)  (((x) < (y))?(x):(y))
-#endif
-
-
-#define index3(ipatch,jpatch,ioperator) \
-   (  (  ((ipatch)-1) + (((jpatch)-1)*(npatches))  ) + \
-         ( ((ioperator)-1)*((npatches)*(npatches)) )   )
-
-#define gnnz_A(ipatch,jpatch,ioperator)  gnnz_A_[index3(ipatch,jpatch,ioperator)]
-
-#define gnnz_B(ipatch,jpatch,ioperator) gnnz_B_[ index3(ipatch,jpatch,ioperator)]
 
 void setup_sparse_batch( 
                    IntegerType noperator,
@@ -51,28 +38,14 @@ void setup_sparse_batch(
                    FpType ***pgBbatch, IntegerType **pld_gBbatch
 
                     )
-#define left_patch_size(ipatch) left_patch_size_[ (ipatch)-1]
-#define right_patch_size(ipatch) right_patch_size_[ (ipatch)-1]
-
-#define left_patch_start(ipatch) left_patch_start_[ (ipatch)-1]
-#define right_patch_start(ipatch) right_patch_start_[ (ipatch)-1]
-
-#define xy_patch_start(ipatch) xy_patch_start_[ (ipatch)-1]
-
-#define hAbatch(i,j)  hAbatch_[indx2f(i,j,ld_Abatch)]
-#define hBbatch(i,j)  hBbatch_[indx2f(i,j,ld_Bbatch)]
+//#define hAbatch(i,j)  hAbatch_[indx2f(i,j,ld_Abatch)]
+//#define hBbatch(i,j)  hBbatch_[indx2f(i,j,ld_Bbatch)]
 
 /*
  ---------------------------------------------------------
  returns the FpType *poIntegerTypeer to the Amat or Bmat matrices
  ---------------------------------------------------------
 */
-#define Amatrix(ipatch,jpatch,ioperator) Amatrix_[  index3(ipatch,jpatch,ioperator) ]
-#define Bmatrix(ipatch,jpatch,ioperator) Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
-
-#define ld_Amatrix(ipatch,jpatch,ioperator) ld_Amatrix_[  index3(ipatch,jpatch,ioperator) ]
-#define ld_Bmatrix(ipatch,jpatch,ioperator) ld_Bmatrix_[  index3(ipatch,jpatch,ioperator) ]
-
 {
   const IntegerType idebug = 1;
   const IntegerType ialign = 32;
@@ -97,11 +70,11 @@ void setup_sparse_batch(
   {
    IntegerType ipatch = 0;
    for(ipatch=1; ipatch <=  npatches; ipatch++) {
-      left_sum_state += left_patch_size(ipatch);
-      right_sum_state += right_patch_size(ipatch);
+      left_sum_state += left_patch_size_[ipatch-1];
+      right_sum_state += right_patch_size_[ipatch-1];
 
-      assert( left_patch_size(ipatch) >= 1);
-      assert( right_patch_size(ipatch) >= 1);
+      assert( left_patch_size_[ipatch-1] >= 1);
+      assert( right_patch_size_[ipatch-1] >= 1);
       };
 
    assert( left_sum_state >= 1);
@@ -114,30 +87,29 @@ void setup_sparse_batch(
              left_sum_state,   right_sum_state );
      };
 
-
-  IntegerType *left_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
-  IntegerType *right_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
-  IntegerType *xy_patch_start_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1));
+  IntegerType *left_patch_start_ = new IntegerType[npatches+1];
+  IntegerType *right_patch_start_ = new IntegerType[npatches+1];
+  IntegerType *xy_patch_start_ = new IntegerType[npatches+1];
 
   assert( left_patch_start_ != NULL );
   assert( right_patch_start_ != NULL );
   assert( xy_patch_start_ != NULL );
-
-  left_patch_start(1) = 1;
+  
+  left_patch_start_[0] = 1;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-    left_patch_start(ipatch+1) = left_patch_start(ipatch) + left_patch_size(ipatch);
+    left_patch_start_[ipatch] = left_patch_start_[ipatch-1] + left_patch_size_[ipatch-1];
     };
 
-  right_patch_start(1) = 1;
+  right_patch_start_[0] = 1;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-    right_patch_start(ipatch+1) = right_patch_start(ipatch) + right_patch_size(ipatch);
+    right_patch_start_[ipatch] = right_patch_start_[ipatch-1] + right_patch_size_[ipatch-1];
     };
     
-  xy_patch_start(1) = 1;
+  xy_patch_start_[0] = 1;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-     IntegerType nrowX = right_patch_size(ipatch);
-     IntegerType ncolX = left_patch_size(ipatch);
-     xy_patch_start(ipatch+1) = xy_patch_start(ipatch) + (nrowX*ncolX);
+     IntegerType nrowX = right_patch_size_[ipatch-1];
+     IntegerType ncolX = left_patch_size_[ipatch-1];
+     xy_patch_start_[ipatch] = xy_patch_start_[ipatch-1] + (nrowX*ncolX);
      };
 
     
@@ -149,8 +121,8 @@ void setup_sparse_batch(
      in block (ipatch,jpatch)
      --------------------------------
    */
-#define nC(i,j)  nC_[ indx2f(i,j,npatches)]
-   IntegerType *nC_ = (IntegerType *) malloc(sizeof(IntegerType)*npatches*npatches);
+
+   IntegerType *nC_ = new IntegerType[npatches*npatches];
    assert( nC_ != NULL );
 
    setup_nC( noperator, 
@@ -159,15 +131,14 @@ void setup_sparse_batch(
              Bmatrix_, ld_Bmatrix_,
              left_patch_size_, 
              right_patch_size_,
-
              /*
               * ------------
               * IntegerTypeent(inout)
               * ------------
               */
-             &(nC(1,1)),
-             &(gnnz_A(1,1,1)),
-             &(gnnz_B(1,1,1))
+             &(nC_[indx2f(1,1,npatches)]),
+             &(gnnz_A_[index3(1,1,1,npatches)]),
+             &(gnnz_B_[index3(1,1,1,npatches)])
               );
 
 
@@ -177,24 +148,23 @@ void setup_sparse_batch(
    setup storage for gAbatch{ipatch}, gBbatch{ipatch}
    -------------------------------------------------- 
    */
-  IntegerType *ld_gAbatch_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1) );
-  IntegerType *ld_gBbatch_ = (IntegerType *) malloc(sizeof(IntegerType)*(npatches+1) );
+
+  IntegerType *ld_gAbatch_ = new IntegerType[npatches+1];
+  IntegerType *ld_gBbatch_ = new IntegerType[npatches+1];
   assert( ld_gAbatch_ != NULL );
   assert( ld_gBbatch_ != NULL );
-#define ld_gAbatch(ipatch) ld_gAbatch_[(ipatch)-1]
-#define ld_gBbatch(ipatch) ld_gBbatch_[(ipatch)-1]
 
   {
   IntegerType ipatch = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-    IntegerType nrowA = left_patch_size(ipatch);
-    IntegerType nrowB = right_patch_size(ipatch);
+    IntegerType nrowA = left_patch_size_[ipatch-1];
+    IntegerType nrowB = right_patch_size_[ipatch-1];
 
-    ld_gAbatch(ipatch) = ialign * ICEIL( nrowA, ialign);
-    ld_gBbatch(ipatch) = ialign * ICEIL( nrowB, ialign);
+    ld_gAbatch_[ipatch-1] = ialign * ICEIL( nrowA, ialign);
+    ld_gBbatch_[ipatch-1] = ialign * ICEIL( nrowB, ialign);
 
-    assert( (1 <= nrowA) && (nrowA <= ld_gAbatch(ipatch)) );
-    assert( (1 <= nrowB) && (nrowB <= ld_gBbatch(ipatch)) );
+    assert( (1 <= nrowA) && (nrowA <= ld_gAbatch_[ipatch-1]) );
+    assert( (1 <= nrowB) && (nrowB <= ld_gBbatch_[ipatch-1]) );
     };
   };
 
@@ -208,28 +178,26 @@ void setup_sparse_batch(
 
   IntegerType Abatch_sizes_[npatches];
   IntegerType Bbatch_sizes_[npatches];
-#define Abatch_sizes(ipatch) Abatch_sizes_[(ipatch)-1]
-#define Bbatch_sizes(ipatch) Bbatch_sizes_[(ipatch)-1]
   {
   IntegerType ipatch = 0;
   IntegerType jpatch = 0;
 
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-    Abatch_sizes(ipatch) = 0;
-    Bbatch_sizes(ipatch) = 0;
+    Abatch_sizes_[ipatch-1] = 0;
+    Bbatch_sizes_[ipatch-1] = 0;
 
     for(jpatch=1; jpatch <= npatches; jpatch++) {
-       IntegerType nconnection = nC(ipatch,jpatch);
+       IntegerType nconnection = nC_[indx2f(ipatch,jpatch,npatches)];
        if (nconnection >= 1) {
            /*
             ----------------------------
             accumulate number of columns
             ----------------------------
             */
-           IntegerType ncolA = left_patch_size(jpatch);
-           IntegerType ncolB = right_patch_size(jpatch);
-           Abatch_sizes(ipatch) +=  (nconnection * ncolA);
-           Bbatch_sizes(ipatch) +=  (nconnection * ncolB);
+           IntegerType ncolA = left_patch_size_[jpatch-1];
+           IntegerType ncolB = right_patch_size_[jpatch-1];
+           Abatch_sizes_[ipatch-1] +=  (nconnection * ncolA);
+           Bbatch_sizes_[ipatch-1] +=  (nconnection * ncolB);
            };
         };
      /*
@@ -237,10 +205,9 @@ void setup_sparse_batch(
       total number of entries
       -----------------------
       */
-     Abatch_sizes(ipatch) *= ld_gAbatch(ipatch);
-     Bbatch_sizes(ipatch) *= ld_gBbatch(ipatch);
-//	 Abatch_sizes(ipatch) *= 2;
-//     Bbatch_sizes(ipatch) *= 2;
+     Abatch_sizes_[ipatch-1] *= ld_gAbatch_[ipatch-1];
+     Bbatch_sizes_[ipatch-1] *= ld_gBbatch_[ipatch-1];
+
   }; /* end for ipatch */
 
   };
@@ -254,8 +221,8 @@ void setup_sparse_batch(
   {
   IntegerType ipatch = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-     sum_Abatch_sizes += Abatch_sizes(ipatch);
-     sum_Bbatch_sizes += Bbatch_sizes(ipatch);
+     sum_Abatch_sizes += Abatch_sizes_[ipatch-1];
+     sum_Bbatch_sizes += Bbatch_sizes_[ipatch-1];
      };
   };
  /*
@@ -267,13 +234,10 @@ void setup_sparse_batch(
   Moreover, all from a very large contiguous block of memory
   -----------------------------------
   */
-
-#define gAbatch(ipatch) gAbatch_[(ipatch)-1]
-#define gBbatch(ipatch) gBbatch_[(ipatch)-1]
-
-  FpType ** gAbatch_ = (FpType **) malloc( sizeof(FpType *) * npatches );
-  FpType ** gBbatch_ = (FpType **) malloc( sizeof(FpType *) * npatches );
-
+ 
+  FpType** gAbatch_ = new FpType*[npatches];
+  FpType** gBbatch_ = new FpType*[npatches];
+  
 //  printf("sizeof(FbType)=%lf \n",double(sizeof(FpType)));
 
   assert( gAbatch_ != NULL );
@@ -281,19 +245,20 @@ void setup_sparse_batch(
 
   nbytes_Abatch = sizeof(FpType) * sum_Abatch_sizes;
   nbytes_Bbatch = sizeof(FpType) * sum_Bbatch_sizes;
-  FpType *pAmem = (FpType *) dmrg_malloc( nbytes_Abatch );
-  FpType *pBmem = (FpType *) dmrg_malloc( nbytes_Bbatch );
+  FpType *pAmem = new FpType[sum_Abatch_sizes];
+  FpType *pBmem = new FpType[sum_Bbatch_sizes];
   assert( pAmem != NULL );
   assert( pBmem != NULL );
+
   {
   IntegerType ipatch = 0;
   long ipA = 0;
   long ipB = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
-     gAbatch(ipatch) = &(pAmem[ipA]);
-	 ipA += Abatch_sizes(ipatch);
-     gBbatch(ipatch) = &(pBmem[ipB]);
-	 ipB += Bbatch_sizes(ipatch);
+     gAbatch_[ipatch-1] = &(pAmem[ipA]);
+	 ipA += Abatch_sizes_[ipatch-1];
+     gBbatch_[ipatch-1] = &(pBmem[ipB]);
+	 ipB += Bbatch_sizes_[ipatch-1];
      };
   };
 
@@ -326,30 +291,35 @@ void setup_sparse_batch(
     */
 
    for(ipatch=1; ipatch <= npatches; ipatch++) {
-    FpType *Adest = gAbatch(ipatch);
-    FpType *Bdest = gBbatch(ipatch);
+    FpType *Adest = gAbatch_[ipatch-1];
+    FpType *Bdest = gBbatch_[ipatch-1];
 
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ioperator=1; ioperator <= noperator; ioperator++) {
-      FpType *Asrc = Amatrix(ipatch,jpatch,ioperator);
-      FpType *Bsrc = Bmatrix(ipatch,jpatch,ioperator);
+
+	  int AdestSize = sizeof(Adest) / sizeof(FpType*);
+	  int myind3 =  index3(ipatch,jpatch,ioperator,npatches);
+	  std::cout << AdestSize << " " << myind3 << "\n";
+
+      FpType *Asrc = Amatrix_[index3(ipatch,jpatch,ioperator,npatches)];
+      FpType *Bsrc = Bmatrix_[index3(ipatch,jpatch,ioperator,npatches)];
       
-      IntegerType nrowA = left_patch_size(ipatch);
-      IntegerType ncolA = left_patch_size(jpatch);
+      IntegerType nrowA = left_patch_size_[ipatch-1];
+      IntegerType ncolA = left_patch_size_[jpatch-1];
 
-      IntegerType nrowB = right_patch_size(ipatch);
-      IntegerType ncolB = right_patch_size(jpatch);
+      IntegerType nrowB = right_patch_size_[ipatch-1];
+      IntegerType ncolB = right_patch_size_[jpatch-1];
 
-      IntegerType nnz_Amat = gnnz_A(ipatch,jpatch,ioperator);
-      IntegerType nnz_Bmat = gnnz_B(ipatch,jpatch,ioperator);
+      IntegerType nnz_Amat = gnnz_A_[index3(ipatch,jpatch,ioperator,npatches)];
+      IntegerType nnz_Bmat = gnnz_B_[index3(ipatch,jpatch,ioperator,npatches)];
 
       IntegerType has_work = (nnz_Amat >= 1) && (nnz_Bmat >= 1);
       if (has_work) {
         char uplo = ' ';
         IntegerType m = nrowA;
         IntegerType n = ncolA;
-        IntegerType ld1 = ld_Amatrix(ipatch,jpatch,ioperator);
-        IntegerType ld2 = ld_gAbatch(ipatch);
+        IntegerType ld1 = ld_Amatrix_[index3(ipatch,jpatch,ioperator,npatches)];
+        IntegerType ld2 = ld_gAbatch_[ipatch-1];
 
         IntegerType isok = (1 <= m) && (1 <= n) && (m <= ld1) && (m <= ld2);
         assert( isok );
@@ -369,9 +339,9 @@ void setup_sparse_batch(
         char uplo = ' ';
         IntegerType m = nrowB;
         IntegerType n = ncolB;
-        IntegerType ld1 = ld_Bmatrix(ipatch,jpatch,ioperator);
-        IntegerType ld2 = ld_gBbatch(ipatch);
- 
+        IntegerType ld1 = ld_Bmatrix_[index3(ipatch,jpatch,ioperator,npatches)];
+        IntegerType ld2 = ld_gBbatch_[ipatch-1];
+
         IntegerType isok = (1 <= m) && (1 <= n) && (m <= ld1) && (m <= ld2);
         assert(isok);
 
