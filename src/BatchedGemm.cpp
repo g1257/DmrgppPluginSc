@@ -1,158 +1,114 @@
 #include "dmrg_vbatch.h"
-#include "setup_vbatch.h"
-#include "setup_sparse_batch.h"
-
+//#include "setup_sparse_batch.h"
 #include "BatchedGemm.h"
 
-BatchedGemm<FpType>::BatchedGemm(int noperator,
-                                 int npatches,
-                                 int *left_patch_size,
-                                 int *right_patch_size,
-                                 FpType **Amatrix,
-                                 int *ld_Amatrix,
-                                 FpType **Bmatrix,
-                                 int *ld_Bmatrix)
+template<typename T>
+BatchedGemm<T>::BatchedGemm(SizeType noperator,
+                            SizeType npatches,
+                            SizeType ld_Abatch,
+                            SizeType ld_Bbatch,
+                            T** Amatrix,
+                            SizeType ld_Amatrix,
+                            T** Bmatrix,
+                            SizeType ld_Bmatrix)
+    : noperator_(noperator),
+      npatches_(npatches),
+      ld_Abatch_(0),
+      ld_Bbatch_(0)	
 {
+	//	dmrg_init();
 
-	dmrg_init();
-
-	noperator_ = noperator;
-	npatches_ = npatches;
-
-	Abatch_ = 0; ld_Abatch_ = 0;
-
-	Bbatch_ = 0; ld_Bbatch_ = 0;
-
-	left_patch_start_ = 0;
-	right_patch_start_ = 0;
-	xy_patch_start_ = 0;
-
+	std::cout << "noperator=" << noperator << "\n";
+	std::cout << "npatches=" << npatches << "\n";
+	std::cout << "ld_Abatch=" << ld_Abatch << "\n";
+	std::cout << "ld_Bbatch=" << ld_Bbatch << "\n";
+	std::cout << "ld_Amatrix=" << ld_Amatrix << "\n";
+	std::cout << "ld_Bmatrix=" << ld_Amatrix << "\n";
+	
 	const bool use_sparse =  true;
 	if (use_sparse) {
-		nC_ =  0;
 		gAbatch_ = 0;
 		gBbatch_ = 0;
-		ld_gAbatch_ = 0;
-		ld_gBbatch_ = 0;
-
-
+		/*
 		setup_sparse_batch(
-		            noperator,
-		            npatches,
+					noperator,
+					npatches,
+					left_patch_size,
+					right_patch_size,
+					Amatrix,
+				ld_Amatrix,
+					Bmatrix,
+				ld_Bmatrix,
+					left_patch_start_,
+					right_patch_start_,
+					xy_patch_start_,
+					nC_,
+					gAbatch_,
+				ld_gAbatch_,
+					gBbatch_,
+				ld_gBbatch);
+		*/
 
-		            /*
-					            ----------
-					            intent(in)
-					            ----------
-					            */
-		            left_patch_size,
-		            right_patch_size,
-
-		            Amatrix, ld_Amatrix,
-		            Bmatrix, ld_Bmatrix,
-
-		            /*
-					            -----------
-					            intent(out)
-					            -----------
-					            */
-
-		            &left_patch_start_,
-		            &right_patch_start_,
-		            &xy_patch_start_,
-
-		            &nC_,
-		            &gAbatch_, &ld_gAbatch_,
-		            &gBbatch_, &ld_gBbatch_
-
-		            );
-
-	}
-	else {
+	} else {
+		/*
 		setup_vbatch(
-		            noperator,
-		            npatches,
-		            left_patch_size,
-		            right_patch_size,
-		            &left_patch_start_,
-		            &right_patch_start_,
-		            &xy_patch_start_,
-		            &Abatch_, &ld_Abatch_,
-		            &Bbatch_, &ld_Bbatch_,
-		            Amatrix, ld_Amatrix,
-		            Bmatrix, ld_Bmatrix);
+					noperator,
+					npatches,
+					left_patch_size,
+					right_patch_size,
+					left_patch_start_,
+					right_patch_start_,
+					xy_patch_start_,
+					Abatch_,
+				ld_Abatch_,
+					Bbatch_,
+				ld_Bbatch_,
+					Amatrix,
+				ld_Amatrix,
+					Bmatrix,
+				ld_Bmatrix);
+*/
 	}
 }
 
-BatchedGemm<FpType>::~BatchedGemm() {
-
-	const bool use_sparse =  true;
-	if (use_sparse) {
-		unsetup_sparse_batch(
-		            &left_patch_start_,
-		            &right_patch_start_,
-		            &xy_patch_start_,
-		            &nC_,
-		            &gAbatch_, &ld_gAbatch_,
-		            &gBbatch_, &ld_gBbatch_
-		            );
-	}
-	else  {
-		unsetup_vbatch(
-		            &left_patch_start_,
-		            &right_patch_start_,
-		            &xy_patch_start_,
-		            &Abatch_,
-		            &Bbatch_
-		            );
-	}
-
-}
-
-void BatchedGemm<FpType>::apply_Htarget(FpType *vin, FpType *vout)
+template<typename T>
+void BatchedGemm<T>::apply_Htarget(T *vin, T *vout)
 {
 	const bool use_sparse =  true;
 	if (use_sparse) {
+		/*
 		apply_Htarget_sparse(
 		            noperator_,
 		            npatches_,
 		            left_patch_start_,
 		            right_patch_start_,
 		            xy_patch_start_,
-
 		            nC_,
 		            gAbatch_, ld_gAbatch_,
 		            gBbatch_, ld_gBbatch_,
-
 		            vin,
 		            vout
 		            );
+		*/
 
 	}
 	else {
+		/*
 		apply_Htarget_vbatch(
-		            noperator_,
-		            npatches_,
-		            left_patch_start_,
-		            right_patch_start_,
-		            xy_patch_start_,
+					noperator_,
+					npatches_,
+					left_patch_start_,
+					right_patch_start_,
+					xy_patch_start_,
 
-		            Abatch_, ld_Abatch_,
-		            Bbatch_, ld_Bbatch_,
-		            vin,
-		            vout);
+					Abatch_, ld_Abatch_,
+					Bbatch_, ld_Bbatch_,
+					vin,
+					vout);
+		*/
 	}
 
 }
 
-#if defined(USE_COMPLEX_Z)
-
-template class BatchedGemm<double>;
-
-#else
-
-#include<complex>
-template<> class BatchedGemm<std::complex<double> >;
-
-#endif
+template class BatchedGemm<MYTYPE>;
 

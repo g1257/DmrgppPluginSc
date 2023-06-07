@@ -15,19 +15,19 @@
 
 #if defined(USE_COMPLEX_Z)
 
-#define MAGMA_FpType  magmaDoubleComplex
+#define MAGMA_T  magmaDoubleComplex
 
 #elif defined(USE_COMPLEX_C)
 
-#define MAGMA_FpType  magmaFloatComplex
+#define MAGMA_T  magmaFloatComplex
 
 #elif defined(USE_FLOAT)
 
-#define MAGMA_FpType  float
+#define MAGMA_T  float
 
 #else
 
-#define MAGMA_FpType double
+#define MAGMA_T double
 
 #endif
 
@@ -38,7 +38,6 @@
  * -------------------
  */
 
-#ifdef __cplusplus
 
 static 
 void magmablas_Xgemm_vbatched_max_nocheck(
@@ -286,11 +285,6 @@ void magmablas_Xgemm_vbatched(
             batchCount, queue 
             );
     }
-
-
-
-
-
 
 static
 void magmablas_Xgemm_vbatched(
@@ -562,13 +556,8 @@ void magma_Xsetvector( magma_IntegerType_t n,
                        dB_dst, incy,
                        queue );
 }
-#else
 
 /*
- ----------------------
- No polymorphism in C99
- ----------------------
- */
 
   #if defined(USE_COMPLEX_Z)
   
@@ -623,5 +612,7 @@ void magma_Xsetvector( magma_IntegerType_t n,
 
 
 #endif
+*/
+
 
 #endif
