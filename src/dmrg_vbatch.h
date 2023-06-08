@@ -1,11 +1,7 @@
 #ifndef DMRG_VBATCH_H
 #define DMRG_VBATCH_H
 
-//#include <stdlib.h>
-//#include <stdio.h>
-//#include <assert.h>
-//#include <string.h>
-
+#include <assert.h>
 #include "Vector.h"
 #include "dmrg_types.h"
 
@@ -13,16 +9,11 @@
 #include "dmrg_mkl.h"
 #endif
 
-#ifdef _OPENMP
-#include <omp.h>
-#define dmrg_get_wtime() (omp_get_wtime())
-#else
-#include <time.h>
-#define dmrg_get_wtime() ( ((double) clock())/CLOCKS_PER_SEC )
-#endif
-
+double dmrg_get_wtime();
 
 typedef PsimagLite::Vector<IntegerType>::Type VectorIntegerType;
+typedef typename PsimagLite::Vector<char>::Type VectorCharType;
+typedef typename PsimagLite::Vector<SizeType>::Type VectorSizeType;
 
 SizeType MIN(const SizeType& x,const SizeType& y);
 SizeType MAX(const SizeType& x,const SizeType& y);
@@ -52,10 +43,6 @@ void dmrg_unset_readonly( void *devPtr, SizeType nbytes, IntegerType device);
 void dmrg_prefetch_to_device( void *unified_memory_ptr, SizeType nbytes, IntegerType idevice );
 
 #endif
-/*
-extern
-void *dmrg_malloc( const size_t alloc_size );
-*/
 
 template<typename T>	
 void dmrg_lacpy(  const char uplo,
@@ -88,24 +75,7 @@ template<typename T>
 void dmrg_dsetmatrix( const IntegerType m, const IntegerType n, 
                  const T *hA_src, const IntegerType lda, 
                        T *dB_dst, const IntegerType lddb );
-        
-template<typename T>	
-void dmrg_Xgemm_vbatch( char transa_array[],
-                        char transb_array[],
-                        VectorIntegerType  m_array,
-                        VectorIntegerType  n_array,
-                        VectorIntegerType  k_array,
-                        T alpha_array[],
-                        T* a_array[], 
-			VectorIntegerType    lda_array,
-                        T* b_array[], 
-			VectorIntegerType    ldb_array,
-                        T beta_array[],
-                        T* c_array[], 
-			IntegerType    ldc_array,
-                        IntegerType group_count, 
-                        VectorIntegerType group_size );
-
+       
 /*
 extern
 template<typename T>	
@@ -125,17 +95,33 @@ void apply_Htarget_vbatch(
 
 template<typename T>	
 void apply_Htarget_sparse( 
-                    IntegerType noperator,
-                    IntegerType npatches, 
-                    IntegerType left_patch_start_[],
-                    IntegerType right_patch_start_[],
-                    IntegerType xy_patch_start_[],
+                    SizeType noperator,
+                    SizeType npatches, 
+                    VectorSizeType left_patch_start_,
+                    VectorSizeType right_patch_start_,
+                    VectorSizeType xy_patch_start_,
+                    VectorSizeType nC_,
+                    std::vector<T*> gAbatch_, 
+		    VectorIntegerType& ld_gAbatch,
+                    std::vector<T*> gBbatch_, 
+		    VectorIntegerType& ld_gBbatch,
+                    T* X_,
+                    T* Y_);
 
-                    IntegerType nC_[],
-                    T *gAbatch_[], IntegerType ld_gAbatch[],
-                    T *gBbatch_[], IntegerType ld_gBbatch[],
-
-                    T X_[],
-                    T Y_[]);
-
+template<typename T>
+void dmrg_Xgemm_vbatch( VectorCharType ctransa_array,
+                        VectorCharType ctransb_array,
+                        VectorSizeType  m_array,
+                        VectorSizeType  n_array,
+                        VectorSizeType  k_array,
+                        std::vector<T> alpha_array,
+                        std::vector<T*> a_array,
+                        VectorSizeType    lda_array,
+                        std::vector<T*> b_array,
+                        VectorSizeType    ldb_array,
+                        std::vector<T> beta_array,
+                        std::vector<T*> c_array,
+                        VectorSizeType ldc_array,
+                        SizeType group_count,
+                        VectorSizeType group_size);
 #endif

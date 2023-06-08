@@ -1,44 +1,31 @@
 #ifndef SETUP_NC_H
-#define SETUP_NC_H 1
+#define SETUP_NC_H
 
 #include "dmrg_types.h"
 
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-extern
-void setup_nC( IntegerType noperator,
-               IntegerType npatches,
+template<typename T>
+void setup_nC(SizeType noperator,
+              SizeType npatches,
                /*
                 * ---------
-                * IntegerTypeent(in)
+                * Intent(in)
                 * ---------
                 */
-               FpType **Amatrix_, IntegerType *ld_Amatrix_,
-               FpType **Bmatrix_, IntegerType *ld_Bmatrix_,
-               IntegerType left_patch_size_[], /* sizes of left patches (INPUT) */
-               IntegerType right_patch_size_[], /* sizes of right patches (INPUT) */
-
-
-
+               const std::vector<T*>& Amatrix_, 
+	       const VectorSizeType& ld_Amatrix_,
+               const std::vector<T*>& Bmatrix_, 
+	       const VectorSizeType& ld_Bmatrix_,
+               const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+               const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                /*
                 * --------------------------------
-                * IntegerTypeent(out) but assume storage already allocated
+                * Intent(out) but assume storage already allocated
                 * --------------------------------
                 */
-               IntegerType nC_[],
-               IntegerType gnnz_A_[],
-               IntegerType gnnz_B_[]
+               VectorSizeType& nC_,
+               VectorSizeType& gnnz_A_,
+               VectorSizeType& gnnz_B_
              );
-
-
-#ifdef __cplusplus
-}
-#endif
-
-
 
 #endif
 

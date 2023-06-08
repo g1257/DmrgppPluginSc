@@ -1,53 +1,50 @@
 #include "dmrg_vbatch.h"
-//#include "setup_sparse_batch.h"
+#include "setup_sparse_batch.h"
 #include "BatchedGemm.h"
 
 template<typename T>
 BatchedGemm<T>::BatchedGemm(SizeType noperator,
-                            SizeType npatches,
-                            SizeType ld_Abatch,
-                            SizeType ld_Bbatch,
-                            T** Amatrix,
-                            SizeType ld_Amatrix,
-                            T** Bmatrix,
-                            SizeType ld_Bmatrix)
+                    	    SizeType npatches,
+                    	    VectorSizeType& left_patch_size,
+                    	    VectorSizeType& right_patch_size,
+                    	    const std::vector<T*>& Amatrix,
+                    	    VectorSizeType& ld_Amatrix,
+                    	    const std::vector<T*>& Bmatrix,
+                    	    VectorSizeType& ld_Bmatrix)
     : noperator_(noperator),
       npatches_(npatches),
       ld_Abatch_(0),
       ld_Bbatch_(0)	
 {
-	//	dmrg_init();
+	dmrg_init();
 
 	std::cout << "noperator=" << noperator << "\n";
 	std::cout << "npatches=" << npatches << "\n";
-	std::cout << "ld_Abatch=" << ld_Abatch << "\n";
-	std::cout << "ld_Bbatch=" << ld_Bbatch << "\n";
+	std::cout << "ld_Abatch=" << ld_Abatch_ << "\n";
+	std::cout << "ld_Bbatch=" << ld_Bbatch_ << "\n";
 	std::cout << "ld_Amatrix=" << ld_Amatrix << "\n";
 	std::cout << "ld_Bmatrix=" << ld_Amatrix << "\n";
 	
 	const bool use_sparse =  true;
 	if (use_sparse) {
-		gAbatch_ = 0;
-		gBbatch_ = 0;
-		/*
-		setup_sparse_batch(
-					noperator,
+
+		setup_sparse_batch<T>(noperator,
 					npatches,
 					left_patch_size,
 					right_patch_size,
 					Amatrix,
-				ld_Amatrix,
+					ld_Amatrix,
 					Bmatrix,
-				ld_Bmatrix,
+					ld_Bmatrix,
 					left_patch_start_,
 					right_patch_start_,
 					xy_patch_start_,
 					nC_,
 					gAbatch_,
-				ld_gAbatch_,
+					ld_gAbatch_,
 					gBbatch_,
-				ld_gBbatch);
-		*/
+					ld_gBbatch_);
+		
 
 	} else {
 		/*
@@ -72,25 +69,24 @@ BatchedGemm<T>::BatchedGemm(SizeType noperator,
 }
 
 template<typename T>
-void BatchedGemm<T>::apply_Htarget(T *vin, T *vout)
+void BatchedGemm<T>::apply_Htarget(T* vin, T* vout)
 {
 	const bool use_sparse =  true;
 	if (use_sparse) {
-		/*
-		apply_Htarget_sparse(
+		
+		apply_Htarget_sparse<T>(
 		            noperator_,
 		            npatches_,
 		            left_patch_start_,
 		            right_patch_start_,
 		            xy_patch_start_,
 		            nC_,
-		            gAbatch_, ld_gAbatch_,
-		            gBbatch_, ld_gBbatch_,
+		            gAbatch_, 
+			    ld_gAbatch_,
+		            gBbatch_, 
+			    ld_gBbatch_,
 		            vin,
-		            vout
-		            );
-		*/
-
+		            vout);
 	}
 	else {
 		/*
