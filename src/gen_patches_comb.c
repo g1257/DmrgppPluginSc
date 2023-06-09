@@ -7,7 +7,16 @@
 
 const int idebug = 0;
 
-int indx2f2(const int& i,const int& j,const int& lda)
+#ifndef MOD
+#define MOD(x,y) ((x)%(y))
+#endif
+
+
+SizeType MOD(const SizeType& x,const SizeType& y)
+{
+	return ((x)%(y));
+}
+SizeType indx2f2(const SizeType& i,const SizeType& j,const SizeType& lda)
 {
         return (((i)-1) + ((j)-1)*(lda));
 }

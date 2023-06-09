@@ -1,35 +1,31 @@
 #ifndef ESTIMATE_WORK_H
-#define ESTIMATE_WORK_H 1
+#define ESTIMATE_WORK_H 
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "Vector.h"
 
-extern
-void estimate_work( IntegerType npatches,
-                    IntegerType left_patch_size_[],
-                    IntegerType right_patch_size_[],
-                    IntegerType nC_[],
+typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
+
+void estimate_work( SizeType npatches,
+                    VectorSizeType& left_patch_size_,
+                    VectorSizeType& right_patch_size_,
+                    VectorSizeType& nC_,
                     double *ptotal_gflops,
                     double *pgmemA,
                     double *pgmemB,
                     double *pgmemBX,
                     double *pgmemXY
                     );
-extern
-void get_total_memory( IntegerType noperator, 
-                       IntegerType npatches,
-                       FpType **Amatrix_, IntegerType *ld_Amatrix_,
-                       FpType **Bmatrix_, IntegerType *ld_Bmatrix_,
-                       IntegerType left_patch_size_[],
-                       IntegerType right_patch_size_[],
-                       size_t *ptotal_memory_in_nbytes 
+
+template<typename T>
+void get_total_memory( SizeType noperator, 
+                       SizeType npatches,
+                       std::vector<T*>& Amatrix_, 
+		       VectorSizeType& ld_Amatrix_,
+                       std::vector<T*>& Bmatrix_, 
+		       VectorSizeType& ld_Bmatrix_,
+                       VectorSizeType& left_patch_size_,
+                       VectorSizeType& right_patch_size_,
+                       SizeType* ptotal_memory_in_nbytes 
                        );
-
-#ifdef __cplusplus
-}
-#endif
-
-
 
 #endif

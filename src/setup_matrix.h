@@ -1,23 +1,23 @@
 #ifndef SETUP_MATRIX_H
-#define SETUP_MATRIX_H 1
+#define SETUP_MATRIX_H 
 
 #include "dmrg_types.h"
+#include "Vector.h"
 
-#ifdef _cplusplus
-extern "C" {
+typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
+
+#if defined(USE_COMPLEX_Z)
+std::complex<double> makeFloat(double zr,double zi);
+#else
+double makeFloat(double zr,double zi);
 #endif
 
-extern 
-void setup_matrix( const IntegerType noperator,
-                     const IntegerType npatches,
-                     const IntegerType left_patch_size_[],
-                     FpType ***p_Amatrix,
-                     IntegerType **p_ld_matrix );
-
-
-#ifdef _cplusplus
-}
-#endif
+template<typename T>
+void setup_matrix(SizeType noperator,
+                  SizeType npatches,
+                  VectorSizeType& left_patch_size_,
+                  T*** p_Amatrix,
+                  VectorSizeType& ld_Amatrix_);
 
 #endif
                    

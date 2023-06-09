@@ -2,7 +2,11 @@
 
 int main() {
     	
+#if defined(USE_COMPLEX_Z)	
     typedef std::complex<double> MYTYPE;	
+#else
+    typedef double MYTYPE;    
+#endif
     typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
 
     SizeType noperator = 3;

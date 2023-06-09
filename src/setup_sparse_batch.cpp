@@ -16,8 +16,8 @@ void setup_sparse_batch(
                     IntegerTypeent(in)
                     ----------
                     */
-                   const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
-                   const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
+                   VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+                   VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                    const std::vector<T*>& Amatrix_,  /* array of pointers to small Amat matrices */
                    const VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<T*>& Bmatrix_,  /* array of pointers to small Bmat matrices */
@@ -27,14 +27,14 @@ void setup_sparse_batch(
                     IntegerTypeent(out)
                     -----------
                     */
-                   VectorSizeType& pleft_patch_start, /* cumulative sum  of left_patch_size (OUTPUT) */
-                   VectorSizeType& pright_patch_start, /* cumulative sum of right_patch_size (OUTPUT) */
-                   VectorSizeType& pxy_patch_start, /* cumulative sum of product patch size (OUTPUT) */
-                   VectorSizeType& pnC,
-                   std::vector<T*>& pgAbatch,
-                   VectorIntegerType& pld_gAbatch,
-                   std::vector<T*>& pgBbatch,
-                   VectorIntegerType& pld_gBbatch)		   
+                   VectorSizeType& left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
+                   VectorSizeType& right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
+                   VectorSizeType& xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
+                   VectorSizeType& nC_,
+                   std::vector<T*>& gAbatch_,
+                   VectorIntegerType& ld_gAbatch_,
+                   std::vector<T*>& gBbatch_,
+                   VectorIntegerType& ld_gBbatch_)		   
 /*
  ---------------------------------------------------------
  returns the T *pointer to the Amat or Bmat matrices
@@ -81,13 +81,7 @@ void setup_sparse_batch(
              left_sum_state,   right_sum_state );
      };
 
-//  IntegerType *left_patch_start_ = new IntegerType[npatches+1];
-  VectorSizeType left_patch_start_(npatches+1,0);
-//  IntegerType *right_patch_start_ = new IntegerType[npatches+1];
-  VectorSizeType right_patch_start_(npatches+1,0);  
-//  IntegerType *xy_patch_start_ = new IntegerType[npatches+1];
-  VectorSizeType xy_patch_start_(npatches+1,0);
-
+ 
   left_patch_start_[0] = 1;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
     left_patch_start_[ipatch] = left_patch_start_[ipatch-1] + left_patch_size_[ipatch-1];
@@ -104,18 +98,15 @@ void setup_sparse_batch(
      IntegerType ncolX = left_patch_size_[ipatch-1];
      xy_patch_start_[ipatch] = xy_patch_start_[ipatch-1] + (nrowX*ncolX);
      };
-
-    
-
-  /*
+  
+/*
      --------------------------------
      setup nC(1:npatches, 1:npatches)
      number of non-zero pairs of Amat(k), Bmat(k)
      in block (ipatch,jpatch)
      --------------------------------
-   */
+*/
 
-   VectorSizeType nC_(npatches*npatches,0);
 /*	    
    IntegerType *nC_ = new IntegerType[npatches*npatches];
    assert( nC_ != NULL );
@@ -148,10 +139,10 @@ void setup_sparse_batch(
    setup storage for gAbatch{ipatch}, gBbatch{ipatch}
    -------------------------------------------------- 
    */
-
+/*
   VectorIntegerType ld_gAbatch_(npatches+1,0);
   VectorIntegerType ld_gBbatch_(npatches+1,0); 
-
+*/
   {
   SizeType ipatch = 0;
   for(ipatch=1; ipatch <= npatches; ipatch++) {
@@ -233,8 +224,8 @@ void setup_sparse_batch(
   -----------------------------------
   */
  
-  std::vector<T*> gAbatch_(npatches,nullptr);
-  std::vector<T*> gBbatch_(npatches,nullptr);  
+//  std::vector<T*> gAbatch_(npatches,nullptr);
+//  std::vector<T*> gBbatch_(npatches,nullptr);  
 //  T** gAbatch_ = new T*[npatches];
 //  T** gBbatch_ = new T*[npatches];
   
@@ -385,15 +376,6 @@ void setup_sparse_batch(
 
   };
 
-  pleft_patch_start = left_patch_start_;
-  pright_patch_start = right_patch_start_;
-  pxy_patch_start = xy_patch_start_;
-
-  pnC = nC_;
-  pgAbatch = gAbatch_;
-  pgBbatch = gBbatch_;
-  pld_gAbatch = ld_gAbatch_;
-  pld_gBbatch = ld_gBbatch_;
 
   total_time += dmrg_get_wtime();
   if (idebug >= 1) {
@@ -416,8 +398,8 @@ template void setup_sparse_batch<MYTYPE>(
                     IntegerTypeent(in)
                     ----------
                     */
-                   const VectorSizeType&, /* sizes of left patches (INPUT) */
-                   const VectorSizeType&, /* sizes of right patches (INPUT) */
+                   VectorSizeType&, /* sizes of left patches (INPUT) */
+                   VectorSizeType&, /* sizes of right patches (INPUT) */
                    const std::vector<MYTYPE*>&,  /* array of pointers to small Amat matrices */
                    const VectorSizeType&,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<MYTYPE*>&,  /* array of pointers to small Bmat matrices */

@@ -54,25 +54,25 @@ void dmrg_lacpy(  const char uplo,
 void  dmrg_free( void *a_ptr );
 
 template<typename T>	
-void dmrg_dgetvector( const IntegerType n, 
+void dmrg_Xgetvector( const IntegerType n, 
                  const T *dx_src, const IntegerType incx, 
                        T *hy_dst, const IntegerType incy );
 
 
 template<typename T>
-void dmrg_dsetvector( const IntegerType n, 
+void dmrg_Xsetvector( const IntegerType n, 
                  const T *hx_src, const IntegerType incx, 
                        T *dy_dst, const IntegerType incy );
 
 
 template<typename T>	
-void dmrg_dgetmatrix( const IntegerType m, const IntegerType n, 
+void dmrg_Xgetmatrix( const IntegerType m, const IntegerType n, 
                  const T *dA_src, const IntegerType ldda, 
                        T *hB_dst, const IntegerType ldb );
 
 
 template<typename T>	
-void dmrg_dsetmatrix( const IntegerType m, const IntegerType n, 
+void dmrg_Xsetmatrix( const IntegerType m, const IntegerType n, 
                  const T *hA_src, const IntegerType lda, 
                        T *dB_dst, const IntegerType lddb );
        

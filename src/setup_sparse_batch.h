@@ -12,8 +12,8 @@ void setup_sparse_batch(
                     Intent(in)
                     ----------
                     */
-                   const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
-                   const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
+                   VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+                   VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                    const std::vector<T*>& Amatrix_,  /* array of pointers to small Amat matrices */
                    const VectorSizeType& ld_Amatirx_,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<T*>& Bmatrix_,  /* array of pointers to small Bmat matrices */
