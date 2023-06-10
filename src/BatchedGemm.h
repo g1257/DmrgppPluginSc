@@ -8,10 +8,11 @@
 template<typename T>
 class BatchedGemm {
 
+	typedef int IntegerType;
 	typedef std::vector<T> VectorType;
 	typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
 	typedef std::vector<T*> VectorPointerType;
-        typedef PsimagLite::Vector<IntegerType>::Type VectorIntegerType;
+	typedef PsimagLite::Vector<IntegerType>::Type VectorIntegerType;
 	
 public:
 
@@ -19,13 +20,13 @@ public:
 	            SizeType npatches,
 	            VectorSizeType& left_patch_size,
 	            VectorSizeType& right_patch_size,
-	            const std::vector<T*>& Amatrix,
+	            std::vector<T*>& Amatrix,
 	            VectorSizeType& ld_Amatrix,
-	            const std::vector<T*>& Bmatrix,
+	            std::vector<T*>& Bmatrix,
 	            VectorSizeType& ld_Bmatrix);
 
 	void apply_Htarget(T* vin,  T* vout);
-		
+
 private:
 
 	BatchedGemm(const BatchedGemm<T>&);

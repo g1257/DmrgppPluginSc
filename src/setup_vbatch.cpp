@@ -89,19 +89,19 @@ void print_nnz( SizeType noperator,
 template<typename T>
 void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
                    SizeType npatches,     /* number of patches (INPUT) */
-                   VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
-                   VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
+                   const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+                   const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                    VectorSizeType& left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
                    VectorSizeType& right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
                    VectorSizeType& xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
-                   std::vector<T*>& pAbatch,  /* Abatch matrix (OUTPUT) */
+                   std::vector<T>& pAbatch,  /* Abatch matrix (OUTPUT) */
                    SizeType& pld_Abatch, /* leading dimension of Abatch matrix (OUTPUT) */
-                   std::vector<T*>& pBbatch,  /* Bbatch matrix (OUTPUT) */
+                   std::vector<T>& pBbatch,  /* Bbatch matrix (OUTPUT) */
                    SizeType& pld_Bbatch, /*  leading dimension of Bbatch matrix (OUTPUT) */
                    const std::vector<T*>& Amatrix_,  /* array of pointers to small Amat matrices */
-                   VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
+                   const VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<T*>& Bmatrix_,  /* array of pointers to small Bmat matrices */
-                   VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
+                   const VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
                    )
 /*
  ---------------------------------------------------------
@@ -164,8 +164,11 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
   assert( Abatch_ != 0 );
   assert( Bbatch_ != 0 );
 */
-  std::vector<T*> Abatch_(ld_Abatch*ncol_Abatch,nullptr);
-  std::vector<T*> Bbatch_(ld_Abatch*ncol_Abatch,nullptr);
+  pAbatch.resize(ld_Abatch*ncol_Abatch,T(0.0));
+  pBbatch.resize(ld_Abatch*ncol_Abatch,T(0.0));
+  
+//  std::vector<T> Abatch_(ld_Abatch*ncol_Abatch,T(0.0));
+//  std::vector<T> Bbatch_(ld_Abatch*ncol_Abatch,T(0.0));
   
   SizeType ipatch = 0;
 
@@ -213,7 +216,10 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
 #ifdef USE_GETSET
   T *hAbatch_ = new T[size_Abatch];
 #else
-  std::vector<T*> hAbatch_ = Abatch_;
+  std::vector<T*> hAbatch_(size_Abatch,nullptr);
+  for(SizeType i=0; i < size_Abatch; i++) {
+	     hAbatch_[i] = &(pAbatch[i]);
+  }
 #endif
 
    SizeType ipatch = 0;
@@ -311,7 +317,7 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
        SizeType iend = MIN( n, istart+nb-1);
        SizeType isize = (iend - istart + 1);
        T *src  = &(hAbatch_[istart-1]);
-       T *dest = &(Abatch_[istart-1]);
+       T *dest = &(pAbatch[istart-1]);
 
        dmrg_Xsetvector( isize, 
                         src,         incx, 
@@ -333,7 +339,10 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
 
     T *hBbatch_ = new T[size_Bbatch];
 #else
-    std::vector<T*> hBbatch_ = Bbatch_;
+   std::vector<T*> hBbatch_(size_Bbatch,nullptr);
+  for(SizeType i=0; i < size_Bbatch; i++) {
+             hBbatch_[i] = &(pBbatch[i]);
+  }
 #endif
 
    SizeType ioperator = 0;
@@ -410,7 +419,7 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
       SizeType iend = MIN(n, istart+nb-1);
       SizeType isize = (iend - istart + 1);
       T *src = &(hBbatch_[ istart-1 ]);
-      T *dest = &(Bbatch_[ istart-1]);
+      T *dest = &(pBbatch[ istart-1]);
 
       dmrg_Xsetvector(isize, 
                     src,         incx, 
@@ -562,9 +571,6 @@ void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
                  (double) nbytes_Bbatch / (giga) );
   };
 
-
-  pAbatch = Abatch_;
-  pBbatch = Bbatch_;
   pld_Abatch = ld_Abatch;
   pld_Bbatch = ld_Bbatch;
 }
@@ -575,25 +581,25 @@ int ICEIL2(const SizeType& x,const SizeType& n)
 {
 	return	(( (x) + (n)-1 )/(n));
 }
-
+/*
 int indx2f2(const SizeType& i,const SizeType& j,const SizeType& lda)
 {
 	return (((i)-1) + ((j)-1)*(lda));
 }
-
+*/
 template void setup_vbatch<MYTYPE>( SizeType noperator,    /* number of connections (INPUT) */
                    SizeType npatches,     /* number of patches (INPUT) */
-                   VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
-                   VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
+                   const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+                   const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                    VectorSizeType& left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
                    VectorSizeType& right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
                    VectorSizeType& xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
-                   std::vector<MYTYPE*>& pAbatch,  /* Abatch matrix (OUTPUT) */
+                   std::vector<MYTYPE>& pAbatch,  /* Abatch matrix (OUTPUT) */
                    SizeType& ld_Abatch, /* leading dimension of Abatch matrix (OUTPUT) */
-                   std::vector<MYTYPE*>& pBbatch,  /* Bbatch matrix (OUTPUT) */
+                   std::vector<MYTYPE>& pBbatch,  /* Bbatch matrix (OUTPUT) */
                    SizeType& ld_Bbatch, /*  leading dimension of Bbatch matrix (OUTPUT) */
                    const std::vector<MYTYPE*>& Amatrix_,  /* array of pointers to small Amat matrices */
-                   VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
+                   const VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<MYTYPE*>& Bmatrix_,  /* array of pointers to small Bmat matrices */
-                   VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
+                   const VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
                    );

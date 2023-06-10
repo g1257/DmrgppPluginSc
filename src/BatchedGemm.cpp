@@ -1,20 +1,21 @@
 #include "dmrg_vbatch.h"
+#include "setup_vbatch.h"
 #include "setup_sparse_batch.h"
 #include "BatchedGemm.h"
 
 template<typename T>
 BatchedGemm<T>::BatchedGemm(SizeType noperator,
-                    	    SizeType npatches,
-                    	    VectorSizeType& left_patch_size,
-                    	    VectorSizeType& right_patch_size,
-                    	    const std::vector<T*>& Amatrix,
-                    	    VectorSizeType& ld_Amatrix,
-                    	    const std::vector<T*>& Bmatrix,
-                    	    VectorSizeType& ld_Bmatrix)
+                            SizeType npatches,
+                            VectorSizeType& left_patch_size,
+                            VectorSizeType& right_patch_size,
+                            std::vector<T*>& Amatrix,
+                            VectorSizeType& ld_Amatrix,
+                            std::vector<T*>& Bmatrix,
+                            VectorSizeType& ld_Bmatrix)
     : noperator_(noperator),
       npatches_(npatches),
       ld_Abatch_(0),
-      ld_Bbatch_(0)	
+      ld_Bbatch_(0)
 {
 	dmrg_init();
 
@@ -29,42 +30,41 @@ BatchedGemm<T>::BatchedGemm(SizeType noperator,
 	if (use_sparse) {
 
 		setup_sparse_batch<T>(noperator,
-					npatches,
-					left_patch_size,
-					right_patch_size,
-					Amatrix,
-					ld_Amatrix,
-					Bmatrix,
-					ld_Bmatrix,
-					left_patch_start_,
-					right_patch_start_,
-					xy_patch_start_,
-					nC_,
-					gAbatch_,
-					ld_gAbatch_,
-					gBbatch_,
-					ld_gBbatch_);
+		                      npatches,
+		                      left_patch_size,
+		                      right_patch_size,
+		                      Amatrix,
+		                      ld_Amatrix,
+		                      Bmatrix,
+		                      ld_Bmatrix,
+		                      left_patch_start_,
+		                      right_patch_start_,
+		                      xy_patch_start_,
+		                      nC_,
+		                      gAbatch_,
+		                      ld_gAbatch_,
+		                      gBbatch_,
+		                      ld_gBbatch_);
 		
 
 	} else {
-		/*
+		
 		setup_vbatch(
-					noperator,
-					npatches,
-					left_patch_size,
-					right_patch_size,
-					left_patch_start_,
-					right_patch_start_,
-					xy_patch_start_,
-					Abatch_,
-				ld_Abatch_,
-					Bbatch_,
-				ld_Bbatch_,
-					Amatrix,
-				ld_Amatrix,
-					Bmatrix,
-				ld_Bmatrix);
-*/
+		            noperator,
+		            npatches,
+		            left_patch_size,
+		            right_patch_size,
+		            left_patch_start_,
+		            right_patch_start_,
+		            xy_patch_start_,
+		            Abatch_,
+		            ld_Abatch_,
+		            Bbatch_,
+		            ld_Bbatch_,
+		            Amatrix,
+		            ld_Amatrix,
+		            Bmatrix,
+		            ld_Bmatrix);
 	}
 }
 
@@ -81,10 +81,10 @@ void BatchedGemm<T>::apply_Htarget(T* vin, T* vout)
 		            right_patch_start_,
 		            xy_patch_start_,
 		            nC_,
-		            gAbatch_, 
-			    ld_gAbatch_,
-		            gBbatch_, 
-			    ld_gBbatch_,
+		            gAbatch_,
+		            ld_gAbatch_,
+		            gBbatch_,
+		            ld_gBbatch_,
 		            vin,
 		            vout);
 	}
@@ -102,6 +102,7 @@ void BatchedGemm<T>::apply_Htarget(T* vin, T* vout)
 					vin,
 					vout);
 		*/
+		
 	}
 
 }

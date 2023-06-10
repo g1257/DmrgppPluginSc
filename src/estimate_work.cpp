@@ -3,14 +3,13 @@
 template<typename T>
 void get_total_memory( SizeType noperator,
                        SizeType npatches,
-                       std::vector<T*>& Amatrix_,
-                       VectorSizeType& ld_Amatrix_,
-                       std::vector<T*>& Bmatrix_,
-                       VectorSizeType& ld_Bmatrix_,
-                       VectorSizeType& left_patch_size_,
-                       VectorSizeType& right_patch_size_,
-                       SizeType* ptotal_memory_in_nbytes
-                       )
+                       const std::vector<T*>& Amatrix_,
+                       const VectorSizeType& ld_Amatrix_,
+                       const std::vector<T*>& Bmatrix_,
+                       const VectorSizeType& ld_Bmatrix_,
+                       const VectorSizeType& left_patch_size_,
+                       const VectorSizeType& right_patch_size_,
+                       SizeType& ptotal_memory_in_nbytes)
 {
         double total_gflops = 0;
         double gmemA = 0;
@@ -45,26 +44,24 @@ void get_total_memory( SizeType noperator,
                        &gmemBX,
                        &gmemXY);
 
-        SizeType total_memory_in_bytes = sizeof(T) * (gmemA + gmemB + gmemBX + gmemXY);
-
-        *ptotal_memory_in_nbytes = total_memory_in_bytes;
+        ptotal_memory_in_nbytes = sizeof(T) * (gmemA + gmemB + gmemBX + gmemXY);
 }
 
 
 template void get_total_memory<MYTYPE>( SizeType noperator,
                        SizeType npatches,
-                       std::vector<MYTYPE*>& Amatrix_,
-                       VectorSizeType& ld_Amatrix_,
-                       std::vector<MYTYPE*>& Bmatrix_,
-                       VectorSizeType& ld_Bmatrix_,
-                       VectorSizeType& left_patch_size_,
-                       VectorSizeType& right_patch_size_,
-                       SizeType* ptotal_memory_in_nbytes
+                       const std::vector<MYTYPE*>& Amatrix_,
+                       const VectorSizeType& ld_Amatrix_,
+                       const std::vector<MYTYPE*>& Bmatrix_,
+                       const VectorSizeType& ld_Bmatrix_,
+                       const VectorSizeType& left_patch_size_,
+                       const VectorSizeType& right_patch_size_,
+                       SizeType& ptotal_memory_in_nbytes
                        );
 
 void estimate_work( SizeType npatches,
-                    VectorSizeType& left_patch_size_,
-                    VectorSizeType& right_patch_size_,
+                    const VectorSizeType& left_patch_size_,
+                    const VectorSizeType& right_patch_size_,
                     VectorSizeType& nC_,
                     double *ptotal_gflops,
                     double *pgmemA,

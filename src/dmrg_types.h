@@ -4,14 +4,14 @@
 
 #if defined(USE_COMPLEX_Z)
 
-   #include <complex.h>
+#include <complex.h>
 
-   typedef std::complex<double> MYTYPE;
-   typedef int IntegerType;
+typedef std::complex<double> MYTYPE;
+typedef int IntegerType;
 
 #else
 
-   typedef double MYTYPE;
+typedef double MYTYPE;
 
 #endif
 

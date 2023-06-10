@@ -19,8 +19,9 @@ SizeType MIN(const SizeType& x,const SizeType& y);
 SizeType MAX(const SizeType& x,const SizeType& y);
 SizeType indx2f(const SizeType& i,const SizeType& j,const SizeType& lda);
 SizeType ICEIL(const SizeType& x,const SizeType& n);
-SizeType index3(const SizeType& ipatch,const SizeType& jpatch,const SizeType& ioperator,const SizeType& npatches);
+IntegerType ICEIL(const IntegerType& x,const IntegerType& n);
 
+SizeType index3(const SizeType& ipatch,const SizeType& jpatch,const SizeType& ioperator,const SizeType& npatches);
 
 void dmrg_init();
 
@@ -46,67 +47,67 @@ void dmrg_prefetch_to_device( void *unified_memory_ptr, SizeType nbytes, Integer
 
 template<typename T>	
 void dmrg_lacpy(  const char uplo,
-                  const IntegerType m, const IntegerType n, 
-                  const T *src, const IntegerType ld_src, 
-                        T *dest, const IntegerType ld_dest );
+                  const IntegerType m, const IntegerType n,
+                  const T *src, const IntegerType ld_src,
+                  T *dest, const IntegerType ld_dest );
 
 
 void  dmrg_free( void *a_ptr );
 
 template<typename T>	
 void dmrg_Xgetvector( const IntegerType n, 
-                 const T *dx_src, const IntegerType incx, 
-                       T *hy_dst, const IntegerType incy );
+                      const T *dx_src, const IntegerType incx,
+                      T *hy_dst, const IntegerType incy );
 
 
 template<typename T>
 void dmrg_Xsetvector( const IntegerType n, 
-                 const T *hx_src, const IntegerType incx, 
-                       T *dy_dst, const IntegerType incy );
+                      const T *hx_src, const IntegerType incx,
+                      T *dy_dst, const IntegerType incy );
 
 
 template<typename T>	
 void dmrg_Xgetmatrix( const IntegerType m, const IntegerType n, 
-                 const T *dA_src, const IntegerType ldda, 
-                       T *hB_dst, const IntegerType ldb );
+                      const T *dA_src, const IntegerType ldda,
+                      T *hB_dst, const IntegerType ldb );
 
 
 template<typename T>	
 void dmrg_Xsetmatrix( const IntegerType m, const IntegerType n, 
-                 const T *hA_src, const IntegerType lda, 
-                       T *dB_dst, const IntegerType lddb );
-       
+                      const T *hA_src, const IntegerType lda,
+                      T *dB_dst, const IntegerType lddb );
+
 /*
 extern
 template<typename T>	
 void apply_Htarget_vbatch( 
-                    IntegerType noperator,
-                    IntegerType npatches, 
-                    IntegerType left_patch_start_[],
-                    IntegerType right_patch_start_[],
-                    IntegerType xy_patch_start_[],
-                    T Abatch_[], 
-		    IntegerType ld_Abatch,
-                    T Bbatch_[], 
-		    IntegerType ld_Bbatch,
-                    T vin_[],
-                    T vout_[]);
+					IntegerType noperator,
+					IntegerType npatches,
+					IntegerType left_patch_start_[],
+					IntegerType right_patch_start_[],
+					IntegerType xy_patch_start_[],
+					T Abatch_[],
+			IntegerType ld_Abatch,
+					T Bbatch_[],
+			IntegerType ld_Bbatch,
+					T vin_[],
+					T vout_[]);
 */
 
 template<typename T>	
 void apply_Htarget_sparse( 
-                    SizeType noperator,
-                    SizeType npatches, 
-                    VectorSizeType left_patch_start_,
-                    VectorSizeType right_patch_start_,
-                    VectorSizeType xy_patch_start_,
-                    VectorSizeType nC_,
-                    std::vector<T*> gAbatch_, 
-		    VectorIntegerType& ld_gAbatch,
-                    std::vector<T*> gBbatch_, 
-		    VectorIntegerType& ld_gBbatch,
-                    T* X_,
-                    T* Y_);
+        SizeType noperator,
+        SizeType npatches,
+        VectorSizeType left_patch_start_,
+        VectorSizeType right_patch_start_,
+        VectorSizeType xy_patch_start_,
+        VectorSizeType nC_,
+        std::vector<T*> gAbatch_,
+        const VectorIntegerType& ld_gAbatch,
+        std::vector<T*> gBbatch_,
+        const VectorIntegerType& ld_gBbatch,
+        T* X_,
+        T* Y_);
 
 template<typename T>
 void dmrg_Xgemm_vbatch( VectorCharType ctransa_array,

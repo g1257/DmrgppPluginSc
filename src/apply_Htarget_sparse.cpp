@@ -1,7 +1,6 @@
 #include "dmrg_types.h"
 #include "dmrg_vbatch.h"
 #include <assert.h>
-//#include "apply_Htarget_sparse.h"
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -15,9 +14,9 @@ void apply_Htarget_sparse(
                     VectorSizeType xy_patch_start_,
                     VectorSizeType nC_,
                     std::vector<T*> gAbatch_, 
-		    VectorIntegerType& ld_gAbatch_,
+		    const VectorIntegerType& ld_gAbatch_,
                     std::vector<T*> gBbatch_, 
-		    VectorIntegerType& ld_gBbatch_,
+		    const VectorIntegerType& ld_gBbatch_,
                     T* Xin_,
                     T* Yout_)
 {
@@ -27,7 +26,7 @@ void apply_Htarget_sparse(
 
  const double giga = 1000.0*1000.0*1000.0;
  const IntegerType idebug = 1;
- const IntegerType ialign = 32;
+ const SizeType ialign = 32;
 
  double total_time = -dmrg_get_wtime();
 
@@ -577,9 +576,9 @@ template void apply_Htarget_sparse<MYTYPE>(
                     VectorSizeType,
                     VectorSizeType,
                     std::vector<MYTYPE*>,
-                    VectorIntegerType&,
+                    const VectorIntegerType&,
                     std::vector<MYTYPE*>,
-                    VectorIntegerType&,
+                    const VectorIntegerType&,
                     MYTYPE*,
                     MYTYPE*);
 

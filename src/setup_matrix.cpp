@@ -1,6 +1,4 @@
-#include <stdlib.h>
 #include <assert.h>
-
 #include "dmrg_types.h"
 #include "setup_matrix.h"
 
@@ -36,7 +34,7 @@ template<typename T>
 void setup_matrix(SizeType noperator,
                   SizeType npatches,
                   const VectorSizeType& left_patch_size_,
-                  T*** p_Amatrix_,
+                  std::vector<T*>& Amatrix_,
                   VectorSizeType& ld_Amatrix_)
 {
    SizeType ioperator = 0;
@@ -57,12 +55,7 @@ void setup_matrix(SizeType noperator,
    SizeType nrow_Abatch = total_left_size;
    SizeType ncol_Abatch = total_left_size;
    
-
    T* Abatch = new T[nrow_Abatch*ncol_Abatch*noperator];
-
-   ld_Amatrix_.resize(npatches*npatches*noperator);
-
-   T** Amatrix_ = new T*[npatches*npatches*noperator];
 
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
@@ -101,7 +94,6 @@ void setup_matrix(SizeType noperator,
       };
       };
 
-   *p_Amatrix_ = Amatrix_;
 }
 
 
@@ -136,5 +128,6 @@ SizeType f3(const SizeType& ipatch,
 template void setup_matrix<MYTYPE>(SizeType,
                   SizeType,
                   const VectorSizeType&,
-                  MYTYPE***,
+                  std::vector<MYTYPE*>&,
                   VectorSizeType&);
+

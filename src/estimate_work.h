@@ -6,8 +6,8 @@
 typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
 
 void estimate_work( SizeType npatches,
-                    VectorSizeType& left_patch_size_,
-                    VectorSizeType& right_patch_size_,
+                    const VectorSizeType& left_patch_size_,
+                    const VectorSizeType& right_patch_size_,
                     VectorSizeType& nC_,
                     double *ptotal_gflops,
                     double *pgmemA,
@@ -19,13 +19,13 @@ void estimate_work( SizeType npatches,
 template<typename T>
 void get_total_memory( SizeType noperator, 
                        SizeType npatches,
-                       std::vector<T*>& Amatrix_, 
-		       VectorSizeType& ld_Amatrix_,
-                       std::vector<T*>& Bmatrix_, 
-		       VectorSizeType& ld_Bmatrix_,
-                       VectorSizeType& left_patch_size_,
-                       VectorSizeType& right_patch_size_,
-                       SizeType* ptotal_memory_in_nbytes 
+                       const std::vector<T*>& Amatrix_,
+                       const VectorSizeType& ld_Amatrix_,
+                       const std::vector<T*>& Bmatrix_,
+                       const VectorSizeType& ld_Bmatrix_,
+                       const VectorSizeType& left_patch_size_,
+                       const VectorSizeType& right_patch_size_,
+                       SizeType& ptotal_memory_in_nbytes
                        );
 
 #endif

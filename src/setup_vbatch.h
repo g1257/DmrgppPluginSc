@@ -15,19 +15,19 @@ double ABS(double x);
 template<typename T>
 void setup_vbatch( SizeType noperator,    /* number of connections (INPUT) */
                    SizeType npatches,     /* number of patches (INPUT) */
-                   VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
-                   VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
+                   const VectorSizeType& left_patch_size_, /* sizes of left patches (INPUT) */
+                   const VectorSizeType& right_patch_size_, /* sizes of right patches (INPUT) */
                    VectorSizeType& left_patch_start_, /* cumulative sum  of left_patch_size (OUTPUT) */
                    VectorSizeType& right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
                    VectorSizeType& xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
-                   std::vector<T*>& pAbatch,  /* Abatch matrix (OUTPUT) */
+                   std::vector<T>& pAbatch,  /* Abatch matrix (OUTPUT) */
                    SizeType& pld_Abatch, /* leading dimension of Abatch matrix (OUTPUT) */
-                   std::vector<T*>& pBbatch,  /* Bbatch matrix (OUTPUT) */
+                   std::vector<T>& pBbatch,  /* Bbatch matrix (OUTPUT) */
                    SizeType& pld_Bbatch, /*  leading dimension of Bbatch matrix (OUTPUT) */
                    const std::vector<T*>& Amatrix_,  /* array of pointers to small Amat matrices */
-                   VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
+                   const VectorSizeType& ld_Amatrix_,   /* array of leading dimension of the small Amat matrices */
                    const std::vector<T*>& Bmatrix_,  /* array of pointers to small Bmat matrices */
-                   VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
+                   const VectorSizeType& ld_Bmatrix_  /* array of leading dimension of the small Bmat matrices */
                    );
 
 #endif

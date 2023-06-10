@@ -15,9 +15,9 @@ double makeFloat(double zr,double zi);
 template<typename T>
 void setup_matrix(SizeType noperator,
                   SizeType npatches,
-                  VectorSizeType& left_patch_size_,
-                  T*** p_Amatrix,
+                  const VectorSizeType& left_patch_size_,
+                  std::vector<T*>& Amatrix_,
                   VectorSizeType& ld_Amatrix_);
 
 #endif
-                   
+
