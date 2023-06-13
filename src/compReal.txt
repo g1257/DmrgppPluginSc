@@ -1,0 +1,22 @@
+#!/bin/bash
+g++ BatchedGemm.cpp -c -o BatchedGemm.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+g++ dmrg_vbatch.cpp -c -o dmrg_vbatch.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+g++ apply_Htarget_sparse.cpp -c -o apply_Htarget_sparse.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+g++ setup_nC.cpp -c -o setup_nC.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+g++ setup_sparse_batch.cpp -c -o setup_sparse_batch.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine -L../../PsimagLite/lib 
+g++ dmrg_lapack.cpp -c -o dmrg_lapack.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+g++ cal_kron_flops.cpp -c -o cal_kron_flops.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ gen_patches_comb.cpp -c -o gen_patches_comb.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ estimate_work.cpp -c -o estimate_work.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ setup_vbatch.cpp -c -o setup_vbatch.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ setup_matrix.cpp -c -o setup_matrix.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ dmrg_malloc.cpp -c -o dmrg_malloc.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+
+
+ar rcs libdmrgppPluginSc.a BatchedGemm.o dmrg_vbatch.o apply_Htarget_sparse.o setup_nC.o setup_sparse_batch.o dmrg_lapack.o cal_kron_flops.o gen_patches_comb.o estimate_work.o setup_vbatch.o setup_matrix.o dmrg_malloc.o
+
+#g++ test_vbatch.cpp -c -o test_vbatch.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine 
+#g++ -o test_vbatch test_vbatch.o libdmrgppPluginSc.a -L../../PsimagLite/lib -L../../../PsimagLite/lib -lpsimaglite -LKronUtil -L/usr/lib/x86_64-linux-gnu/hdf5/serial/ -lhdf5_hl_cpp -lhdf5_cpp -lhdf5_hl -lhdf5 -lblas -llapack
+
+g++ mytest.cpp -c -o mytest.o  -frecord-gcc-switches -pedantic -std=c++11 -Wall -Wendif-labels -I/usr/include/hdf5/serial -DUSE_BOOST -g3 -Werror -lgomp -I ../../PsimagLite -I ../../PsimagLite/src -I Engine
+g++ -o mytest mytest.o libdmrgppPluginSc.a -L../../PsimagLite/lib -L../../../PsimagLite/lib -lpsimaglite -LKronUtil -L/usr/lib/x86_64-linux-gnu/hdf5/serial/ -lhdf5_hl_cpp -lhdf5_cpp -lhdf5_hl -lhdf5 -lblas -llapack
