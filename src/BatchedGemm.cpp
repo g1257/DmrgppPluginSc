@@ -73,7 +73,7 @@ BatchedGemm<T>::~BatchedGemm() {
 
    const bool use_sparse =  true;	
    if (use_sparse) {
-       unsetup_sparse_batch<T>(&gAbatch_,&gAbatch_);
+       unsetup_sparse_batch<T>(&gAbatch_,&gBbatch_);
    }
 
 }

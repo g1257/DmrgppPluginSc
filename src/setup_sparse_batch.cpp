@@ -243,9 +243,11 @@ void setup_sparse_batch(
 		SizeType ipA = 0;
 		SizeType ipB = 0;
 		for(ipatch=1; ipatch <= npatches; ipatch++) {
-			gAbatch_[ipatch-1] = &(pAmem[ipA]);
+			//gAbatch_[ipatch-1] = &(pAmem[ipA]);
+			gAbatch_[ipatch-1] = pAmem+ipA;
 			ipA += Abatch_sizes_[ipatch-1];
-			gBbatch_[ipatch-1] = &(pBmem[ipB]);
+			//gBbatch_[ipatch-1] = &(pBmem[ipB]);
+                        gBbatch_[ipatch-1] = pBmem+ipB;
 			ipB += Bbatch_sizes_[ipatch-1];
 		};
 	};
@@ -421,9 +423,7 @@ VectorIntegerType&);
 
 
 template<typename T>
-void unsetup_sparse_batch(
-T*** pgAbatch,
-T*** pgBbatch)
+void unsetup_sparse_batch( T*** pgAbatch, T*** pgBbatch)
 {	
  assert( pgAbatch != NULL );
  assert( pgBbatch != NULL );
@@ -437,8 +437,14 @@ T*** pgBbatch)
  delete[] pAmem;
  delete[] pBmem;
 
+ pAmem = nullptr;
+ pBmem = nullptr;
+ 
  delete[] gAbatch;
  delete[] gBbatch;
+
+ gAbatch = nullptr;
+ gBbatch = nullptr;
 
 
 }
