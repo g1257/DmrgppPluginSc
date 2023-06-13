@@ -22,5 +22,6 @@ int main() {
 
 	BatchedGemm<MYTYPE> Bbb(noperator,npatches,left_patch_size,right_patch_size,Amatrix,ld_Amatrix,Bmatrix,ld_Bmatrix);
 
+
 }
 

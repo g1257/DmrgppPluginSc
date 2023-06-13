@@ -11,7 +11,6 @@ class BatchedGemm {
 	typedef int IntegerType;
 	typedef std::vector<T> VectorType;
 	typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
-	typedef std::vector<T*> VectorPointerType;
 	typedef PsimagLite::Vector<IntegerType>::Type VectorIntegerType;
 	
 public:
@@ -27,6 +26,8 @@ public:
 
 	void apply_Htarget(T* vin,  T* vout);
 
+	~BatchedGemm();
+
 private:
 
 	BatchedGemm(const BatchedGemm<T>&);
@@ -39,17 +40,15 @@ private:
 	
 	VectorType Abatch_;
 	VectorType Bbatch_;
-
+// Set up in setup_batch.cpp
 	VectorSizeType left_patch_start_;
 	VectorSizeType right_patch_start_;
 	VectorSizeType xy_patch_start_;
-	
 	VectorSizeType nC_;
 	VectorIntegerType ld_gAbatch_;
 	VectorIntegerType ld_gBbatch_;
-
-	VectorPointerType gAbatch_;
-	VectorPointerType gBbatch_;
+	T** gAbatch_;
+	T** gBbatch_;
 	
 };
 

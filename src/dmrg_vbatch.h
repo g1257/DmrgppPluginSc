@@ -20,12 +20,14 @@ SizeType MAX(const SizeType& x,const SizeType& y);
 SizeType indx2f(const SizeType& i,const SizeType& j,const SizeType& lda);
 SizeType ICEIL(const SizeType& x,const SizeType& n);
 IntegerType ICEIL(const IntegerType& x,const IntegerType& n);
-
 SizeType index3(const SizeType& ipatch,const SizeType& jpatch,const SizeType& ioperator,const SizeType& npatches);
 
 void dmrg_init();
 
 void dmrg_finalize();
+
+template<typename T>
+T* dmrg_malloc(const size_t alloc_size, SizeType size);
 
 void dmrg_memcpy(void *dest, const void *src, SizeType n);
 
@@ -46,13 +48,17 @@ void dmrg_prefetch_to_device( void *unified_memory_ptr, SizeType nbytes, Integer
 #endif
 
 template<typename T>	
-void dmrg_lacpy(  const char uplo,
-                  const IntegerType m, const IntegerType n,
-                  const T *src, const IntegerType ld_src,
-                  T *dest, const IntegerType ld_dest );
+void dmrg_lacpy(  const char* uplo,
+                  const IntegerType m, 
+		  const IntegerType n,
+                  const T *src, 
+		  const IntegerType ld_src,
+                  T *dest, 
+		  const IntegerType ld_dest);
 
 
-void  dmrg_free( void *a_ptr );
+template<typename T>
+void  dmrg_free(T* a_ptr );
 
 template<typename T>	
 void dmrg_Xgetvector( const IntegerType n, 
@@ -78,7 +84,6 @@ void dmrg_Xsetmatrix( const IntegerType m, const IntegerType n,
                       T *dB_dst, const IntegerType lddb );
 
 /*
-extern
 template<typename T>	
 void apply_Htarget_vbatch( 
 					IntegerType noperator,
@@ -102,9 +107,9 @@ void apply_Htarget_sparse(
         VectorSizeType right_patch_start_,
         VectorSizeType xy_patch_start_,
         VectorSizeType nC_,
-        std::vector<T*> gAbatch_,
+        T** gAbatch_,
         const VectorIntegerType& ld_gAbatch,
-        std::vector<T*> gBbatch_,
+        T** gBbatch_,
         const VectorIntegerType& ld_gBbatch,
         T* X_,
         T* Y_);

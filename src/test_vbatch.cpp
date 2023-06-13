@@ -1,5 +1,3 @@
-#include <stdlib.h>
-#include <stdio.h>
 #include <assert.h>
 #include <getopt.h>
 #include <string.h>
@@ -172,15 +170,14 @@ int main(int argc, char *argv[])
 	std::vector<MYTYPE> Abatch_;
 	std::vector<MYTYPE> Bbatch_;
 
-	std::vector<MYTYPE* > pAbatch_(npatches,nullptr); //
-	std::vector<MYTYPE* > pBbatch_(npatches,nullptr); //  Destroy pointers later
+	MYTYPE** gAbatch_ = nullptr; //
+	MYTYPE** gBbatch_ = nullptr; //  
 
-	VectorIntegerType ld_gAbatch_(npatches+1,0);
-	VectorIntegerType ld_gBbatch_(npatches+1,0);
-
-	VectorSizeType left_patch_start_(npatches+1,0);
-	VectorSizeType right_patch_start_(npatches+1,0);
-	VectorSizeType xy_patch_start_(npatches+1,0);
+	VectorIntegerType ld_gAbatch_(npatches,0);
+	VectorIntegerType ld_gBbatch_(npatches,0);
+	VectorSizeType left_patch_start_(npatches,0);
+	VectorSizeType right_patch_start_(npatches,0);
+	VectorSizeType xy_patch_start_(npatches,0);
 	VectorSizeType nC_(npatches*npatches,0);
 
 	SizeType ld_Abatch = 0;
@@ -194,12 +191,14 @@ int main(int argc, char *argv[])
 
 	setup_matrix<MYTYPE>(noperator,
 	                     npatches,
+			     Abatch_, // Fill
 	                     left_patch_size_,
 	                     Amatrix, // Fill
 	                     ld_Amatrix); // Fill
 
 	setup_matrix<MYTYPE>( noperator,
 	                      npatches,
+			      Bbatch_, // Fill
 	                      right_patch_size_,
 	                      Bmatrix, // Fill
 	                      ld_Bmatrix); // Fill
@@ -219,9 +218,9 @@ int main(int argc, char *argv[])
 		                            right_patch_start_, // Fill
 		                            xy_patch_start_,  // Fill
 		                            nC_, // Fill
-		                            pAbatch_, // Fill
+		                            &gAbatch_, // Fill
 		                            ld_gAbatch_, // Fill
-		                            pBbatch_,  // Fill
+		                            &gBbatch_,  // Fill
 		                            ld_gBbatch_); // Fill
 	}
 	else {
@@ -301,17 +300,14 @@ int main(int argc, char *argv[])
 	SizeType xy_size_dim = ialign * ICEIL( xy_size, ialign );
 
 
-	// nbytes_X = ( sizeof(T) * xy_size_dim );
-	MYTYPE* X_  = new MYTYPE[xy_size_dim];
+	nbytes_X = ( sizeof(MYTYPE) * xy_size_dim );
+//	MYTYPE* X_  = new MYTYPE[xy_size_dim];
+	MYTYPE* X_ = dmrg_malloc<MYTYPE>(nbytes_X,xy_size_dim);
 	assert( X_ != NULL );
 
 	// nbytes_Y = ( sizeof(T) * xy_size_dim );
 	MYTYPE* Y_  = new MYTYPE[xy_size_dim];
 	assert( Y_ != NULL );
-
-
-	// std::vector<MYTYPE> X_(xy_size_dim,MYTYPE(0));
-	// std::vector<MYTYPE> Y_(xy_size_dim,MYTYPE(0));
 
 	{
 #ifdef USE_SETVECTOR
@@ -354,9 +350,9 @@ int main(int argc, char *argv[])
 				                              right_patch_start_,
 				                              xy_patch_start_,
 				                              nC_,
-				                              pAbatch_,
+				                              gAbatch_,
 				                              ld_gAbatch_,
-				                              pBbatch_,
+				                              gBbatch_,
 				                              ld_gBbatch_,
 				                              X_,
 				                              Y_ );
@@ -420,6 +416,11 @@ int main(int argc, char *argv[])
 
 	delete[] X_;
 	delete[] Y_;
+	
+ if (use_sparse) {
+//    unsetup_sparse_batch<MYTYPE>(pAbatch_,pBbatch_);
+ }	
+	
 #ifdef USE_MAGMA
 	magma_finalize();
 #endif

@@ -33,9 +33,10 @@ SizeType f3(const SizeType& ipatch,
 template<typename T>
 void setup_matrix(SizeType noperator,
                   SizeType npatches,
+                  std::vector<T>& Abatch,
                   const VectorSizeType& left_patch_size_,
                   std::vector<T*>& Amatrix_,
-                  VectorSizeType& ld_Amatrix_)
+                  VectorSizeType& ld_Amatrix_) // INTRODUCE Abatch_ 
 {
    SizeType ioperator = 0;
    SizeType ipatch = 0;
@@ -55,8 +56,9 @@ void setup_matrix(SizeType noperator,
    SizeType nrow_Abatch = total_left_size;
    SizeType ncol_Abatch = total_left_size;
    
-   T* Abatch = new T[nrow_Abatch*ncol_Abatch*noperator];
-
+//   T* Abatch = new T[nrow_Abatch*ncol_Abatch*noperator];
+   Abatch.resize(nrow_Abatch*ncol_Abatch*noperator);
+  
    for(ioperator=1; ioperator <= noperator; ioperator++) {
    for(jpatch=1; jpatch <= npatches; jpatch++) {
    for(ipatch=1; ipatch <= npatches; ipatch++) {
@@ -127,6 +129,7 @@ SizeType f3(const SizeType& ipatch,
 
 template void setup_matrix<MYTYPE>(SizeType,
                   SizeType,
+                  std::vector<MYTYPE>& Abatch,		  
                   const VectorSizeType&,
                   std::vector<MYTYPE*>&,
                   VectorSizeType&);

@@ -31,9 +31,9 @@ void setup_sparse_batch(
         VectorSizeType& right_patch_start_, /* cumulative sum of right_patch_size (OUTPUT) */
         VectorSizeType& xy_patch_start_, /* cumulative sum of product patch size (OUTPUT) */
         VectorSizeType& nC_,
-        std::vector<T*>& gAbatch_,
+        T*** pgAbatch,
         VectorIntegerType& ld_gAbatch_,
-        std::vector<T*>& gBbatch_,
+        T*** pgBbatch,
         VectorIntegerType& ld_gBbatch_)
 /*
  ---------------------------------------------------------
@@ -81,6 +81,10 @@ void setup_sparse_batch(
 		       left_sum_state,   right_sum_state );
 	};
 
+	left_patch_start_.resize(npatches+1);
+        right_patch_start_.resize(npatches+1);
+        xy_patch_start_.resize(npatches+1);
+	nC_.resize(npatches*npatches);
 
 	left_patch_start_[0] = 1;
 	for(ipatch=1; ipatch <= npatches; ipatch++) {
@@ -138,7 +142,7 @@ void setup_sparse_batch(
    --------------------------------------------------
    setup storage for gAbatch{ipatch}, gBbatch{ipatch}
    --------------------------------------------------
-   */
+   */	
 	{
 		SizeType ipatch = 0;
 		for(ipatch=1; ipatch <= npatches; ipatch++) {
@@ -220,20 +224,20 @@ void setup_sparse_batch(
   -----------------------------------
   */
 
-	//  std::vector<T*> gAbatch_(npatches,nullptr);
-	//  std::vector<T*> gBbatch_(npatches,nullptr);
-	//  T** gAbatch_ = new T*[npatches];
-	//  T** gBbatch_ = new T*[npatches];
 
-	//  printf("sizeof(FbType)=%lf \n",double(sizeof(T)));
+	T** gAbatch_ = new T*[npatches];
+	T** gBbatch_ = new T*[npatches];
+	
+	//printf("sizeof(FbType)=%lf \n",double(sizeof(T)));
 
 	nbytes_Abatch = sizeof(T) * sum_Abatch_sizes;
 	nbytes_Bbatch = sizeof(T) * sum_Bbatch_sizes;
-	T *pAmem = new T[sum_Abatch_sizes];
-	T *pBmem = new T[sum_Bbatch_sizes];
+
+	T* pAmem = new T[sum_Abatch_sizes];
+	T* pBmem = new T[sum_Bbatch_sizes];
 	assert( pAmem != NULL );
 	assert( pBmem != NULL );
-
+	
 	{
 		SizeType ipatch = 0;
 		SizeType ipA = 0;
@@ -275,8 +279,8 @@ void setup_sparse_batch(
 	*/
 
 		for(ipatch=1; ipatch <= npatches; ipatch++) {
-			T *Adest = gAbatch_[ipatch-1];
-			T *Bdest = gBbatch_[ipatch-1];
+			T* Adest = gAbatch_[ipatch-1];
+			T* Bdest = gBbatch_[ipatch-1];
 
 			for(jpatch=1; jpatch <= npatches; jpatch++) {
 				for(ioperator=1; ioperator <= noperator; ioperator++) {
@@ -296,7 +300,7 @@ void setup_sparse_batch(
 
 					IntegerType has_work = (nnz_Amat >= 1) && (nnz_Bmat >= 1);
 					if (has_work) {
-						const char *uplo = "";
+						const char* uplo = " ";
 						IntegerType m = nrowA;
 						IntegerType n = ncolA;
 						IntegerType ld1 = ld_Amatrix_[index3(ipatch,jpatch,ioperator,npatches)];
@@ -310,14 +314,14 @@ void setup_sparse_batch(
 							Xlacpy_(  uplo, &m, &n, Asrc, &ld1, Adest, &ld2);
 						}
 						else {
-							//dmrg_lacpy( uplo, m,n,  Asrc,ld1, Adest, ld2 );
+							dmrg_lacpy( uplo, m, n,  Asrc, ld1, Adest, ld2 );
 						};
 
 						Adest += (ld2 * n);
 					};
 
 					if (has_work) {
-						const char *uplo = " ";
+						const char* uplo = " ";
 						IntegerType m = nrowB;
 						IntegerType n = ncolB;
 						IntegerType ld1 = ld_Bmatrix_[index3(ipatch,jpatch,ioperator,npatches)];
@@ -330,7 +334,7 @@ void setup_sparse_batch(
 							Xlacpy_(  uplo, &m, &n, Bsrc, &ld1, Bdest, &ld2);
 						}
 						else {
-							//dmrg_lacpy( uplo, m,n, Bsrc, ld1, Bdest, ld2 );
+							dmrg_lacpy( uplo, m, n, Bsrc, ld1, Bdest, ld2 );
 						};
 
 						Bdest += (ld2 * n);
@@ -367,9 +371,14 @@ void setup_sparse_batch(
 		};
 #endif
 
+
 	};
 
 
+
+	*pgAbatch = gAbatch_;
+	*pgBbatch = gBbatch_;
+	
 	total_time += dmrg_get_wtime();
 	if (idebug >= 1) {
 		printf("setup_sparse_batch: total_time = %lf \n",
@@ -380,7 +389,6 @@ void setup_sparse_batch(
 
 	};
 }
-
 
 
 template void setup_sparse_batch<MYTYPE>(
@@ -406,8 +414,42 @@ VectorSizeType&, /* cumulative sum  of left_patch_size (OUTPUT) */
 VectorSizeType&, /* cumulative sum of right_patch_size (OUTPUT) */
 VectorSizeType&, /* cumulative sum of product patch size (OUTPUT) */
 VectorSizeType&,
-std::vector<MYTYPE*>&,
+MYTYPE***,
 VectorIntegerType&,
-std::vector<MYTYPE*>&,
+MYTYPE***,
 VectorIntegerType&);
+
+
+template<typename T>
+void unsetup_sparse_batch(
+T*** pgAbatch,
+T*** pgBbatch)
+{	
+ assert( pgAbatch != NULL );
+ assert( pgBbatch != NULL );
+ T** gAbatch = *pgAbatch;
+ T** gBbatch = *pgBbatch;
+ T* pAmem = gAbatch[0];
+ T* pBmem = gBbatch[0];
+ assert( pAmem != NULL );
+ assert( pBmem != NULL );
+
+ delete[] pAmem;
+ delete[] pBmem;
+
+ delete[] gAbatch;
+ delete[] gBbatch;
+
+
+}
+template void unsetup_sparse_batch<MYTYPE>(
+		MYTYPE***,
+		MYTYPE***);
+#if defined(USE_COMPLEX_Z)
+template void unsetup_sparse_batch<double>(double***,
+					   double***);
+#else
+template void unsetup_sparse_batch<std::complex<double> >(std::complex<double>***,
+							  std::complex<double>***);
+#endif
 

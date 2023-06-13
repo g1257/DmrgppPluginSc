@@ -13,9 +13,9 @@ void apply_Htarget_sparse(
                     VectorSizeType right_patch_start_,
                     VectorSizeType xy_patch_start_,
                     VectorSizeType nC_,
-                    std::vector<T*> gAbatch_, 
+                    T** gAbatch_, 
 		    const VectorIntegerType& ld_gAbatch_,
-                    std::vector<T*> gBbatch_, 
+                    T** gBbatch_, 
 		    const VectorIntegerType& ld_gBbatch_,
                     T* Xin_,
                     T* Yout_)
@@ -575,11 +575,43 @@ template void apply_Htarget_sparse<MYTYPE>(
                     VectorSizeType,
                     VectorSizeType,
                     VectorSizeType,
-                    std::vector<MYTYPE*>,
+                    MYTYPE**,
                     const VectorIntegerType&,
-                    std::vector<MYTYPE*>,
+                    MYTYPE**,
                     const VectorIntegerType&,
                     MYTYPE*,
                     MYTYPE*);
 
+
+#if defined(USE_COMPLEX_Z)
+
+template void apply_Htarget_sparse<double>(
+                    SizeType,
+                    SizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    double**,
+                    const VectorIntegerType&,
+                    double**,
+                    const VectorIntegerType&,
+                    double*,
+                    double*);
+#else
+
+template void apply_Htarget_sparse<std::complex<double> >(
+                    SizeType,
+                    SizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    VectorSizeType,
+                    std::complex<double>**,
+                    const VectorIntegerType&,
+                    std::complex<double>**,
+                    const VectorIntegerType&,
+                    std::complex<double>*,
+                    std::complex<double>*);
+#endif
 

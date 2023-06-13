@@ -859,10 +859,19 @@ void dmrg_Xgemm_vbatch( VectorCharType ctransa_array,
 			const T *pb = b_vbatch[i];
 			T *pc = c_vbatch[i];
 
-			Xgemm_( &transa, &transb,
-			        &mm, &nn, &kk,
-			        &alpha, pa, &lda, pb, &ldb,
-			        &beta,  pc, &ldc );
+			Xgemm_( &transa, 
+				&transb,
+			        &mm, 
+				&nn, 
+				&kk,
+			        &alpha, 
+				pa, 
+				&lda, 
+				pb, 
+				&ldb,
+			        &beta,  
+				pc, 
+				&ldc );
 		};
 	};
 #endif
@@ -924,8 +933,46 @@ VectorSizeType,
 SizeType,
 VectorSizeType);
 
+#if defined(USE_COMPLEX_Z)
+template void dmrg_Xgemm_vbatch<double>(
+                        VectorCharType, 
+                        VectorCharType, 
+                        VectorSizeType, 
+                        VectorSizeType, 
+                        VectorSizeType,
+                        std::vector<double>, 
+                        std::vector<double*>,
+                        VectorSizeType,
+                        std::vector<double*>,
+                        VectorSizeType, 
+                        std::vector<double>, 
+                        std::vector<double*>, 
+                        VectorSizeType, 
+                        SizeType,
+                        VectorSizeType);
+
+#else
+template void dmrg_Xgemm_vbatch<std::complex<double> >(
+                        VectorCharType ctransa_array,
+                        VectorCharType ctransb_array,
+                        VectorSizeType  m_array,
+                        VectorSizeType  n_array,
+                        VectorSizeType  k_array,
+                        std::vector<std::complex<double> > alpha_array,
+                        std::vector<std::complex<double>*> a_array,
+                        VectorSizeType    lda_array,
+                        std::vector<std::complex<double>*> b_array,
+                        VectorSizeType    ldb_array,
+                        std::vector<std::complex<double> > beta_array,
+                        std::vector<std::complex<double>*> c_array,
+                        VectorSizeType ldc_array,
+                        SizeType group_count,
+                        VectorSizeType group_size);
+#endif
+
 template void dmrg_Xgetvector<MYTYPE>(const IntegerType,MYTYPE*, const IntegerType, MYTYPE*, const IntegerType);
 template void dmrg_Xsetvector<MYTYPE>(const IntegerType,const MYTYPE*, const IntegerType, MYTYPE*, const IntegerType);
 template void dmrg_Xgetmatrix<MYTYPE>(const IntegerType,const IntegerType, MYTYPE*, const IntegerType,MYTYPE*, const IntegerType);
 template void dmrg_Xsetmatrix<MYTYPE>(const IntegerType,const IntegerType,const MYTYPE*, const IntegerType,MYTYPE*, const IntegerType);
+
 

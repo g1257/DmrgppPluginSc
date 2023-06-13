@@ -27,9 +27,14 @@ void setup_sparse_batch(
         VectorSizeType& pright_patch_start, /* cumulative sum of right_patch_size (OUTPUT) */
         VectorSizeType& pxy_patch_start, /* cumulative sum of product patch size (OUTPUT) */
         VectorSizeType& pnC,
-        std::vector<T*>& pgAbatch,
+        T*** pgAbatch,
         VectorIntegerType& pld_gAbatch,
-        std::vector<T*>& pgBbatch,
+        T*** pgBbatch,
         VectorIntegerType& pld_gBbatch);
+
+template<typename T>
+void unsetup_sparse_batch(
+	T***,
+	T***);
 
 #endif
