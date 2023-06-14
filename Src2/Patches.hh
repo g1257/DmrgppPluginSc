@@ -23,6 +23,12 @@ public:
         return 1;
     }
 
+    SizeType hilbertSize() const
+    {
+        // Alberto: Take code from Ed's
+        return 1;
+    }
+
 private:
 
     SizeType left_size_;

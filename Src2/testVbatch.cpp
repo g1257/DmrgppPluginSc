@@ -4,6 +4,7 @@
 
 #include "AllocatorCpu.h"
 #include "Patches.hh"
+#include "Hamiltonian.hh"
 
 /*
  ---------------------------------------
@@ -20,7 +21,6 @@ int main(int argc, char *argv[])
     SizeType noperator = 2;
     SizeType left_size = 8;
     SizeType max_keep_states = 2000;
-    SizeType max_gpus = 1;
 
     /*
   -----------------------------------------------------------
@@ -41,12 +41,6 @@ int main(int argc, char *argv[])
         case 'm':
             max_keep_states = std::stoi(optarg);
             break;
-        case 'g':
-        {
-            max_gpus = std::stoi(optarg);
-            //dmrg_set_max_gpus( max_gpus );
-            break;
-        }
         default: /* '?' */
             std::cout<<"Usage: "<<argv[0]<<" [-g max_gpus] [-o noperator] [-n left_size] "<<
                 "[-m max_states]\n";
@@ -68,6 +62,20 @@ int main(int argc, char *argv[])
                                                         keep_right_states);
     std::cout<<"npatches = "<<npatches<<"\n";
 
-    DmrgHpc::Hamiltonian hamiltonian(patches, noperator);
+    SizeType hilbertSize = patches.hilbertSize();
+    // FIXME: ALIGN hilbert size:
+    SizeType hilbertSizeAligned = hilbertSize;
+    std::vector<ComplexOrRealType> Xaligned(hilbertSizeAligned);
+    std::vector<ComplexOrRealType> Yaligned(hilbertSizeAligned);
 
+    DmrgHpc::Hamiltonian<ComplexOrRealType> hamiltonian(patches, noperator);
+    const SizeType ntimes = 3;
+
+    //    double total_time = -dmrg_get_wtime();
+    for(SizeType itimes = 0; itimes < ntimes; ++itimes) {
+        //      double ttime = -dmrg_get_wtime();
+        hamiltonian.apply(Xaligned, Yaligned);
+        // unalign Xaligned --> X
+        // check on X somehow
+    }
 }
