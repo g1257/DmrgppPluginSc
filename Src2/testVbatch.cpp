@@ -48,6 +48,8 @@ int main(int argc, char *argv[])
         }
     }
 
+    // Gonzalo/Alberto : we need dmrg_init() function
+
     SizeType right_size = left_size;
 
     DmrgHpc::Patches patches(left_size,
@@ -60,20 +62,19 @@ int main(int argc, char *argv[])
                                                         keep_right_states);
     std::cout<<"npatches = "<<npatches<<"\n";
 
-    SizeType xy_size = patches.estimateLengthXvector(npatches, noperator, keep_left_states, keep_right_states);
-    std::cout<<"xy_size = "<<xy_size<<"\n";
-
     // define amatrix, bmatrix
     typedef DmrgHpc::OperatorPatch<ComplexOrRealType> OperatorPatchType;
-    
-    OperatorPatchType amatrix(npatches, noperator, DmrgHpc::OperatorPatch<ComplexOrRealType>::DirectionEnum::LEFT);
-    OperatorPatchType bmatrix(npatches, noperator, DmrgHpc::OperatorPatch<ComplexOrRealType>::DirectionEnum::RIGHT);
+    typedef OperatorPatchType::DirectionEnum DirectionEnumType;
+
+    OperatorPatchType amatrix(npatches, noperator, patches.left_patch_size(), DirectionEnumType::LEFT);
+    OperatorPatchType bmatrix(npatches, noperator, patches.right_patch_size(), DirectionEnumType::RIGHT);
     
     DmrgHpc::ConnectionsBatched<ComplexOrRealType> connections_batched(amatrix,bmatrix);
 
 
-    SizeType hilbertSize = patches.hilbertSize();
-    // FIXME: ALIGN hilbert size:
+    SizeType hilbertSize = patches.hilbertSize(npatches, noperator, keep_left_states, keep_right_states);
+    std::cout<<"hilbertSize = "<<hilbertSize<<"\n";
+    // FIXME: ALIGN hilbert size: means finding the closest integer (but larger) to hilbertSize which is multiple of 32
     SizeType hilbertSizeAligned = hilbertSize;
     std::vector<ComplexOrRealType> Xaligned(hilbertSizeAligned);
     std::vector<ComplexOrRealType> Yaligned(hilbertSizeAligned);
