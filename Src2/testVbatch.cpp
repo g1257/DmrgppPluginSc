@@ -49,18 +49,28 @@ int main(int argc, char *argv[])
     }
 
     SizeType right_size = left_size;
-    SizeType target_up = (left_size+right_size)/2;
-    SizeType target_down = target_up;
 
     DmrgHpc::Patches patches(left_size,
-                             right_size,
-                             target_up,
-                             target_down);
+                             right_size);
+
     SizeType keep_left_states = 4*max_keep_states;
     SizeType keep_right_states = max_keep_states;
+    
     SizeType npatches = patches.generateCombinedPatches(keep_left_states,
                                                         keep_right_states);
     std::cout<<"npatches = "<<npatches<<"\n";
+
+    SizeType xy_size = patches.estimateLengthXvector(npatches, noperator, keep_left_states, keep_right_states);
+    std::cout<<"xy_size = "<<xy_size<<"\n";
+
+    // define amatrix, bmatrix
+    typedef DmrgHpc::OperatorPatch<ComplexOrRealType> OperatorPatchType;
+    
+    OperatorPatchType amatrix(npatches, noperator, DmrgHpc::OperatorPatch<ComplexOrRealType>::DirectionEnum::LEFT);
+    OperatorPatchType bmatrix(npatches, noperator, DmrgHpc::OperatorPatch<ComplexOrRealType>::DirectionEnum::RIGHT);
+    
+    DmrgHpc::ConnectionsBatched<ComplexOrRealType> connections_batched(amatrix,bmatrix);
+
 
     SizeType hilbertSize = patches.hilbertSize();
     // FIXME: ALIGN hilbert size:
@@ -68,7 +78,7 @@ int main(int argc, char *argv[])
     std::vector<ComplexOrRealType> Xaligned(hilbertSizeAligned);
     std::vector<ComplexOrRealType> Yaligned(hilbertSizeAligned);
 
-    DmrgHpc::Hamiltonian<ComplexOrRealType> hamiltonian(patches, noperator);
+    DmrgHpc::Hamiltonian<ComplexOrRealType> hamiltonian(patches, noperator, connections_batched);
     const SizeType ntimes = 3;
 
     //    double total_time = -dmrg_get_wtime();

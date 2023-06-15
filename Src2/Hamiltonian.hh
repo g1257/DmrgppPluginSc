@@ -1,26 +1,38 @@
-#ifndef HAMILTONIAN_HH
-#define HAMILTONIAN_HH
+#ifndef DMRGHPC_HAMILTONIAN_HH
+#define DMRGHPC_HAMILTONIAN_HH
 
-#include <vector>
 #include "AllocatorCpu.h"
+#include "ConnectionsBatched.hh"
+#include "OperatorPatch.hh"
+#include <vector>
 
-namespace DmrgHpc {
+namespace DmrgHpc
+{
 
-template<typename ComplexOrRealType>
-class Hamiltonian {
+template <typename ComplexOrRealType> class Hamiltonian
+{
+	typedef ConnectionsBatched<ComplexOrRealType> ConnectionsBatchedType;
+      public:
+	// Alberto: Make shallow copy of patches object and of noperator
+	Hamiltonian(const Patches &patches, SizeType noperator,
+		    const ConnectionsBatchedType &connections_batched)
+	    : patches_(patches), noperator_(noperator),
+	      connections_batched_(connections_batched)
+	{
+	}
 
-public:
+	void apply(std::vector<ComplexOrRealType> &X,
+		   const std::vector<ComplexOrRealType> &Y) const
+	{
+		// FIXME: implement Take Ed's code
+	}
 
-    // Alberto: Make shallow copy of patches object and of noperator
-    Hamiltonian(const Patches& patches, SizeType noperator)
-    {}
-
-    void apply(std::vector<ComplexOrRealType>& X,
-               const std::vector<ComplexOrRealType>& Y) const
-    {
-        // FIXME: implement
-    }
+      private:
+	const Patches &patches_;
+	SizeType noperator_;
+	// OperatorPatch a_patch_;
+	const ConnectionsBatchedType &connections_batched_;
 };
-}
+} // namespace DmrgHpc
 
-#endif // HAMILTONIAN_HH
+#endif // DMRGHPC_HAMILTONIAN_HH
