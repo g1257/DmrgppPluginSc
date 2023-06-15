@@ -31,9 +31,9 @@ class Patches
 		SizeType max_patches_dim = ialign * Iceil(max_patches, ialign);
 		*/
 		const SizeType max_patches_dim =
-		    max_patches+1; // ialign * ICEIL( max_patches+1, ialign);
+		    max_patches + 1; // ialign * ICEIL( max_patches+1, ialign);
 
-		std::cout << "max_patches_dim=" << max_patches_dim <<"\n";
+		std::cout << "max_patches_dim=" << max_patches_dim << "\n";
 
 		left_patch_size_.resize(max_patches_dim);
 		left_patch_up_.resize(max_patches_dim);
@@ -51,7 +51,9 @@ class Patches
 		return 1;
 	}
 
-	SizeType estimateLengthXvector(SizeType npatches, SizeType noperator, SizeType keep_left_states, SizeType keep_right_states) 
+	SizeType estimateLengthXvector(SizeType npatches, SizeType noperator,
+				       SizeType keep_left_states,
+				       SizeType keep_right_states)
 	{
 
 		SizeType xy_size = 0;
@@ -72,16 +74,16 @@ class Patches
 		       keep_left_states, keep_right_states, noperator, xy_size);
 		printf("npatches=%lu\n", npatches);
 
-		// Gonzalo: we need to define idebug 
-		//if (idebug >= 1) {
-			SizeType ipatch = 0;
-			for (ipatch = 1; ipatch <= npatches; ipatch++) {
-				printf("ipatch=%lu, left_patch_size=%lu, "
-				       "right_patch_size=%lu\n",
-				       ipatch, left_patch_size_[ipatch - 1],
-				       right_patch_size_[ipatch - 1]);
-			};
-			fflush(stdout);
+		// Gonzalo: we need to define idebug
+		// if (idebug >= 1) {
+		SizeType ipatch = 0;
+		for (ipatch = 1; ipatch <= npatches; ipatch++) {
+			printf("ipatch=%lu, left_patch_size=%lu, "
+			       "right_patch_size=%lu\n",
+			       ipatch, left_patch_size_[ipatch - 1],
+			       right_patch_size_[ipatch - 1]);
+		};
+		fflush(stdout);
 		//}
 
 		return xy_size;

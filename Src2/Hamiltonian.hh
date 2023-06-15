@@ -12,6 +12,7 @@ namespace DmrgHpc
 template <typename ComplexOrRealType> class Hamiltonian
 {
 	typedef ConnectionsBatched<ComplexOrRealType> ConnectionsBatchedType;
+
       public:
 	// Alberto: Make shallow copy of patches object and of noperator
 	Hamiltonian(const Patches &patches, SizeType noperator,
