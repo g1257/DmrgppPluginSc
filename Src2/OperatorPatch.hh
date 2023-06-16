@@ -101,8 +101,10 @@ template <typename ComplexOrRealType> class OperatorPatch
 	}
 
 	// GET METHODS
-	// Gonzalo: this will do deep copy, correct?
-	std::vector<ComplexOrRealType> get_Xbatch() const { return Abatch_; }
+	const std::vector<ComplexOrRealType> &get_Xbatch() const
+	{
+		return Abatch_;
+	}
 
 	// This will return a pointer to the first element of the Abatch
 	ComplexOrRealType *get_Xbatch_ptr() const { return &Abatch_.front(); }

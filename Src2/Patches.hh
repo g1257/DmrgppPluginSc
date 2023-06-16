@@ -14,13 +14,12 @@ class Patches
 	typedef PsimagLite::Vector<SizeType>::Type VectorSizeType;
 
       public:
-	// Alberto: Make copies of this like: left_size_(left_size)
 	Patches(SizeType left_size, SizeType right_size)
 	    : left_size_(left_size), right_size_(right_size)
 	{
 
-		// Gonzalo: these vectors are defined only on stack, Ed had
-		// option to define them on heap as well
+		// FIXME: FEATURE: these vectors are defined only on stack, Ed
+		// had option to define them on heap as well
 
 		target_up_ = (left_size + right_size) / 2;
 		target_down_ = target_up_;
@@ -48,12 +47,12 @@ class Patches
 
 	SizeType generateCombinedPatches(
 	    SizeType keep_left_states,
-	    SizeType
-		keep_right_states) // Gonzalo: I defined this non-const becase
-				   // it fills the 6 VectorSizeType vectors
-				   // *_patch_* in the constructor. Perhaps we
-				   // should just kill this function and putting
-				   // it in the constructor.
+	    SizeType keep_right_states) // Alberto:  YES: PLEASE KILL IT AS YOU
+					// SAID I defined this non-const becase
+	// it fills the 6 VectorSizeType vectors
+	// *_patch_* in the constructor. Perhaps we
+	// should just kill this function and putting
+	// it in the constructor.
 	{
 		assert((bincoeff(10, 3) == 120) &&
 		       (bincoeff(10, 7) == bincoeff(10, 3)));
@@ -351,7 +350,8 @@ class Patches
 			for (nleft_down = 0; nleft_down <= max_left_down;
 			     nleft_down++) {
 				double frac =
-				    // Gonzalo: we need to define ceil function
+				    // Alberto: Please use std::ceil (look it up
+				    // only for meaning)
 				    (left_ways_[nleft_up +
 						nleft_down * ld_left_ways] /
 				     total_left_ways * keep_left_states);
@@ -454,8 +454,8 @@ class Patches
 		       keep_left_states, keep_right_states, noperator, xy_size);
 		printf("npatches=%lu\n", npatches);
 
-		// Gonzalo: we need to define idebug
-		// if (idebug >= 1) {
+		// Alberto: Make idebug_ a member of this class and pass it in
+		// the ctor if (idebug >= 1) {
 		for (SizeType ipatch = 0; ipatch < npatches; ipatch++) {
 			printf("ipatch=%lu, left_patch_size=%lu, "
 			       "right_patch_size=%lu\n",
