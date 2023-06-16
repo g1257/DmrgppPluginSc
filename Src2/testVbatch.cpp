@@ -69,7 +69,9 @@ int main(int argc, char *argv[])
     OperatorPatchType amatrix(npatches, noperator, patches.left_patch_size());
     OperatorPatchType bmatrix(npatches, noperator, patches.right_patch_size());
     
-    DmrgHpc::ConnectionsBatched<ComplexOrRealType> connections_batched(amatrix,bmatrix);
+    DmrgHpc::ConnectionsBatched<ComplexOrRealType> connections_batched(npatches, noperator, 
+		    patches.left_patch_size(), amatrix,
+		    patches.right_patch_size(), bmatrix);
 
 
     SizeType hilbertSize = patches.hilbertSize(npatches, noperator, keep_left_states, keep_right_states);
