@@ -26,12 +26,14 @@ class Patches
 		target_down_ = target_up_;
 		SizeType max_patches = (1 + target_up_) * (1 + target_down_);
 
-		// FIXME: ALIGN max_patches: means finding the closest integer to max_patches which is multiple of 32
+		// FIXME: ALIGN max_patches: means finding the closest integer
+		// to max_patches which is multiple of 32
 		/*
 		const SizeType ialign = 32;
-		SizeType max_patches_dim = ialign*std::ceil((max_patches+ialign)/ialign);
+		SizeType max_patches_dim =
+		ialign*std::ceil((max_patches+ialign)/ialign);
 		*/
-		const SizeType max_patches_dim =  max_patches; 
+		const SizeType max_patches_dim = max_patches;
 
 		std::cout << "max_patches_dim=" << max_patches_dim << "\n";
 
@@ -46,10 +48,12 @@ class Patches
 
 	SizeType generateCombinedPatches(
 	    SizeType keep_left_states,
-	    SizeType keep_right_states) // Gonzalo: I defined this non-const becase
-				   // it fills the 6 VectorSizeType vectors *_patch_* in the constructor.
-				   // Perhaps we should just kill this function
-				   // and putting it in the constructor.
+	    SizeType
+		keep_right_states) // Gonzalo: I defined this non-const becase
+				   // it fills the 6 VectorSizeType vectors
+				   // *_patch_* in the constructor. Perhaps we
+				   // should just kill this function and putting
+				   // it in the constructor.
 	{
 		assert((bincoeff(10, 3) == 120) &&
 		       (bincoeff(10, 7) == bincoeff(10, 3)));
@@ -354,7 +358,8 @@ class Patches
 
 				left_ways_[nleft_up +
 					   nleft_down * ld_left_ways] =
-				    (use_ceil) ? std::ceil(frac) : std::round(frac);
+				    (use_ceil) ? std::ceil(frac)
+					       : std::round(frac);
 			}
 		}
 
@@ -368,7 +373,8 @@ class Patches
 
 				right_ways_[nright_up +
 					    nright_down * ld_right_ways] =
-				    (use_ceil) ? std::ceil(frac) : std::round(frac);
+				    (use_ceil) ? std::ceil(frac)
+					       : std::round(frac);
 			}
 		}
 
@@ -428,8 +434,8 @@ class Patches
 	}
 
 	SizeType hilbertSize(SizeType npatches, SizeType noperator,
-				       SizeType keep_left_states,
-				       SizeType keep_right_states) const 
+			     SizeType keep_left_states,
+			     SizeType keep_right_states) const
 	{
 
 		SizeType xy_size = 0;
@@ -461,9 +467,10 @@ class Patches
 		return xy_size;
 	}
 
-	VectorSizeType right_patch_size() const { return right_patch_size_; }
+	VectorSizeType right_patch_size() const { std::cout<< right_patch_size_ <<"\n";
+		return right_patch_size_; }
 
-	VectorSizeType left_patch_size() const { return left_patch_size_; }
+	VectorSizeType left_patch_size() const { std::cout<< left_patch_size_ <<"\n"; return left_patch_size_; }
 
       private:
 	double nchoosek(SizeType n, SizeType k) const

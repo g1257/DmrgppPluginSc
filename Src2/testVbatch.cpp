@@ -64,10 +64,10 @@ int main(int argc, char *argv[])
 
     // define amatrix, bmatrix
     typedef DmrgHpc::OperatorPatch<ComplexOrRealType> OperatorPatchType;
-    typedef OperatorPatchType::DirectionEnum DirectionEnumType;
+//    typedef OperatorPatchType::DirectionEnum DirectionEnumType;
 
-    OperatorPatchType amatrix(npatches, noperator, patches.left_patch_size(), DirectionEnumType::LEFT);
-    OperatorPatchType bmatrix(npatches, noperator, patches.right_patch_size(), DirectionEnumType::RIGHT);
+    OperatorPatchType amatrix(npatches, noperator, patches.left_patch_size());
+    OperatorPatchType bmatrix(npatches, noperator, patches.right_patch_size());
     
     DmrgHpc::ConnectionsBatched<ComplexOrRealType> connections_batched(amatrix,bmatrix);
 
