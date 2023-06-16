@@ -467,15 +467,9 @@ class Patches
 		return xy_size;
 	}
 
-	VectorSizeType right_patch_size() const
-	{
-		return right_patch_size_;
-	}
+	VectorSizeType right_patch_size() const { return right_patch_size_; }
 
-	VectorSizeType left_patch_size() const
-	{
-		return left_patch_size_;
-	}
+	VectorSizeType left_patch_size() const { return left_patch_size_; }
 
       private:
 	double nchoosek(SizeType n, SizeType k) const
