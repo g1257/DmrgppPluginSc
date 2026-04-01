@@ -115,19 +115,19 @@ void apply_Htarget_sparse(
         T* Y_);
 
 template<typename T>
-void dmrg_Xgemm_vbatch( VectorCharType ctransa_array,
-                        VectorCharType ctransb_array,
-                        VectorSizeType  m_array,
-                        VectorSizeType  n_array,
-                        VectorSizeType  k_array,
-                        std::vector<T> alpha_array,
-                        std::vector<T*> a_array,
-                        VectorSizeType    lda_array,
-                        std::vector<T*> b_array,
-                        VectorSizeType    ldb_array,
-                        std::vector<T> beta_array,
-                        std::vector<T*> c_array,
-                        VectorSizeType ldc_array,
+void dmrg_Xgemm_vbatch( char* ctransa_array,
+                        char* ctransb_array,
+                        IntegerType*  m_array,
+                        IntegerType*  n_array,
+                        IntegerType*  k_array,
+                        T* alpha_array,
+                        T** a_array,
+                        IntegerType*    lda_array,
+                        T** b_array,
+                        IntegerType*    ldb_array,
+                        T* beta_array,
+                        T** c_array,
+                        IntegerType* ldc_array,
                         SizeType group_count,
-                        VectorSizeType group_size);
+                        IntegerType* group_size);
 #endif

@@ -8,11 +8,7 @@ void unsetup_sparse_batch(
         std::vector<T*>& gAbatch_, 
         std::vector<T*>& gBbatch_)
 {
-        for (auto p : pAbatch_)
-//                delete p;
-        for (auto p : pBbatch_)
-//                delete p;	
-/*
+
  T *pAmem = gAbatch_[0];
  T *pBmem = gBbatch_[0];
  assert( pAmem != NULL );
@@ -20,7 +16,6 @@ void unsetup_sparse_batch(
 
  delete pAmem;
  delete pBmem; 
-*/
 }
 
 template void unsetup_sparse_batch<MYTYPE>(
