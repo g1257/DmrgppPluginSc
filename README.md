@@ -1,4 +1,6 @@
 
+# This capability is now at https://github.com/dmrgpp-project/dmrgpp 
+
 # DMRG++PluginSc
 
 ## How to build
